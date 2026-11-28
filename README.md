@@ -1,4 +1,4 @@
-# Skreensaver 0.2.2
+# Skreensaver 0.2.3
 
 Skreensaver brings 14 MusiK visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
 
@@ -16,6 +16,7 @@ then copy build directory's skreensaver to where you want it.
 Alternatively you can just run
 
 ```
+chmod +x ./install.sh
 ./install.sh
 ```
 and it does all of the upper and installs it under ~/.local/bin.
