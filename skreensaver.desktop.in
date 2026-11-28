@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Skreensaver
-Comment[fi]=Wayland-näytönsäästäjä MusiKin visualisaatioilla
+Comment=Wayland screensaver with MusiK visualizers
 Exec="@CMAKE_INSTALL_FULL_BINDIR@/skreensaver"
 Icon=preferences-desktop-screensaver
 Terminal=false

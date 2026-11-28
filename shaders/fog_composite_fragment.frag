@@ -32,8 +32,8 @@ void main()
         u_bloom_strength;
 
 
-    // Kevyt filmic tone map:
-    // estää glowta palamasta täysin valkoiseksi.
+    // Apply a gentle filmic tone map
+    // to preserve detail in bright areas.
     color =
         color /
         (
@@ -42,7 +42,7 @@ void main()
         );
 
 
-    // Hieman nostetaan takaisin kirkkautta
+    // Restore a little brightness.
     color =
         pow(
             color,

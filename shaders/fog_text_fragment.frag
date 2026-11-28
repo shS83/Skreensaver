@@ -70,7 +70,7 @@ void main()
         );
 
 
-    // Tummansininen runko
+    // Dark blue base
     vec3 base =
         vec3(
             0.008,
@@ -79,7 +79,7 @@ void main()
         );
 
 
-    // Kirkas sähkönsininen
+    // Bright electric blue
     vec3 blue =
         vec3(
             0.04,
@@ -88,7 +88,7 @@ void main()
         );
 
 
-    // UV-henkinen vaaleansininen
+    // UV-inspired pale blue
     vec3 electric =
         vec3(
             0.15,
@@ -132,7 +132,7 @@ void main()
         );
 
 
-    // Pieni oma emissive hohto jo itse pinnassa
+    // Add a faint emissive glow to the surface.
     color +=
         electric *
         (

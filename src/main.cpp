@@ -208,13 +208,13 @@ public:
         tray_.setIcon(QIcon::fromTheme("preferences-desktop-screensaver",
                                      qApp->style()->standardIcon(QStyle::SP_DesktopIcon)));
         tray_.setToolTip("Skreensaver");
-        trayMenu_.addAction("Asetukset", this, &Saver::Show);
-        trayMenu_.addAction("Esikatsele", this, [this] {
+        trayMenu_.addAction("Settings", this, &Saver::Show);
+        trayMenu_.addAction("Preview", this, [this] {
             stop();
             start(preferences_, true);
         });
         trayMenu_.addSeparator();
-        trayMenu_.addAction("Lopeta", qApp, &QApplication::quit);
+        trayMenu_.addAction("Quit", qApp, &QApplication::quit);
         tray_.setContextMenu(&trayMenu_);
         connect(&tray_, &QSystemTrayIcon::activated, this, [this](auto reason) {
             if (reason == QSystemTrayIcon::Trigger)
@@ -232,40 +232,40 @@ public slots:
             settings_->setWindowTitle("Skreensaver");
             auto *layout = new QVBoxLayout(settings_);
             auto *form = new QFormLayout;
-            enabled_ = new QCheckBox("Ota automaattinen näytönsäästäjä käyttöön");
+            enabled_ = new QCheckBox("Enable automatic screensaver");
             enabled_->setChecked(preferences_.enabled);
             preset_ = new QComboBox;
             preset_->addItems(Visual::names());
-            preset_->addItem("Satunnainen");
+            preset_->addItem("Random");
             preset_->setCurrentIndex(preferences_.preset == Random ? preset_->count()-1 : preferences_.preset);
             delay_ = new QSpinBox;
             delay_->setRange(5, 3600);
             delay_->setSuffix(" s");
             delay_->setValue(preferences_.seconds);
-            playback_ = new QCheckBox("Reagoi järjestelmän toistoääneen");
+            playback_ = new QCheckBox("React to system audio");
             playback_->setChecked(preferences_.reactToAudio);
             status_ = new QLabel;
             status_->setWordWrap(true);
             form->addRow(enabled_);
-            form->addRow("Visualisaatio", preset_);
-            rotate_ = new QCheckBox("Vaihda visualisaattoria automaattisesti");
+            form->addRow("Visualizer", preset_);
+            rotate_ = new QCheckBox("Switch visualizers automatically");
             rotate_->setChecked(preferences_.rotate);
             interval_ = new QSpinBox;
             interval_->setRange(1, 3600);
             interval_->setSuffix(" s");
             interval_->setValue(preferences_.switchSeconds);
             form->addRow(rotate_);
-            form->addRow("Vaihtoväli", interval_);
-            form->addRow("Joutoaika", delay_);
+            form->addRow("Switch interval", interval_);
+            form->addRow("Idle timeout", delay_);
             form->addRow(playback_);
             layout->addLayout(form);
             layout->addWidget(status_);
             auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Close);
             auto *apply = buttons->button(QDialogButtonBox::Apply);
             auto *close = buttons->button(QDialogButtonBox::Close);
-            apply->setText("Käytä");
-            close->setText("Sulje");
-            auto *previewButton = buttons->addButton("Esikatsele", QDialogButtonBox::ActionRole);
+            apply->setText("Apply");
+            close->setText("Close");
+            auto *previewButton = buttons->addButton("Preview", QDialogButtonBox::ActionRole);
             layout->addWidget(buttons);
             connect(apply, &QPushButton::clicked, this, &Saver::apply);
             connect(close, &QPushButton::clicked, settings_, &QDialog::close);
@@ -306,12 +306,12 @@ private:
     void apply() {
         const auto next = draft();
         if (!configureAutostart(next.enabled)) {
-            QMessageBox::warning(settings_, "Skreensaver", "Automaattikäynnistyksen tallentaminen epäonnistui.");
+            QMessageBox::warning(settings_, "Skreensaver", "Could not save the autostart settings.");
             return;
         }
         if (!next.save()) {
             configureAutostart(preferences_.enabled);
-            QMessageBox::warning(settings_, "Skreensaver", "Asetusten tallentaminen epäonnistui.");
+            QMessageBox::warning(settings_, "Skreensaver", "Could not save your settings.");
             return;
         }
         preferences_ = next;
@@ -330,11 +330,11 @@ private:
             return;
         QStringList notices;
         if (!idle_.available())
-            notices << "Automaattikäyttö vaatii Plasma Wayland -istunnon.";
+            notices << "Automatic activation requires a Plasma Wayland session.";
         if (renderProblem_)
-            notices << "Visualisaatio vaatii toimivan OpenGL 3.3 Core -kontekstin. Katso käynnistyslokista lisätiedot.";
+            notices << "Rendering requires an OpenGL 3.3 Core context. See the startup log for details.";
         if (playback_->isChecked() && QStandardPaths::findExecutable("parec").isEmpty())
-            notices << "Järjestelmän toistoääni vaatii libpulse-paketin (parec).";
+            notices << "System audio requires parec. On Arch Linux, install libpulse.";
         status_->setText(notices.join('\n'));
         status_->setVisible(!notices.isEmpty());
     }

@@ -86,12 +86,12 @@ float fbm(vec2 p)
 // ------------------------------------------------------------
 // Smoke/fog field
 //
-// Tässä tärkein ero tavalliseen scrollaavaan noiseen:
+// Domain warping controls the fog motion.
 //
-// toinen noise-kenttä vääntää varsinaisen sumukentän
-// koordinaatteja.
+// A second noise field distorts the coordinates
+// of the main fog field.
 //
-// Tämän ansiosta pilvet virtaavat, kiertyvät ja hajoavat.
+// This makes the clouds flow, curl and break apart.
 // ------------------------------------------------------------
 
 float fog_layer(
@@ -105,7 +105,7 @@ float fog_layer(
 
     p *= scale;
 
-    // Hidas koko kerroksen liike
+    // Move the whole layer slowly.
     p += drift * t;
 
     // Domain warp
@@ -129,10 +129,10 @@ float fog_layer(
 
     warp -= 0.5;
 
-    // Melko voimakas vääristys tekee savumaisia kaaria
+    // Strong distortion produces smoke-like curls.
     p += warp * 2.2;
 
-    // Varsinainen sumupilvi
+    // Main fog cloud
     float cloud = fbm(
         p +
         vec2(
@@ -141,14 +141,14 @@ float fog_layer(
         )
     );
 
-    // Suuri hidas kenttä hajottaa pilviä suuremmiksi
-    // sumulautoiksi.
+    // Use a large, slow-moving field to form
+    // broad banks of fog.
     float envelope = fbm(
         p * 0.31 +
         vec2(seed * 5.1, t * 0.006)
     );
 
-    // Ei tehdä sumusta liian kiinteää.
+    // Keep the fog translucent.
     float density = smoothstep(
         0.43,
         0.73,

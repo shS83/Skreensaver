@@ -1,10 +1,10 @@
-# Skreensaver 0.2.1
+# Skreensaver 0.2.2
 
-KDE Plasma 6:n Wayland-näytönsäästäjä, jossa on kaikki 14 MusiKin visualisaatiota. Asetukset avautuvat omassa Qt 6 -ikkunassa.
+Skreensaver brings 14 MusiK visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
 
-## Asennus Arch Linuxissa
+## Install on Arch Linux
 
-Aja komennot puretun `Skreensaver`-hakemiston sisällä. Rakentaminen ja asennus onnistuvat omalle käyttäjälle.
+From the extracted Skreensaver directory, build and install for your user account.
 
 ```bash
 sudo pacman -S --needed base-devel cmake qt6-base qt6-wayland wayland wayland-protocols libglvnd
@@ -13,23 +13,23 @@ cmake --build build --parallel
 cmake --install build
 ```
 
-Järjestelmän toistoääneen reagoimiseen tarvitaan `parec`, joka on Archissa osa `libpulse`-pakettia. Äänipalvelimeksi käy joko `pipewire-pulse` tai PulseAudio.
+For audio-reactive visuals, install `libpulse` to provide `parec`. Audio capture works with PulseAudio or PipeWire's PulseAudio server.
 
 ```bash
 sudo pacman -S --needed libpulse
 ```
 
-## Käyttö
+## Use Skreensaver
 
-1. Avaa sovellusvalikosta **Skreensaver** tai aja `~/.local/bin/skreensaver`.
-2. Valitse visualisaatio tai **Satunnainen**. Satunnainen arpoo presetin käynnistyessä. Voit asettaa vaihtovälin milloin tahansa. Valitse minkä tahansa aloitusvisualisaation kanssa **Vaihda visualisaattoria automaattisesti** ja aseta vaihtoväli (1–3600 s), jos haluat uuden presetin myös animaation aikana. Näytöt vaihtavat samaan efektiin yhtä aikaa.
-3. **Esikatsele** käyttää ikkunan nykyisiä valintoja heti. Sulje koko näytön esikatselu Escillä.
-4. Rastita **Ota automaattinen näytönsäästäjä käyttöön**, säädä joutoaika ja paina **Käytä**. Alkuarvo on 300 s. Nopea toimintatesti onnistuu 5 s viiveellä. Käytä päivittää ajastimen heti ja lisää taustakäynnistyksen seuraaville Plasma-kirjautumisille.
+1. Open **Skreensaver** from the application menu or run `~/.local/bin/skreensaver`.
+2. Pick a **Visualizer**, or select **Random** to choose one at each start. Enable **Switch visualizers automatically** and set the **Switch interval** (1–3600 seconds) to rotate through effects. All displays switch together.
+3. Choose **Preview** to try the current settings immediately. Press Esc to close the preview.
+4. Select **Enable automatic screensaver**, set the **Idle timeout**, and click **Apply**. The default is 300 seconds. Use 5 seconds for a quick test. Applying the settings updates the timer immediately and enables startup at subsequent Plasma logins.
 
-KWin ilmoittaa joutoajan täyttymisestä. Automaattinen näytönsäästäjä avautuu jokaiselle näytölle ja sulkeutuu, kun liikutat hiirtä tai käytät näppäimistöä. Plasma hoitaa lukituksen ja näyttöjen virransäästön omilla ajastimillaan. Skreensaver sulkee visualisaatiot, kun Plasma lukittuu. Aseta Skreensaverin viive Plasman lukitus- ja näytönsammutusviiveitä lyhyemmäksi, jos haluat nähdä animaation ensin.
+When KWin reports that the idle timeout has elapsed, Skreensaver opens on each display. Mouse movement or keyboard input dismisses it. Plasma controls screen locking and display power management. To see the animation before the screen locks or turns off, set a shorter idle timeout in Skreensaver. Locking the session closes the animation.
 
-Valinnainen **Reagoi järjestelmän toistoääneen** lukee järjestelmän oletusäänilähdön monitoria esikatselun tai näytönsäästäjän aikana. Esimerkiksi selaimen tai soittimen oletuslaitteelle lähettämä musiikki näkyy animaatiossa. Golden Torus käyttää myös toiston taajuusspektriä. Ääni analysoidaan muistissa, ja hiljaisuudessa visualisaatio käyttää omaa pulssia. Oletusäänilähtö valitaan jokaisen esikatselun tai säästäjäkerran alussa.
+**React to system audio** listens to the default output during a preview or screensaver session. Music from a browser or player drives the animation, and Golden Torus responds to its frequency spectrum. Audio is analyzed in memory. During silence, the visuals use an internal pulse. Skreensaver selects the default output each time a session starts.
 
-Sulje asetusikkuna jättää ohjelman ilmoitusalueelle ja ajastimen käyntiin. Skreensaverin kuvakkeesta saat asetukset takaisin auki. Kuvakkeen valikosta voi myös esikatsella tallennettua presetiä tai lopettaa ohjelman tältä istunnolta.
+**Close** hides the settings window and leaves the timer running. The system tray menu provides **Settings**, **Preview** (using the saved preferences), and **Quit**. When upgrading, quit the running version before launching the new one.
 
-Poista automaattikäyttö samasta valintaruudusta ja paina **Käytä**. Asetukset tallentuvat tiedostoon `~/.config/Skreensaver/Skreensaver.conf` XDG-oletuspolulla.
+To disable automatic activation, clear **Enable automatic screensaver** and click **Apply**. With the default XDG paths, preferences are stored in `~/.config/Skreensaver/Skreensaver.conf`.
