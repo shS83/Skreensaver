@@ -35,3 +35,8 @@ configure_file(skreensaver.desktop.in skreensaver.desktop @ONLY)
 install(TARGETS skreensaver RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/skreensaver.desktop"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
+
+qt_add_resources(skreensaver branding
+    PREFIX "/"
+    FILES assets/skreensaver.png
+)

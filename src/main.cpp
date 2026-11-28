@@ -1,3 +1,4 @@
+#include <QPixmap>
 #include "visual.h"
 #include "crawler_scene.h"
 #include "golden_torus_scene.h"
@@ -231,6 +232,15 @@ public slots:
             settings_ = settingsOwner_.get();
             settings_->setWindowTitle("Skreensaver");
             auto *layout = new QVBoxLayout(settings_);
+            auto *logo = new QLabel(settings_);
+            const QPixmap original(":/assets/skreensaver.png");
+            const auto dpr = settings_->devicePixelRatioF();
+            auto header = original.scaledToWidth(qRound(640 * dpr),
+                                                  Qt::SmoothTransformation);
+            header.setDevicePixelRatio(dpr);
+            logo->setPixmap(header);
+            logo->setAccessibleName("Skreensaver");
+            layout->addWidget(logo, 0, Qt::AlignHCenter);
             auto *form = new QFormLayout;
             enabled_ = new QCheckBox("Enable automatic screensaver");
             enabled_->setChecked(preferences_.enabled);
@@ -271,10 +281,11 @@ public slots:
 			    QMessageBox dialog(settings_);
 			    dialog.setWindowTitle("About Skreensaver");
 			    dialog.setTextFormat(Qt::PlainText);
-			    dialog.setText("Version 0.2.3\n"
+			    dialog.setText("Skreensaver version 0.2.3\n"
                    "Planning: shS\n"
                    "Coding: shS & Astra\n"
-                   "Implementation: shS");
+                   "Implementation: shS\n"
+                   "Compiled in Nov '26	-> Enjoy!");
 			    dialog.setStandardButtons(QMessageBox::Ok);
 			    dialog.exec();
 			});
