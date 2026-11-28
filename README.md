@@ -16,6 +16,7 @@ then copy build directory's skreensaver to where you want it.
 Alternatively you can just run
 
 ```
+chmod +x ./install.sh
 ./install.sh
 ```
 and it does all of the upper and installs it under ~/.local/bin.
