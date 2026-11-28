@@ -12,6 +12,13 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.lo
 cmake --build build --parallel
 cmake --install build
 ```
+then copy build directory's skreensaver to where you want it.
+Alternatively you can just run
+
+```
+./install.sh
+```
+and it does all of the upper and installs it under ~/.local/bin.
 
 For audio-reactive visuals, install `libpulse` to provide `parec`. Audio capture works with PulseAudio or PipeWire's PulseAudio server.
 

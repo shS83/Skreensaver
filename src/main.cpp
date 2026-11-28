@@ -258,7 +258,7 @@ public slots:
             form->addRow("Switch interval", interval_);
             form->addRow("Idle timeout", delay_);
             form->addRow(playback_);
-            layout->addLayout(form);
+			layout->addLayout(form);
             layout->addWidget(status_);
             auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Close);
             auto *apply = buttons->button(QDialogButtonBox::Apply);
@@ -266,6 +266,18 @@ public slots:
             apply->setText("Apply");
             close->setText("Close");
             auto *previewButton = buttons->addButton("Preview", QDialogButtonBox::ActionRole);
+			auto *about = buttons->addButton("About", QDialogButtonBox::HelpRole);
+				connect(about, &QPushButton::clicked, settings_, [this] {
+			    QMessageBox dialog(settings_);
+			    dialog.setWindowTitle("About Skreensaver");
+			    dialog.setTextFormat(Qt::PlainText);
+			    dialog.setText("Version 0.2.3\n"
+                   "Planning: shS\n"
+                   "Coding: shS & Astra\n"
+                   "Implementation: shS");
+			    dialog.setStandardButtons(QMessageBox::Ok);
+			    dialog.exec();
+			});
             layout->addWidget(buttons);
             connect(apply, &QPushButton::clicked, this, &Saver::apply);
             connect(close, &QPushButton::clicked, settings_, &QDialog::close);
