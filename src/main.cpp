@@ -41,6 +41,9 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWindow>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -90,6 +93,15 @@ struct Preferences {
 };
 
 bool configureAutostart(bool enabled) {
+#ifdef Q_OS_WIN
+    QSettings run("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", QSettings::NativeFormat);
+    if (enabled)
+        run.setValue("Skreensaver", QString("\"%1\" --background").arg(QDir::toNativeSeparators(QCoreApplication::applicationFilePath())));
+    else
+        run.remove("Skreensaver");
+    run.sync();
+    return run.status() == QSettings::NoError;
+#else
     const QDir config(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation));
     const QString path = config.filePath("autostart/fi.musik.Skreensaver.desktop");
     if (!enabled)
@@ -106,6 +118,7 @@ bool configureAutostart(bool enabled) {
         "Name=Skreensaver\nOnlyShowIn=KDE;\nTerminal=false\nExec=%1\n").arg(exec).toUtf8();
     QSaveFile file(path);
     return file.open(QIODevice::WriteOnly) && file.write(entry) == entry.size() && file.commit();
+#endif
 }
 
 class SaverWindow : public Visual {
@@ -172,6 +185,7 @@ class Saver : public QObject {
 
 public:
     Saver() : idle_(this), audio_(this), preferences_(Preferences::load()) {
+        #ifndef Q_OS_WIN
         auto bus = QDBusConnection::sessionBus();
         bus.connect(lockService, lockPath, lockService, "ActiveChanged", this, SLOT(lockChanged(bool)));
         auto *lockWatcher = new QDBusServiceWatcher(lockService, bus,
@@ -180,6 +194,7 @@ public:
             stop();
             restartIdleTimer();
         });
+        #endif
         connect(&idle_, &IdleMonitor::idled, this, [this] {
             if (windows_.empty() && plasmaUnlocked())
                 start(preferences_, false);
@@ -281,7 +296,7 @@ public slots:
 			    QMessageBox dialog(settings_);
 			    dialog.setWindowTitle("About Skreensaver");
 			    dialog.setTextFormat(Qt::PlainText);
-			    dialog.setText("Skreensaver version 0.2.3\n"
+			    dialog.setText("Skreensaver v0.9.9b\n"
                    "Planning: shS\n"
                    "Coding: shS & Astra\n"
                    "Implementation: shS\n"
@@ -315,9 +330,19 @@ private slots:
 
 private:
     bool plasmaUnlocked() const {
+#ifdef Q_OS_WIN
+        HDESK desktop = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+        if (!desktop)
+            return false;
+        wchar_t name[256]{};
+        const BOOL ok = GetUserObjectInformationW(desktop, UOI_NAME, name, sizeof(name), nullptr);
+        CloseDesktop(desktop);
+        return ok && QString::fromWCharArray(name).compare("Default", Qt::CaseInsensitive) == 0;
+#else
         auto call = QDBusMessage::createMethodCall(lockService, lockPath, lockService, "GetActive");
         QDBusReply<bool> reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 500);
         return reply.isValid() && !reply.value();
+#endif
     }
 
     Preferences draft() const {
@@ -356,7 +381,7 @@ private:
             notices << "Automatic activation requires a Plasma Wayland session.";
         if (renderProblem_)
             notices << "Rendering requires an OpenGL 3.3 Core context. See the startup log for details.";
-        if (playback_->isChecked() && QStandardPaths::findExecutable("parec").isEmpty())
+        if (playback_->isChecked() && !PlaybackAudio::available())
             notices << "System audio requires parec. On Arch Linux, install libpulse.";
         status_->setText(notices.join('\n'));
         status_->setVisible(!notices.isEmpty());
@@ -394,7 +419,7 @@ private:
                 window->activateWindow();
             windows_.push_back(std::move(window));
         }
-        if (options.reactToAudio && !QStandardPaths::findExecutable("parec").isEmpty())
+        if (options.reactToAudio && PlaybackAudio::available())
             audio_.start();
         currentEffect_ = preset;
         if (options.rotate)
@@ -445,6 +470,7 @@ int main(int argc, char **argv) {
     app.setDesktopFileName("skreensaver");
     app.setQuitOnLastWindowClosed(false);
     const bool background = app.arguments().contains("--background");
+    #ifndef Q_OS_WIN
     if (background && !QGuiApplication::platformName().startsWith("wayland"))
         return 0;
 
@@ -465,6 +491,15 @@ int main(int argc, char **argv) {
         qCritical("Could not register the Skreensaver settings object on the session bus.");
         return 1;
     }
+    #else
+    // A per-session mutex prevents duplicate tray processes and idle monitors.
+    HANDLE instanceMutex = CreateMutexW(nullptr, FALSE, L"Local\\Skreensaver.SingleInstance");
+    if (!instanceMutex || GetLastError() == ERROR_ALREADY_EXISTS) {
+        if (instanceMutex) CloseHandle(instanceMutex);
+        return 0;
+    }
+    Saver saver;
+    #endif
     if (!background)
         saver.Show();
     return app.exec();

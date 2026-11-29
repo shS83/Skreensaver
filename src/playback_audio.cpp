@@ -1,6 +1,14 @@
 #include "playback_audio.h"
 
 #include <QDebug>
+#include <QStandardPaths>
+#ifdef Q_OS_WIN
+#define NOMINMAX
+#include <windows.h>
+#include <mmdeviceapi.h>
+#include <audioclient.h>
+#include <cstring>
+#endif
 #include <QtEndian>
 #include <algorithm>
 #include <array>
@@ -41,6 +49,86 @@ void fft(std::array<Complex, frameSamples> &bins) {
 }
 }
 
+#ifdef Q_OS_WIN
+struct PlaybackAudio::WindowsCapture {
+    bool com = false;
+    IMMDeviceEnumerator *enumerator = nullptr;
+    IMMDevice *device = nullptr;
+    IAudioClient *client = nullptr;
+    IAudioCaptureClient *capture = nullptr;
+    bool started = false;
+    ~WindowsCapture() {
+        if (started) client->Stop();
+        if (capture) capture->Release();
+        if (client) client->Release();
+        if (device) device->Release();
+        if (enumerator) enumerator->Release();
+        if (com) CoUninitialize();
+    }
+};
+PlaybackAudio::PlaybackAudio(QObject *parent) : QObject(parent) {
+    timer_.setInterval(15);
+    connect(&timer_, &QTimer::timeout, this, &PlaybackAudio::pollWindows);
+}
+bool PlaybackAudio::available() { return true; }
+void PlaybackAudio::start() {
+    stop();
+    auto w = std::make_unique<WindowsCapture>();
+    HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    w->com = SUCCEEDED(hr);
+    if (SUCCEEDED(hr) || hr == RPC_E_CHANGED_MODE) {
+        hr = CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL,
+                              __uuidof(IMMDeviceEnumerator), reinterpret_cast<void **>(&w->enumerator));
+        if (SUCCEEDED(hr)) hr = w->enumerator->GetDefaultAudioEndpoint(eRender, eMultimedia, &w->device);
+        if (SUCCEEDED(hr)) hr = w->device->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, reinterpret_cast<void **>(&w->client));
+        WAVEFORMATEX format{};
+        format.wFormatTag = WAVE_FORMAT_PCM;
+        format.nChannels = 1;
+        format.nSamplesPerSec = sampleRate;
+        format.wBitsPerSample = 16;
+        format.nBlockAlign = 2;
+        format.nAvgBytesPerSec = sampleRate * 2;
+        if (SUCCEEDED(hr)) hr = w->client->Initialize(AUDCLNT_SHAREMODE_SHARED,
+            AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
+            2000000, 0, &format, nullptr);
+        if (SUCCEEDED(hr)) hr = w->client->GetService(__uuidof(IAudioCaptureClient), reinterpret_cast<void **>(&w->capture));
+        if (SUCCEEDED(hr)) hr = w->client->Start();
+    }
+    if (FAILED(hr)) { qWarning() << "WASAPI loopback initialization failed:" << Qt::hex << quint32(hr); return; }
+    w->started = true;
+    windows_ = std::move(w);
+    timer_.start();
+    qInfo() << "WASAPI loopback started (44100 Hz mono PCM)";
+}
+void PlaybackAudio::pollWindows() {
+    if (!windows_) return;
+    auto *capture = windows_->capture;
+    UINT32 count = 0;
+    HRESULT hr = S_OK;
+    while (SUCCEEDED(hr = capture->GetNextPacketSize(&count)) && count) {
+        BYTE *data = nullptr;
+        DWORD flags = 0;
+        UINT32 frames = 0;
+        hr = capture->GetBuffer(&data, &frames, &flags, nullptr, nullptr);
+        if (FAILED(hr)) break;
+        const qsizetype bytes = qsizetype(frames) * 2;
+        if (flags & AUDCLNT_BUFFERFLAGS_SILENT) pending_.append(QByteArray(bytes, '\0'));
+        else if (data) pending_.append(reinterpret_cast<const char *>(data), bytes);
+        hr = capture->ReleaseBuffer(frames);
+        if (FAILED(hr)) break;
+    }
+    if (FAILED(hr)) { qWarning() << "WASAPI capture failed:" << Qt::hex << quint32(hr); stop(); return; }
+    processPending();
+}
+void PlaybackAudio::stop() {
+    timer_.stop();
+    windows_.reset();
+    pending_.clear();
+    levels_ = {};
+    lastFrame_.invalidate();
+}
+void PlaybackAudio::consumeAudio() {}
+#else
 PlaybackAudio::PlaybackAudio(QObject *parent) : QObject(parent) {
     connect(&capture_, &QProcess::readyReadStandardOutput, this, &PlaybackAudio::consumeAudio);
     connect(&capture_, &QProcess::readyReadStandardError, this, [this] {
@@ -51,6 +139,8 @@ PlaybackAudio::PlaybackAudio(QObject *parent) : QObject(parent) {
             qWarning().noquote() << "Could not start parec:" << capture_.errorString();
     });
 }
+
+bool PlaybackAudio::available() { return !QStandardPaths::findExecutable("parec").isEmpty(); }
 
 void PlaybackAudio::start() {
     stop();
@@ -69,14 +159,22 @@ void PlaybackAudio::stop() {
     lastFrame_.invalidate();
 }
 
+#endif
+PlaybackAudio::~PlaybackAudio() { stop(); }
+
 PlaybackLevels PlaybackAudio::levels() const {
     if (!lastFrame_.isValid() || lastFrame_.elapsed() > 350)
         return {};
     return levels_;
 }
 
+#ifndef Q_OS_WIN
 void PlaybackAudio::consumeAudio() {
     pending_ += capture_.readAllStandardOutput();
+    processPending();
+}
+#endif
+void PlaybackAudio::processPending() {
     const qsizetype complete = pending_.size() / frameBytes * frameBytes;
     if (!complete)
         return;

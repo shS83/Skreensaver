@@ -41,3 +41,6 @@ When KWin reports that the idle timeout has elapsed, Skreensaver opens on each d
 **Close** hides the settings window and leaves the timer running. The system tray menu provides **Settings**, **Preview** (using the saved preferences), and **Quit**. When upgrading, quit the running version before launching the new one.
 
 To disable automatic activation, clear **Enable automatic screensaver** and click **Apply**. With the default XDG paths, preferences are stored in `~/.config/Skreensaver/Skreensaver.conf`.
+
+## Windows audio
+Enable **React to system audio** and start Preview while audio plays on the default Windows playback device. Windows uses native WASAPI loopback; parec is not required. Check the terminal for WASAPI startup or capture errors.
