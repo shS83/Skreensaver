@@ -2,3 +2,5 @@
 env
 build
 .env
+dist
+dist-windows
