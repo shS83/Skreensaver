@@ -1,7 +1,10 @@
 #pragma once
-
 #include <QObject>
 #include <cstdint>
+
+#ifdef Q_OS_WIN
+#include <QTimer>
+#endif
 
 struct wl_display;
 struct wl_registry;
@@ -36,6 +39,12 @@ private:
     QSocketNotifier *socket_ = nullptr;
     uint32_t seatName_ = 0;
     uint32_t notifierName_ = 0;
-    int timeout_ = 0;
     bool connected_ = false;
+
+    int timeout_ = 0;    
+
+    #ifdef Q_OS_WIN
+    	QTimer *timer_ = nullptr;
+    	bool isIdle_ = false;
+    #endif
 };
