@@ -21,6 +21,10 @@ chmod +x ./install.sh
 ```
 and it does all of the upper and installs it under ~/.local/bin.
 
+## Create Linux packages
+
+Run `./dist-linux.sh` to build the Arch package (`.pkg.tar.zst`), a portable AppDir archive (`.tar.gz`), and an AppImage. The script writes them to `dist-linux/` and does not install Skreensaver. It requires CMake, makepkg, zstd, linuxdeploy, and appimagetool. If `linuxdeploy-plugin-qt` is not on `PATH`, the script downloads the official plugin into the ignored build directory. The tar archive contains an AppDir; extract it and run `AppRun` from its directory.
+
 For audio-reactive visuals, install `libpulse` to provide `parec`. Audio capture works with PulseAudio or PipeWire's PulseAudio server.
 
 ```bash
