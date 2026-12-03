@@ -1,6 +1,6 @@
 # Skreensaver 0.2.3
 
-Skreensaver brings 14 MusiK visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
+Skreensaver brings 15 MusiK visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
 
 ## Install on Arch Linux
 
@@ -37,6 +37,8 @@ sudo pacman -S --needed libpulse
 When KWin reports that the idle timeout has elapsed, Skreensaver opens on each display. Mouse movement or keyboard input dismisses it. Plasma controls screen locking and display power management. To see the animation before the screen locks or turns off, set a shorter idle timeout in Skreensaver. Locking the session closes the animation.
 
 **React to system audio** listens to the default output during a preview or screensaver session. Music from a browser or player drives the animation, and Golden Torus responds to its frequency spectrum. Audio is analyzed in memory. During silence, the visuals use an internal pulse. Skreensaver selects the default output each time a session starts.
+
+**Kaleidoscope** mirrors a flowing particle field into rotating sectors. System audio drives its color, zoom, bursts, and center spectrum ring. Press **S** or **Space** to change the sector count and **C** to change the palette.
 
 **Close** hides the settings window and leaves the timer running. The system tray menu provides **Settings**, **Preview** (using the saved preferences), and **Quit**. When upgrading, quit the running version before launching the new one.
 

@@ -4,7 +4,7 @@ project(Skreensaver VERSION 0.2.2 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets OpenGL DBus)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets OpenGL DBus Concurrent)
 include(GNUInstallDirs)
 
 set(SKREENSAVER_SOURCES
@@ -16,6 +16,7 @@ set(SKREENSAVER_SOURCES
     src/fog_scene.cpp
     src/crawler_scene.cpp
     src/golden_torus_scene.cpp
+    src/kaleido_scene.cpp
     src/idle_monitor.h
 )
 if(WIN32)
@@ -42,7 +43,7 @@ else()
 endif()
 qt_add_executable(skreensaver ${SKREENSAVER_SOURCES})
 target_include_directories(skreensaver PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(skreensaver PRIVATE Qt6::Widgets Qt6::OpenGLWidgets Qt6::OpenGL Qt6::DBus)
+target_link_libraries(skreensaver PRIVATE Qt6::Widgets Qt6::OpenGLWidgets Qt6::OpenGL Qt6::DBus Qt6::Concurrent)
 if(WIN32)
     target_link_libraries(skreensaver PRIVATE ole32 uuid)
 else()
