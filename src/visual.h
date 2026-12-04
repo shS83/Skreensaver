@@ -68,6 +68,7 @@
 #include <QSpinBox>
 #include <QFormLayout>
 #include <QLinearGradient>
+#include <QRadialGradient>
 #include <QLineEdit>
 #include <cstddef>
 #include <QCheckBox>
@@ -76,7 +77,6 @@
 #include <QGraphicsOpacityEffect>
 #include <QFontDatabase>
 #include <QScreen>
-#include <cstdio>
 #include <QElapsedTimer>
 #include <QDebug>
 #ifdef Q_OS_WIN
@@ -89,9 +89,18 @@
 struct SoundState { float energy=0,mid=0,treble=0,pulse=0; };
 static constexpr float pi=3.14159265358979323846f;
 // C++ port of musik/lasers.py LaserScene (five distinct variants).
-class LaserScene {
+class LaserScene : protected QOpenGLFunctions_3_3_Core {
 public:
     explicit LaserScene(int variant=0):variant(variant),random(8100+variant) { resetParameters(); }
+    void release(){
+        if(glyphTrailTextures_[0])glDeleteTextures(2,glyphTrailTextures_.data());
+        if(glyphSourceTexture_)glDeleteTextures(1,&glyphSourceTexture_);
+        if(glyphTrailFramebuffers_[0])glDeleteFramebuffers(2,glyphTrailFramebuffers_.data());
+        if(glyphTrailVao_)glDeleteVertexArrays(1,&glyphTrailVao_);
+        glyphTrailTextures_.fill(0);glyphTrailFramebuffers_.fill(0);glyphSourceTexture_=glyphTrailVao_=0;
+        glyphTrailWidth_=glyphTrailHeight_=glyphSourceWidth_=glyphSourceHeight_=glyphTrailFront_=0;
+        glyphTrailUpdate_.reset();glyphTrailComposite_.reset();glyphGpuReady_=glyphGpuFailed_=false;
+    }
     void resetParameters(){
         static int counts[]={5,15,14,15,36}, per[]={32,48,48,180,150},sizes[]={12,12,27,18,36};
         static const char *chars[]={"•","•","?","O","´ "};
@@ -125,7 +134,8 @@ public:
         distance+=dt*(variant==4?180.0:(8+180*sound.energy+60*sound.pulse));mix=std::min(1.,mix+dt*.5);
         const double radius=variant==4?50.0*std::min(w/800.,h/600.):std::min(w,h)*(variant==2?.23:.085);
         QPointF target(w/2.+radius*std::cos(orbit),h/2.+radius*std::sin(orbit));
-        const double perimeter=2.*(w-20+h-20);
+        const double edgeInset=variant==3?std::clamp(std::min(w,h)*.065,20.,56.):10.;
+        const double perimeter=2.*(w-2*edgeInset+h-2*edgeInset);
         QImage layer(w,h,QImage::Format_ARGB32_Premultiplied);layer.fill(Qt::transparent);
         QPainter painter(&layer);painter.setRenderHint(QPainter::Antialiasing);
         painter.setPen(Qt::NoPen);painter.setBrush(Qt::white);
@@ -159,20 +169,49 @@ public:
         }else{
             if(cache.isEmpty())buildCache();
             for(int ray=0;ray<rays;ray++){
-                QPointF start=edgePosition(ray*perimeter/rays+distance,w,h);
+                QPointF start=edgePosition(ray*perimeter/rays+distance,w,h,edgeInset);
                 double base=std::atan2(target.y()-start.y(),target.x()-start.x());
+                const double pathLength=std::max(1.,std::hypot(target.x()-start.x(),target.y()-start.y()));
+                const QPointF normal(-(target.y()-start.y())/pathLength,(target.x()-start.x())/pathLength);
                 for(int j=0;j<perRay;j++){
                     double t=(j+.25)/(perRay+.7);
                     QPointF at=start+(target-start)*t;
                     double wave=phase-j*.32+ray*.24;
                     double angle=base+(variant==2? -elapsed*2.3+ray*.13 : wave);
-                    if(variant==3)at+=QPointF(std::sin(elapsed*2.1+j*.10+ray)*sound.mid*11.0, std::cos(elapsed*1.7+j*.13+ray)*sound.treble*9.0);
+                    if(variant==3){
+                        const double envelope=std::sin(t*pi);
+                        const double bend=envelope*(std::sin(phase*.55+ray*1.1+t*3.7)*(15.+24.*sound.mid)
+                                                   +std::sin(phase*.31-ray*.7+t*7.)*7.);
+                        at+=normal*bend;
+                        at+=QPointF(std::sin(elapsed*2.1+j*.10+ray)*sound.mid*4.0,
+                                    std::cos(elapsed*1.7+j*.13+ray)*sound.treble*3.0);
+                    }
                     int k=(int(std::round(angle/(2*pi)*72))%72+72)%72;
-                    const QImage &g=cache[k];painter.drawImage(QPointF(std::round(at.x()-g.width()/2.),std::round(at.y()-g.height()/2.)),g);
+                    const QImage &g=cache[k];
+                    if(variant==3){
+                        const double edgeT=std::clamp(t/.075,0.,1.);
+                        const double taper=edgeT*edgeT*(3.-2.*edgeT);
+                        painter.setOpacity(taper);
+                        const QSizeF size=QSizeF(g.size())*(.25+.75*taper);
+                        painter.drawImage(QRectF(at-QPointF(size.width()/2.,size.height()/2.),size),g);
+                    }else painter.drawImage(QPointF(std::round(at.x()-g.width()/2.),std::round(at.y()-g.height()/2.)),g);
                 }
             }
         }
+        if(variant==3){
+            const double coreRadius=std::min(w,h)*(.018+std::clamp(sound.pulse,0.f,1.f)*.012);
+            QRadialGradient core(target,coreRadius*2.7);
+            core.setColorAt(0.,QColor(255,255,255,220));core.setColorAt(.28,QColor(255,255,255,120));
+            core.setColorAt(1.,QColor(255,255,255,0));
+            painter.setOpacity(1.);painter.setPen(Qt::NoPen);painter.setBrush(core);
+            painter.drawEllipse(target,coreRadius*2.7,coreRadius*2.7);
+            painter.setBrush(Qt::NoBrush);painter.setPen(QPen(QColor(255,255,255,175),1.25));
+            painter.drawEllipse(target,coreRadius*(.78+.12*std::sin(phase*1.7)),coreRadius*(.78+.12*std::sin(phase*1.7)));
+            painter.setPen(QPen(QColor(255,255,255,90),1.));
+            painter.drawEllipse(target,coreRadius*1.48,coreRadius*1.48);
+        }
         painter.setCompositionMode(QPainter::CompositionMode_SourceIn);painter.fillRect(layer.rect(),currentColor());painter.end();
+        if(variant==3 && paintGlyphTrail(widget,layer,target,dt,sound))return;
         QImage *out=&layer;
         if(variant==4){
             if(trails.isNull()){trails=QImage(w,h,QImage::Format_ARGB32_Premultiplied);trails.fill(Qt::transparent);}
@@ -187,10 +226,101 @@ public:
     }
 private:
     struct Particle{QPointF start,captured;double progress;};
-    static QPointF edgePosition(double distance,int w,int h){
-        double a=std::max(1,w-20),b=std::max(1,h-20),d=std::fmod(distance,2*(a+b));
-        if(d<a)return {10+d,10};if(d<a+b)return {double(w-10),10+d-a};
-        if(d<2*a+b)return {w-10-(d-a-b),double(h-10)};return {10.,h-10-(d-2*a-b)};
+    static QPointF edgePosition(double distance,int w,int h,double inset=10.){
+        double a=std::max(1.,w-2*inset),b=std::max(1.,h-2*inset),d=std::fmod(distance,2*(a+b));
+        if(d<a)return {inset+d,inset};if(d<a+b)return {double(w)-inset,inset+d-a};
+        if(d<2*a+b)return {double(w)-inset-(d-a-b),double(h)-inset};return {inset,double(h)-inset-(d-2*a-b)};
+    }
+    static std::unique_ptr<QOpenGLShaderProgram> glyphTrailShader(const QString &fragmentName){
+        QFile vertexFile(QStringLiteral(":/shaders/scene.vert"));
+        QFile fragmentFile(QStringLiteral(":/shaders/")+fragmentName);
+        if(!vertexFile.open(QIODevice::ReadOnly)||!fragmentFile.open(QIODevice::ReadOnly))return {};
+        auto program=std::make_unique<QOpenGLShaderProgram>();
+        if(!program->addShaderFromSourceCode(QOpenGLShader::Vertex,vertexFile.readAll())||
+           !program->addShaderFromSourceCode(QOpenGLShader::Fragment,fragmentFile.readAll())||!program->link())return {};
+        return program;
+    }
+    bool initializeGlyphTrail(){
+        if(glyphGpuReady_)return true;
+        if(glyphGpuFailed_)return false;
+        if(!initializeOpenGLFunctions()){glyphGpuFailed_=true;return false;}
+        glyphTrailUpdate_=glyphTrailShader(QStringLiteral("glyph_trail_update.frag"));
+        glyphTrailComposite_=glyphTrailShader(QStringLiteral("glyph_trail_composite.frag"));
+        if(!glyphTrailUpdate_||!glyphTrailComposite_){
+            release();glyphGpuFailed_=true;
+            qWarning("Glyph Spin: GPU trail shaders unavailable; using the glyph layer");return false;
+        }
+        glGenVertexArrays(1,&glyphTrailVao_);glGenTextures(1,&glyphSourceTexture_);
+        glBindTexture(GL_TEXTURE_2D,glyphSourceTexture_);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+        glyphGpuReady_=glyphTrailVao_&&glyphSourceTexture_;
+        if(!glyphGpuReady_){release();glyphGpuFailed_=true;}
+        return glyphGpuReady_;
+    }
+    bool resizeGlyphTrail(int width,int height){
+        if(width==glyphTrailWidth_&&height==glyphTrailHeight_)return true;
+        if(glyphTrailTextures_[0])glDeleteTextures(2,glyphTrailTextures_.data());
+        if(glyphTrailFramebuffers_[0])glDeleteFramebuffers(2,glyphTrailFramebuffers_.data());
+        glyphTrailTextures_.fill(0);glyphTrailFramebuffers_.fill(0);
+        glGenTextures(2,glyphTrailTextures_.data());glGenFramebuffers(2,glyphTrailFramebuffers_.data());
+        for(int i=0;i<2;++i){
+            glBindTexture(GL_TEXTURE_2D,glyphTrailTextures_[i]);
+            // Float history avoids the permanent faint residue caused by 8-bit decay rounding.
+            glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA16F,width,height,0,GL_RGBA,GL_FLOAT,nullptr);
+            glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+            glBindFramebuffer(GL_FRAMEBUFFER,glyphTrailFramebuffers_[i]);
+            glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,glyphTrailTextures_[i],0);
+            if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE)return false;
+            glClearColor(0.f,0.f,0.f,1.f);glClear(GL_COLOR_BUFFER_BIT);
+        }
+        glyphTrailWidth_=width;glyphTrailHeight_=height;glyphTrailFront_=0;
+        return true;
+    }
+    bool paintGlyphTrail(QWidget *widget,const QImage &source,const QPointF &center,float dt,const SoundState &sound){
+        auto *glWidget=qobject_cast<QOpenGLWidget*>(widget);
+        if(!glWidget||!initializeGlyphTrail())return false;
+        const int width=std::max(1,qRound(widget->width()*widget->devicePixelRatioF()));
+        const int height=std::max(1,qRound(widget->height()*widget->devicePixelRatioF()));
+        glDisable(GL_SCISSOR_TEST);glDisable(GL_CULL_FACE);glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+        if(!resizeGlyphTrail(width,height)){
+            glBindFramebuffer(GL_FRAMEBUFFER,glWidget->defaultFramebufferObject());
+            release();glyphGpuFailed_=true;
+            qWarning("Glyph Spin: GPU trail buffers unavailable; using the glyph layer");return false;
+        }
+        QImage rgba=source.convertToFormat(QImage::Format_RGBA8888);
+        glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,glyphSourceTexture_);
+        if(rgba.width()!=glyphSourceWidth_||rgba.height()!=glyphSourceHeight_){
+            glyphSourceWidth_=rgba.width();glyphSourceHeight_=rgba.height();
+            glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,glyphSourceWidth_,glyphSourceHeight_,0,GL_RGBA,GL_UNSIGNED_BYTE,rgba.constBits());
+        }else glTexSubImage2D(GL_TEXTURE_2D,0,0,0,glyphSourceWidth_,glyphSourceHeight_,GL_RGBA,GL_UNSIGNED_BYTE,rgba.constBits());
+
+        glDisable(GL_DEPTH_TEST);glDisable(GL_BLEND);glBindVertexArray(glyphTrailVao_);
+        const int back=1-glyphTrailFront_;
+        glBindFramebuffer(GL_FRAMEBUFFER,glyphTrailFramebuffers_[back]);glViewport(0,0,width,height);
+        glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,glyphTrailTextures_[glyphTrailFront_]);
+        glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,glyphSourceTexture_);
+        glyphTrailUpdate_->bind();glyphTrailUpdate_->setUniformValue("u_previous",0);glyphTrailUpdate_->setUniformValue("u_current",1);
+        const float energy=std::clamp(sound.energy,0.f,1.f),step=std::clamp(dt,0.f,.1f);
+        const float decay=std::pow(.5f,step/(.34f+.10f*energy));
+        glyphTrailUpdate_->setUniformValue("u_decay",decay);
+        // Normalize emission as well as decay so brightness stays stable across frame rates.
+        glyphTrailUpdate_->setUniformValue("u_intensity",(1.f-decay)*(1.3f+.3f*energy));
+        glyphTrailUpdate_->setUniformValue("u_step",step);
+        glyphTrailUpdate_->setUniformValue("u_aspect",float(width)/height);
+        glyphTrailUpdate_->setUniformValue("u_center",QVector2D(center.x()/source.width(),1.-center.y()/source.height()));
+        glDrawArrays(GL_TRIANGLES,0,3);glyphTrailUpdate_->release();glyphTrailFront_=back;
+
+        glBindFramebuffer(GL_FRAMEBUFFER,glWidget->defaultFramebufferObject());glViewport(0,0,width,height);
+        glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,glyphTrailTextures_[glyphTrailFront_]);
+        glyphTrailComposite_->bind();glyphTrailComposite_->setUniformValue("u_trail",0);glyphTrailComposite_->setUniformValue("u_current",1);
+        glyphTrailComposite_->setUniformValue("u_resolution",QVector2D(float(width),float(height)));
+        glyphTrailComposite_->setUniformValue("u_source_resolution",QVector2D(float(source.width()),float(source.height())));
+        glyphTrailComposite_->setUniformValue("u_energy",std::clamp(sound.energy,0.f,1.f));
+        glyphTrailComposite_->setUniformValue("u_treble",std::clamp(sound.treble,0.f,1.f));
+        glDrawArrays(GL_TRIANGLES,0,3);glyphTrailComposite_->release();glBindVertexArray(0);
+        return true;
     }
     static QColor paletteColor(int n){static const std::array<QColor,16> colors={QColor(255,0,0),QColor(128,0,128),QColor(255,255,0),QColor(0,255,0),QColor(0,0,255),QColor(0,255,255),QColor(255,0,255),QColor(128,128,0),QColor(0,128,128),QColor(255,128,128),QColor(128,0,0),QColor(128,128,128),QColor(255,255,255),QColor(128,255,128),QColor(255,128,255),QColor(128,255,255)};return colors[size_t((n%16+16)%16)];}
     QColor currentColor()const{double t=mix*mix*(3-2*mix);return QColor(int(std::round(from.red()+(to.red()-from.red())*t)),int(std::round(from.green()+(to.green()-from.green())*t)),int(std::round(from.blue()+(to.blue()-from.blue())*t)));}
@@ -206,6 +336,9 @@ private:
     }
     int variant,rays=5,perRay=32,fontSize=12;QString glyph;double spin=1,spinTarget=1,phase=0,orbit=0,distance=0,elapsed=0,emission=0,mix=0,elapsedSincePalette=0;int paletteIndex=0,paletteBeats=16,beatsSinceChange=0;bool partyMode=false;
     QColor from=QColor(255,0,0),to=QColor(128,0,128);QImage trails;QVector<QImage> cache;
+    std::unique_ptr<QOpenGLShaderProgram> glyphTrailUpdate_,glyphTrailComposite_;
+    std::array<GLuint,2> glyphTrailTextures_{},glyphTrailFramebuffers_{};GLuint glyphSourceTexture_=0,glyphTrailVao_=0;
+    int glyphTrailWidth_=0,glyphTrailHeight_=0,glyphSourceWidth_=0,glyphSourceHeight_=0,glyphTrailFront_=0;bool glyphGpuReady_=false,glyphGpuFailed_=false;
     std::vector<Particle> particles;std::mt19937 random;
 };
 
@@ -250,31 +383,6 @@ public:
     void setPartyMode(bool enabled){partyMode=enabled;if(laser)laser->setPartyMode(enabled);}
     void setPaletteBeats(int beats){paletteBeats=beats;if(laser)laser->setPaletteBeats(beats);}
 protected:
-#ifdef Q_OS_WIN
-    void printDisplayMode(const char *reason){
-        HWND hwnd = reinterpret_cast<HWND>(winId());
-        HMONITOR monitor = MonitorFromWindow(hwnd ? hwnd : GetDesktopWindow(), MONITOR_DEFAULTTONEAREST);
-        MONITORINFOEXW info{}; info.cbSize = sizeof(info);
-        DEVMODEW dm{}; dm.dmSize = sizeof(dm);
-        if(GetMonitorInfoW(monitor, &info) && EnumDisplaySettingsW(info.szDevice, ENUM_CURRENT_SETTINGS, &dm)){
-            std::fprintf(stderr, "[MusiK] %s -> %lu x %lu, %u bpp, %lu Hz\n",
-                         reason,
-                         static_cast<unsigned long>(dm.dmPelsWidth),
-                         static_cast<unsigned long>(dm.dmPelsHeight),
-                         static_cast<unsigned>(dm.dmBitsPerPel),
-                         static_cast<unsigned long>(dm.dmDisplayFrequency));
-            std::fflush(stderr);
-        }
-    }
-#else
-    void printDisplayMode(const char *reason){
-        if(QScreen *s = screen()){
-            std::fprintf(stderr, "[MusiK] %s -> %d x %d, %d bpp, %.2f Hz\n",
-                         reason, s->geometry().width(), s->geometry().height(), 32, s->refreshRate());
-            std::fflush(stderr);
-        }
-    }
-#endif
     void showEvent(QShowEvent *e) override {
         last = clock.elapsed();
         QOpenGLWidget::showEvent(e);
@@ -302,8 +410,7 @@ protected:
                 "Qt could not create a valid OpenGL 3.3 Core context.\n"
                 "EGL_BAD_MATCH (0x3009) usually means incompatible context/"
                 "surface settings or driver integration.\n\n"
-                "Try Settings -> OpenGL backend -> X11 / GLX, then restart MusiK.\n"
-                "For a one-time test, set MUSIK_GL_BACKEND=x11_glx."
+                "Skreensaver requires a graphics driver with OpenGL 3.3 Core support."
             );
         }
     }
@@ -311,7 +418,6 @@ protected:
 #ifdef Q_OS_WIN
         HWND hwnd = reinterpret_cast<HWND>(winId());
         if (!hwnd) return;
-        printDisplayMode(borderless ? "before restore" : "before borderless");
         if (!borderless) {
             nativeStyle = GetWindowLongPtrW(hwnd, GWL_STYLE);
             nativeExStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
@@ -375,7 +481,6 @@ protected:
 #endif
         raise();
         activateWindow();
-        QTimer::singleShot(250, this, [this](){ printDisplayMode(borderless ? "after borderless" : "after restore"); });
     }
     void keyPressEvent(QKeyEvent *e) override {
         if(effect==14 && kaleidoscope.key(e->key())){update();e->accept();return;}
@@ -434,10 +539,6 @@ protected:
         glDisable(GL_DEPTH_TEST);
         glInitialized = true;
 
-        const QSurfaceFormat actual = gl->format();
-        qInfo().noquote() << QString("[MusiK] OpenGL context ready: %1.%2, profile=%3, platform=%4")
-            .arg(actual.majorVersion()).arg(actual.minorVersion())
-            .arg(int(actual.profile())).arg(QGuiApplication::platformName());
     }
 
     void reportGlFailure(const QString &reason) {
@@ -445,7 +546,7 @@ protected:
             return;
         glFailureLatched = true;
         timer.stop();
-        qCritical().noquote() << "[MusiK] OpenGL initialization failed:" << reason;
+        qCritical().noquote() << "[Skreensaver] OpenGL initialization failed:" << reason;
         renderFailure();
     }
     virtual void renderFailure() {}
@@ -456,7 +557,7 @@ protected:
             return;
         makeCurrent();
         if (QOpenGLContext::currentContext() != gl) {
-            qWarning("[MusiK] Could not make GL context current for resource cleanup");
+            qWarning("[Skreensaver] Could not make GL context current for resource cleanup");
             return;
         }
 
@@ -465,6 +566,7 @@ protected:
         circler.release();
         fog.release();
         crawler.release();
+        if(laser)laser->release();
         program.reset();
         cube.reset();
         fireProgram.reset();
@@ -1151,7 +1253,7 @@ protected:
             else {program->setUniformValue("uResolution",QVector2D(w,h));program->setUniformValue("uTime",phase);program->setUniformValue("uCamera",QVector3D(.18f*std::sin(phase*.23f),.15f*std::cos(phase*.19f),travel));program->setUniformValue("uForward",QVector3D(0,0,1));program->setUniformValue("uRight",QVector3D(std::cos(phase*.08f),std::sin(phase*.08f),0));program->setUniformValue("uUp",QVector3D(-std::sin(phase*.08f),std::cos(phase*.08f),0));program->setUniformValue("uPaletteFrom",1);program->setUniformValue("uPaletteTo",1);program->setUniformValue("uPaletteMix",0.f);program->setUniformValue("uFlash",std::min(.65f,sound.pulse*.65f));}
         }
         glDrawArrays(GL_TRIANGLES,0,3);program->release();
-        frames++;fpsSeconds+=dt;if(fpsSeconds>=1){setWindowTitle(QString("μSIK · %1 · %2 FPS · F11 / Esc").arg(names().value(effect)).arg(std::round(frames/fpsSeconds)));frames=0;fpsSeconds=0;}
+        frames++;fpsSeconds+=dt;if(fpsSeconds>=1){setWindowTitle(QString("Skreensaver · %1 · %2 FPS · F11 / Esc").arg(names().value(effect)).arg(std::round(frames/fpsSeconds)));frames=0;fpsSeconds=0;}
     }
 private:
     std::unique_ptr<QOpenGLShaderProgram> fireProgram;GLuint fireVao=0,fireVbo=0;

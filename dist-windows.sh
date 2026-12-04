@@ -1,26 +1,154 @@
-#!/bin/bash
-windeployqt6 --release --compiler-runtime \
-    --no-translations dist-windows/skreensaver.exe
+#!/usr/bin/env bash
+set -euo pipefail
 
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+build_dir="${BUILD_DIR:-$project_dir/build/windows-ucrt64}"
+dist_dir="${DIST_DIR:-$project_dir/dist-windows}"
+app_version="${APP_VERSION:-$(sed -n 's/^# Skreensaver //p' "$project_dir/README.md" | head -n 1)}"
+
+die() {
+    printf 'dist-windows.sh: %s\n' "$*" >&2
+    exit 1
+}
+
+[[ "${MSYSTEM:-}" == UCRT64 ]] || die "Run this script from the MSYS2 UCRT64 terminal (MSYSTEM=UCRT64)."
+[[ "$app_version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || die "Could not read a valid version from README.md; set APP_VERSION explicitly."
+
+for command_name in cmake ldd zip cygpath awk sort find; do
+    command -v "$command_name" >/dev/null 2>&1 || die "Missing required command: $command_name"
+done
+
+windeployqt_bin="${WINDEPLOYQT:-$(command -v windeployqt6 || command -v windeployqt || true)}"
+[[ -n "$windeployqt_bin" && -x "$windeployqt_bin" ]] || die "windeployqt6 is required; install the Qt 6 tools in the UCRT64 environment."
+
+iscc_bin="${ISCC:-}"
+if [[ -z "$iscc_bin" ]]; then
+    for candidate in ISCC.exe iscc.exe iscc; do
+        iscc_bin="$(command -v "$candidate" || true)"
+        [[ -z "$iscc_bin" ]] || break
+    done
+fi
+if [[ -z "$iscc_bin" ]] && command -v where.exe >/dev/null 2>&1; then
+    iscc_windows_path="$(where.exe ISCC.exe 2>/dev/null | sed -n '1{s/\r$//;p;}' || true)"
+    if [[ -n "$iscc_windows_path" ]]; then
+        iscc_bin="$(cygpath -u "$iscc_windows_path")"
+    fi
+fi
+if [[ "$iscc_bin" == [A-Za-z]:* ]]; then
+    iscc_bin="$(cygpath -u "$iscc_bin")"
+fi
+[[ -n "$iscc_bin" && -x "$iscc_bin" ]] || die "Inno Setup 7 ISCC.exe was not found. Add it to PATH or set ISCC to its path."
+
+if ! iscc_version="$("$iscc_bin" --version 2>&1)"; then
+    die "Could not query the Inno Setup compiler version: $iscc_version"
+fi
+iscc_version_number="$(printf '%s\n' "$iscc_version" | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1 || true)"
+[[ "${iscc_version_number%%.*}" == 7 ]] || die "Inno Setup 7 is required; found: ${iscc_version:-unknown version}"
+
+cmake -S "$project_dir" -B "$build_dir" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$build_dir" --parallel
+binary="$build_dir/skreensaver.exe"
+[[ -f "$binary" ]] || die "CMake did not produce $binary."
+
+mkdir -p "$build_dir" "$dist_dir"
+work_dir="$(mktemp -d "$build_dir/package.XXXXXXXX")"
+cleanup() {
+    rm -rf -- "$work_dir"
+}
+trap cleanup EXIT
+
+payload_dir="$work_dir/payload"
+out_dir="$work_dir/out"
+mkdir -p "$payload_dir" "$out_dir"
+cp -- "$binary" "$payload_dir/skreensaver.exe"
+cp -- "$project_dir/README.md" "$payload_dir/README.md"
+cp -- "$project_dir/LICENSE" "$payload_dir/LICENSE.txt"
+
+"$windeployqt_bin" --release --compiler-runtime --no-translations \
+    --dir "$payload_dir" "$payload_dir/skreensaver.exe"
+
+# Add every UCRT64 DLL dependency, including transitive dependencies.
+dependency_prefix="${MINGW_PREFIX:-/ucrt64}/bin/"
 while true; do
     copied=0
-
-    while IFS= read -r dll; do
-        name=$(basename "$dll")
-
-        if [[ ! -f "dist-windows/$name" ]]; then
-            cp "$dll" dist-windows/
-            echo "Copied: $name"
+    while IFS= read -r dll_path; do
+        [[ -f "$dll_path" ]] || continue
+        dll_name="$(basename -- "$dll_path")"
+        if [[ ! -f "$payload_dir/$dll_name" ]]; then
+            cp -- "$dll_path" "$payload_dir/$dll_name"
+            printf 'Copied UCRT64 dependency: %s\n' "$dll_name"
             copied=1
         fi
     done < <(
-        find dist-windows -type f \
+        find "$payload_dir" -type f \
             \( -iname '*.dll' -o -iname '*.exe' \) \
             -exec ldd {} \; 2>/dev/null |
-        awk '$3 ~ /^\/ucrt64\/bin\// {print $3}' |
+        awk -v prefix="$dependency_prefix" 'index($3, prefix) == 1 {print $3}' |
         sort -u
     )
-
-    [[ $copied -eq 0 ]] && break
+    [[ "$copied" -eq 1 ]] || break
 done
 
+missing_dependencies="$(
+    find "$payload_dir" -type f \
+        \( -iname '*.dll' -o -iname '*.exe' \) \
+        -exec ldd {} \; 2>/dev/null |
+    grep 'not found' || true
+)"
+[[ -z "$missing_dependencies" ]] || die "Unresolved runtime dependencies remain:\n$missing_dependencies"
+
+archive_name="Skreensaver-${app_version}-ucrt64.zip"
+installer_name="Skreensaver-${app_version}-x64-setup"
+archive_stage="$out_dir/$archive_name"
+(
+    cd -- "$payload_dir"
+    zip -q -r "$archive_stage" .
+)
+zip -T "$archive_stage" >/dev/null
+
+payload_windows_path="$(cygpath -aw "$payload_dir")"
+iss_file="$work_dir/skreensaver.iss"
+cat > "$iss_file" <<INNO
+#define MyAppName "Skreensaver"
+#define MyAppVersion "${app_version}"
+
+[Setup]
+AppId={{74E0EB20-6291-4D41-B801-7E3607AB24C1}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+DefaultDirName={autopf}\\Skreensaver
+DefaultGroupName=Skreensaver
+UninstallDisplayIcon={app}\\skreensaver.exe
+ArchitecturesAllowed=x64
+ArchitecturesInstallIn64BitMode=x64
+PrivilegesRequired=lowest
+OutputBaseFilename=${installer_name}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
+
+[Files]
+Source: "${payload_windows_path}\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{autoprograms}\\Skreensaver"; Filename: "{app}\\skreensaver.exe"
+Name: "{autodesktop}\\Skreensaver"; Filename: "{app}\\skreensaver.exe"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\\skreensaver.exe"; Description: "Launch Skreensaver"; Flags: postinstall nowait skipifsilent
+INNO
+
+iss_windows_path="$(cygpath -aw "$iss_file")"
+out_windows_path="$(cygpath -aw "$out_dir")"
+"$iscc_bin" --output-dir="$out_windows_path" "$iss_windows_path"
+installer_stage="$out_dir/${installer_name}.exe"
+[[ -f "$installer_stage" ]] || die "Inno Setup completed without creating the installer."
+
+cp -- "$archive_stage" "$dist_dir/$archive_name"
+cp -- "$installer_stage" "$dist_dir/${installer_name}.exe"
+
+printf '\nCreated Windows packages in %s:\n' "$dist_dir"
+printf '  %s\n' "$archive_name" "${installer_name}.exe"
