@@ -1,4 +1,4 @@
-# Skreensaver 1.0
+# Skreensaver 1.1
 
 Skreensaver brings 15 MusiK visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
 
