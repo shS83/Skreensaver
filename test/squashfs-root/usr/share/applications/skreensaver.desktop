@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Skreensaver
+GenericName=Screensaver
+Comment=Music-reactive OpenGL screensaver
+Exec=skreensaver
+Icon=skreensaver
+Terminal=false
+Categories=Qt;Utility;
+StartupNotify=true

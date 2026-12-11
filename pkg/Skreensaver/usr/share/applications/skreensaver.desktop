@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Skreensaver
+Comment=Wayland screensaver with MusiK visualizers
+Exec="/usr/bin/skreensaver"
+Icon=skreensaver
+Terminal=false
+Categories=Settings;DesktopSettings;
