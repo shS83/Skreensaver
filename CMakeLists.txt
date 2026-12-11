@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(Skreensaver VERSION 1.0 LANGUAGES C CXX)
+project(Skreensaver VERSION 1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,6 +43,11 @@ else()
     list(APPEND SKREENSAVER_SOURCES src/idle_monitor.cpp "${idle_header}" "${idle_code}")
 endif()
 qt_add_executable(skreensaver ${SKREENSAVER_SOURCES})
+if(WIN32)
+	set_target_properties(skreensaver PROPERTIES
+		WIN32_EXECUTABLE TRUE
+	)
+endif()
 target_include_directories(skreensaver PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(skreensaver PRIVATE Qt6::Widgets Qt6::OpenGLWidgets Qt6::OpenGL Qt6::DBus Qt6::Concurrent)
 if(WIN32)
