@@ -6,6 +6,7 @@
 #include "attractor_pack_scene.h"
 #include "golden_torus_scene.h"
 #include "kaleido_scene.h"
+#include "kaleido2_scene.h"
 #include <QToolTip>
 #include <QApplication>
 #include <QMainWindow>
@@ -373,8 +374,8 @@ public:
         releaseGlResources(true);
     }
     static int laserVariant(int value){return value==4?1:(value==5?3:4);}
-    void setEffect(int value) { cleanup(); if(effect!=value && value==9)circler.reset(); if(effect!=value && value==10)fog.reset(); if(effect!=value && value==11)crawler.reset(); if(effect!=value && value==12)attractorPack=AttractorPackScene(); if(effect!=value && value==13)goldenTorus.reset(); if(effect!=value && value==14)kaleidoscope.reset(); effect=value; if(effect>=4 && effect<=6){laser=std::make_unique<LaserScene>(laserVariant(effect));laser->setPartyMode(partyMode);laser->setPaletteBeats(paletteBeats);} setWindowTitle(QString("Skreensaver - %1").arg(names().value(effect))); if (!glFailureLatched) update(); }
-    static QStringList names(){return {"Chrome sphere","PsyTunnel","Hiss","Matrixia","Orbit Streams","Glyph Spin","Glyph Trails","Biolume","Fireworks","Circler Tetra","fog_shS","Crawler","AttractorPack","Golden Torus","Kaleidoscope"};}
+    void setEffect(int value) { cleanup(); if(effect!=value && value==9)circler.reset(); if(effect!=value && value==10)fog.reset(); if(effect!=value && value==11)crawler.reset(); if(effect!=value && value==12)attractorPack=AttractorPackScene(); if(effect!=value && value==13)goldenTorus.reset(); if(effect!=value && value==14)kaleidoscope.reset(); if(effect!=value && value==15)kaleidoscope2.reset(); effect=value; if(effect>=4 && effect<=6){laser=std::make_unique<LaserScene>(laserVariant(effect));laser->setPartyMode(partyMode);laser->setPaletteBeats(paletteBeats);} setWindowTitle(QString("Skreensaver - %1").arg(names().value(effect))); if (!glFailureLatched) update(); }
+    static QStringList names(){return {"Chrome sphere","PsyTunnel","Hiss","Matrixia","Orbit Streams","Glyph Spin","Glyph Trails","Biolume","Fireworks","Circler Tetra","fog_shS","Crawler","AttractorPack","Golden Torus","Kaleidoscope","Kaleidoscope 2"};}
     void setSound(SoundState s){ sound=s; soundAt=clock.elapsed(); }
     void setWaveform(const QVector<float> &samples){fog.setWaveform(samples);}
     void setSpectrum(const QVector<float> &bins,int sampleRate){goldenTorus.setSpectrum(bins,sampleRate);kaleidoscope.setSpectrum(bins);}
@@ -483,6 +484,7 @@ protected:
         activateWindow();
     }
     void keyPressEvent(QKeyEvent *e) override {
+        if(effect==15 && kaleidoscope2.key(e->key())){update();e->accept();return;}
         if(effect==14 && kaleidoscope.key(e->key())){update();e->accept();return;}
         if(effect==12 && attractorPack.key(e->key())){update();e->accept();return;}
         if(effect==12 && e->key()==Qt::Key_F){toggleBorderless();e->accept();return;}
@@ -1180,6 +1182,7 @@ protected:
         float target=.06f+4.8f*energy+1.2f*sound.mid+.6f*sound.treble+2*sound.pulse;
         speed+=(target-speed)*(1-std::exp(-dt/.25f));travel+=speed*dt;
         phase+=dt*(.025f+1.8f*energy+.5f*sound.mid+.35f*sound.treble);
+        if(effect==15){kaleidoscope2.paint(this,dt,energy,sound.mid,sound.treble,sound.pulse);return;}
         if(effect==14){kaleidoscope.paint(this,dt,energy,sound.mid,sound.treble,sound.pulse);return;}
         if(effect==13){
             const int w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
@@ -1295,7 +1298,7 @@ private:
 #endif
     SoundState sound;int effect=0,color=1;float energy=0,speed=0,travel=0,phase=0,kickEnvelope=0;int frames=0;float fpsSeconds=0;bool partyMode=false;int paletteBeats=16;
     std::unique_ptr<QOpenGLShaderProgram> program,cube;GLuint texture=0,fbo=0,vao=0;int fw=0,fh=0;QString error;
-    AttractorPackScene attractorPack;GoldenTorusScene goldenTorus;KaleidoScene kaleidoscope; qint64 soundAt=-100000;
+    AttractorPackScene attractorPack;GoldenTorusScene goldenTorus;KaleidoScene kaleidoscope; Kaleido2Scene kaleidoscope2; qint64 soundAt=-100000;
     CirclerScene circler;FogScene fog;CrawlerScene crawler;std::unique_ptr<LaserScene> laser;std::mt19937 rng;std::vector<Stream> streams;std::vector<std::vector<QPixmap>> glyphCache;double pixelRatio=0;
 };
 

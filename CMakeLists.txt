@@ -17,6 +17,7 @@ set(SKREENSAVER_SOURCES
     src/crawler_scene.cpp
     src/golden_torus_scene.cpp
     src/kaleido_scene.cpp
+    src/kaleido2_scene.cpp
     src/idle_monitor.h
 )
 if(WIN32)
