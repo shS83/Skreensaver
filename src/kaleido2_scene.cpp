@@ -1,193 +1,150 @@
 #include "kaleido2_scene.h"
-
-#include <QPainter>
-#include <QPainterPath>
-#include <QPolygonF>
-#include <QRadialGradient>
-#include <QLinearGradient>
-#include <QWidget>
-#include <QImage>
+#include <QFile>
+#include <QVector2D>
+#include <QKeyEvent>
 #include <algorithm>
-#include <array>
 #include <cmath>
+#include <vector>
 
 namespace {
-constexpr float pi = 3.14159265358979323846f;
-constexpr int count = 48;
-constexpr int trailSteps = 9;
-constexpr float trailDuration = .85f;
-const QColor orange("#ff7800"), amber("#ffb020"), violet("#9d00ff"),
-    blue("#0055ff"), cyan("#00d9ff"), magenta("#ff0088");
-
-float unit(float v) { return std::isfinite(v) ? std::clamp(v,0.f,1.f) : 0.f; }
-float smooth(float v) { v=unit(v); return v*v*(3.f-2.f*v); }
-float hash(int i) { float x=std::sin(float(i)*127.1f+311.7f)*43758.5453f; return x-std::floor(x); }
-QColor mix(const QColor& a,const QColor& b,float t) {
-    t=unit(t);
-    return QColor::fromRgbF(a.redF()+(b.redF()-a.redF())*t,
-        a.greenF()+(b.greenF()-a.greenF())*t,a.blueF()+(b.blueF()-a.blueF())*t);
+constexpr float pi=3.14159265358979323846f;
+constexpr int count=48;
+float unit(float v){return std::isfinite(v)?std::clamp(v,0.f,1.f):0.f;}
+float hash(int i){float x=std::sin(float(i)*127.1f+311.7f)*43758.5453f;return x-std::floor(x);}
+using RGB=std::array<float,3>;
+RGB mix(RGB a,RGB b,float t){t=unit(t);for(int i=0;i<3;++i)a[i]+=(b[i]-a[i])*t;return a;}
+std::unique_ptr<QOpenGLShaderProgram> program(const char* vert,const char* frag){
+    QFile v(QStringLiteral(":/shaders/")+vert),f(QStringLiteral(":/shaders/")+frag);
+    if(!v.open(QIODevice::ReadOnly)||!f.open(QIODevice::ReadOnly))return {};
+    auto p=std::make_unique<QOpenGLShaderProgram>();
+    if(!p->addShaderFromSourceCode(QOpenGLShader::Vertex,v.readAll())||
+       !p->addShaderFromSourceCode(QOpenGLShader::Fragment,f.readAll())||!p->link())return {};
+    return p;
 }
-QColor alpha(QColor c,float a) { c.setAlphaF(unit(a)); return c; }
-
-struct Particle { QPointF pos; float radius, opacity, angle, aspect; QColor color; };
-
-Particle sample(int i,float t,float bass,float mid,float treble,float palette,float half,float extent) {
-    // Stratified radial lanes reach beyond every corner, rather than forming a central medallion.
-    const float lane=(i+.5f)/count;
-    const float phase=hash(i+81)*2.f*pi;
-    const float wave=std::sin(t*(.37f+.22f*hash(i+11))+phase);
-    const float flow=.5f+.5f*std::sin(t*.19f+lane*7.f);
-    const float radius=extent*(.035f+1.02f*lane+.035f*wave+.018f*bass);
-    const float theta=half*(.08f+.84f*(.5f+.5f*std::sin(phase+t*.31f+radius*3.f+.7f*mid)));
-    const float life=6.5f+4.f*hash(i+91);
-    const float age=std::fmod(t+life*hash(i+40)+life,life)/life;
-    const float fade=.30f+.70f*smooth(age/.16f)*smooth((1.f-age)/.16f);
-    const float size=(.014f+.024f*hash(i+30))*(1.f+.42f*bass+.14f*wave);
-    QColor color;
-    switch(i%5) {
-    case 0: case 1: color=mix(orange,amber,.30f+.45f*flow+.20f*bass); break;
-    case 2: color=mix(violet,magenta,palette*.75f); break;
-    case 3: color=mix(blue,cyan,.32f+.55f*treble); break;
-    default: color=mix(violet,blue,.25f+.55f*flow); break;
+void quad(std::vector<float>& out,float x,float y,float r,RGB col){
+    // Source coordinates are normalized to the radius of the visible diagonal.
+    for(auto corner:{std::array<float,2>{-1,-1},{1,-1},{-1,1},{-1,1},{1,-1},{1,1}}){
+        out.insert(out.end(),{x+r*corner[0],y+r*corner[1],corner[0],corner[1],col[0],col[1],col[2]});
     }
-    return {{radius*std::sin(theta),-radius*std::cos(theta)},size,
-            fade*(.65f+.35f*(i%5==3?treble:bass)),
-            theta*180.f/pi+22.f*wave,1.3f+.7f*flow,color};
-}
-
-void glow(QPainter& p,const Particle& c) {
-    const qreal r=c.radius*4.2;
-    QRadialGradient halo(c.pos,r);
-    halo.setColorAt(0,alpha(c.color,c.opacity*.48f));
-    halo.setColorAt(.16,alpha(c.color,c.opacity*.36f));
-    halo.setColorAt(.40,alpha(c.color,c.opacity*.15f));
-    halo.setColorAt(.72,alpha(c.color,c.opacity*.035f));
-    halo.setColorAt(1,alpha(c.color,0));
-    p.setPen(Qt::NoPen); p.setBrush(halo);
-    p.drawEllipse(c.pos,r,r);
-}
-
-void jewel(QPainter& p,const Particle& c) {
-    p.save(); p.translate(c.pos); p.rotate(c.angle);
-    const qreal w=c.radius*.72,h=c.radius*c.aspect;
-    const QPointF top(0,-h),right(w,0),bottom(0,h),left(-w,0);
-    QPolygonF shape; shape<<top<<right<<bottom<<left;
-    QLinearGradient fill(top,bottom);
-    fill.setColorAt(0,alpha(mix(c.color,Qt::white,.88f),c.opacity));
-    fill.setColorAt(.35,alpha(mix(c.color,Qt::white,.24f),c.opacity));
-    fill.setColorAt(1,alpha(c.color,c.opacity*.38f));
-    p.setBrush(fill);
-    QPen edge(alpha(mix(c.color,Qt::white,.60f),c.opacity*.85f));
-    edge.setWidthF(.0013); p.setPen(edge); p.drawPolygon(shape);
-    QPolygonF facet; facet<<top<<right<<bottom;
-    p.setPen(Qt::NoPen); p.setBrush(alpha(Qt::white,c.opacity*.20f)); p.drawPolygon(facet);
-    p.restore();
 }
 }
-
-struct Kaleido2Scene::Impl {
-    float time=0,rotation=0,bass=0,mid=0,treble=0,kick=0,palettePhase=0;
-    int sectors=8;
-    QImage frame;
-};
-Kaleido2Scene::Kaleido2Scene():impl_(std::make_unique<Impl>()) {}
-Kaleido2Scene::~Kaleido2Scene()=default;
-Kaleido2Scene::Kaleido2Scene(Kaleido2Scene&&) noexcept=default;
-Kaleido2Scene& Kaleido2Scene::operator=(Kaleido2Scene&&) noexcept=default;
-
-void Kaleido2Scene::paint(QWidget* widget,float dt,float energy,float mid,float treble,float pulse) {
-    if(!widget || widget->width()<1 || widget->height()<1)return;
-    auto& s=*impl_;
+bool Kaleido2Scene::initialize(){
+    if(vao_)return true;
+    if(!initializeOpenGLFunctions())return false;
+    fade_=program("crawler_fullscreen_vertex.vert","crawler_fade_fragment.frag");
+    particle_=program("crawler_particle_vertex.vert","kaleido2_particle.frag");
+    composite_=program("crawler_fullscreen_vertex.vert","kaleido2_composite.frag");
+    if(!fade_||!particle_||!composite_)return false;
+    glGenVertexArrays(1,&vao_);glGenVertexArrays(1,&particleVao_);glGenBuffers(1,&vbo_);
+    glBindVertexArray(particleVao_);glBindBuffer(GL_ARRAY_BUFFER,vbo_);
+    glBufferData(GL_ARRAY_BUFFER,count*6*7*sizeof(float),nullptr,GL_STREAM_DRAW);
+    const char* names[]={"in_position","in_local","in_color"};
+    const int offsets[]={0,2,4},sizes[]={2,2,3};
+    for(int i=0;i<3;++i){
+        const int loc=particle_->attributeLocation(names[i]);
+        if(loc<0)continue;
+        glEnableVertexAttribArray(loc);
+        glVertexAttribPointer(loc,sizes[i],GL_FLOAT,GL_FALSE,7*sizeof(float),
+                              reinterpret_cast<void*>(static_cast<quintptr>(offsets[i]*sizeof(float))));
+    }
+    glBindVertexArray(0);return true;
+}
+bool Kaleido2Scene::resize(int side){
+    if(side_==side&&tex_[0])return true;
+    if(tex_[0])glDeleteTextures(2,tex_.data());
+    if(fbo_[0])glDeleteFramebuffers(2,fbo_.data());
+    side_=side;front_=0;clear_=true;
+    glGenTextures(2,tex_.data());glGenFramebuffers(2,fbo_.data());
+    for(int i=0;i<2;++i){
+        glBindTexture(GL_TEXTURE_2D,tex_[i]);
+        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,side,side,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+        glBindFramebuffer(GL_FRAMEBUFFER,fbo_[i]);
+        glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,tex_[i],0);
+        if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE)return false;
+    }
+    return true;
+}
+bool Kaleido2Scene::paint(float dt,int width,int height,GLuint target,float energy,float mid,float treble,float pulse){
+    auto restore=[&]{glBindFramebuffer(GL_FRAMEBUFFER,target);glViewport(0,0,width,height);};
+    if(failed_)return false;
+    if(!initialize()){failed_=true;return false;}
+    if(!resize(std::clamp(int(std::hypot(float(width),float(height))*.55f),384,1024))){
+        restore();failed_=true;return false;
+    }
     dt=std::isfinite(dt)?std::clamp(dt,0.f,.1f):0.f;
-    const float blend=1.f-std::pow(.88f,dt*60.f);
-    s.bass+=(unit(energy)-s.bass)*blend;
-    s.mid+=(unit(mid)-s.mid)*blend;
-    s.treble+=(unit(treble)-s.treble)*blend;
-    s.kick=std::max(unit(pulse),s.kick*std::exp(-dt*5.f));
-    s.time+=dt;
-    s.rotation=std::fmod(s.rotation+dt*(.045f+.055f*s.mid),2.f*pi);
-    const float bass=unit(s.bass+.28f*s.kick);
-    const float palette=.5f+.5f*std::sin(s.time*2.f*pi/36.f+s.palettePhase);
-    // Render glow at a bounded resolution and upscale smoothly, as in the original scene.
-    const qreal ratio=std::min({1.0,1600.0/widget->width(),1000.0/widget->height()});
-    const QSize size(std::max(1,qRound(widget->width()*ratio)),std::max(1,qRound(widget->height()*ratio)));
-    if(s.frame.size()!=size)s.frame=QImage(size,QImage::Format_RGB32);
-    s.frame.fill(QColor("#080310"));
-    QPainter p(&s.frame);
-    p.setRenderHint(QPainter::Antialiasing);
-    const qreal scale=.5*std::min(size.width(),size.height());
-    const float extent=float(std::hypot(size.width()*.5,size.height()*.5)/scale)+.12f;
-    p.translate(size.width()*.5,size.height()*.5); p.scale(scale,scale);
-    p.rotate(s.rotation*180.f/pi);
-    const float half=pi/s.sectors;
-    // Each half-wedge is mirrored into its neighbour. Clip every copy to its
-    // own wedge so additive trails and glows meet symmetrically at the seams.
-    QPainterPath wedge;
-    wedge.moveTo(0,0); wedge.lineTo(0,-extent*2.f);
-    wedge.lineTo(extent*2.f*std::sin(half),-extent*2.f*std::cos(half)); wedge.closeSubpath();
-    std::array<Particle,count> current;
-    std::array<std::array<Particle,trailSteps>,count> trail;
-    for(int i=0;i<count;++i) {
-        current[i]=sample(i,s.time,bass,s.mid,s.treble,palette,half,extent);
-        for(int j=0;j<trailSteps;++j)
-            trail[i][j]=sample(i,std::max(0.f,s.time-trailDuration*float(j+1)/trailSteps),
-                               bass,s.mid,s.treble,palette,half,extent);
+    float blend=1.f-std::pow(.88f,dt*60.f);
+    bass_+=(unit(energy)-bass_)*blend;mid_+=(unit(mid)-mid_)*blend;
+    treble_+=(unit(treble)-treble_)*blend;
+    kick_=std::max(unit(pulse),kick_*std::exp(-dt*5.f));
+    time_+=dt;rotation_=std::fmod(rotation_+dt*(.045f+.055f*mid_),2.f*pi);
+    const float bass=unit(bass_+.28f*kick_);
+    const float palette=.5f+.5f*std::sin(time_*2.f*pi/36.f+palette_);
+    const float half=pi/sectors_;
+    glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_BLEND);glDisable(GL_SCISSOR_TEST);
+    glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    if(clear_){
+        for(GLuint f:fbo_){glBindFramebuffer(GL_FRAMEBUFFER,f);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);}
+        clear_=false;
     }
-    for(int k=0;k<s.sectors;++k)for(int mirror=0;mirror<2;++mirror) {
-        p.save(); p.rotate(360.0*k/s.sectors); if(mirror)p.scale(-1,1);
-        p.setClipPath(wedge);
-        p.setCompositionMode(QPainter::CompositionMode_Plus);
-        // Faint curved filaments, not opaque spokes or a static mandala outline.
-        for(int lane=0;lane<5;++lane) {
-            QPainterPath filament;
-            const float phase=lane*1.7f;
-            for(int j=0;j<=48;++j) {
-                const float r=extent*j/48.f;
-                const float a=half*(.5f+.39f*std::sin(r*5.f+s.time*.22f+phase));
-                QPointF q(r*std::sin(a),-r*std::cos(a));
-                if(j==0)filament.moveTo(q);else filament.lineTo(q);
-            }
-            QPen pen(alpha(lane%2?orange:violet,.035f+.025f*s.mid));
-            pen.setWidthF(.007);p.setPen(pen);p.setBrush(Qt::NoBrush);p.drawPath(filament);
+    const int back=1-front_;
+    glBindFramebuffer(GL_FRAMEBUFFER,fbo_[back]);glViewport(0,0,side_,side_);
+    glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,tex_[front_]);
+    fade_->bind();fade_->setUniformValue("previous_frame",0);
+    fade_->setUniformValue("decay",std::exp(-dt*3.4f));
+    glBindVertexArray(vao_);glDrawArrays(GL_TRIANGLES,0,3);fade_->release();
+    std::vector<float> vertices;vertices.reserve(count*6*7);
+    for(int i=0;i<count;++i){
+        const float lane=(i+.5f)/count,phase=hash(i+81)*2.f*pi;
+        const float wave=std::sin(time_*(.58f+.30f*hash(i+11))+phase);
+        const float flow=.5f+.5f*std::sin(time_*.19f+lane*7.f);
+        // Keep the entire canonical wedge populated; no central-only crop.
+        const float r=.025f+.96f*lane+.035f*wave+.012f*bass;
+        const float a=half*(.08f+.84f*(.5f+.5f*std::sin(phase+time_*.51f+r*4.f+.7f*mid_)));
+        const float size=(.024f+.027f*hash(i+30))*(1.f+.42f*bass+.14f*wave);
+        RGB color;
+        switch(i%5){
+        case 0:case 1:color=mix({1,.18f,0},{1,.67f,.06f},.25f+.45f*flow+.25f*bass);break;
+        case 2:color=mix({.46f,.015f,1},{1,.015f,.36f},palette*.75f);break;
+        case 3:color=mix({.015f,.15f,1},{0,.85f,1},.32f+.55f*treble_);break;
+        default:color=mix({.55f,.015f,1},{.04f,.25f,1},flow);break;
         }
-        // Continuous curved trails with soft outer and brighter inner cores.
-        for(int i=0;i<count;++i) {
-            QPointF previous=current[i].pos;
-            for(int j=0;j<trailSteps;++j) {
-                const auto& q=trail[i][j];
-                const float f=1.f-float(j)/trailSteps;
-                QPen outer(alpha(q.color,.07f*f*f*current[i].opacity));
-                outer.setWidthF(current[i].radius*2.8f*f);outer.setCapStyle(Qt::RoundCap);
-                p.setPen(outer);p.drawLine(previous,q.pos);
-                QPen inner(alpha(q.color,.22f*f*f*current[i].opacity));
-                inner.setWidthF(current[i].radius*.58f*f);inner.setCapStyle(Qt::RoundCap);
-                p.setPen(inner);p.drawLine(previous,q.pos);
-                previous=q.pos;
-            }
-        }
-        for(const auto& c:current)glow(p,c);
-        p.setCompositionMode(QPainter::CompositionMode_SourceOver);
-        for(const auto& c:current)jewel(p,c);
-        p.restore();
+        const float gain=(.48f+.28f*bass+.16f*treble_)*(.85f+.15f*wave);
+        for(float& c:color)c*=gain;
+        quad(vertices,r*std::sin(a),r*std::cos(a),size,color);
     }
-    p.setCompositionMode(QPainter::CompositionMode_Plus);
-    QRadialGradient core(QPointF(0,0),.14+.035*bass);
-    core.setColorAt(0,alpha(QColor("#fff2b0"),.8f));
-    core.setColorAt(.23,alpha(amber,.55f));
-    core.setColorAt(.52,alpha(orange,.12f+.16f*s.kick));
-    core.setColorAt(1,alpha(orange,0));
-    p.setPen(Qt::NoPen);p.setBrush(core);p.drawEllipse(QPointF(0,0),.14+.035*bass,.14+.035*bass);
-    p.end();
-    QPainter output(widget);
-    output.setRenderHint(QPainter::SmoothPixmapTransform);
-    output.drawImage(widget->rect(),s.frame);
+    glBindVertexArray(particleVao_);glBindBuffer(GL_ARRAY_BUFFER,vbo_);
+    glBufferSubData(GL_ARRAY_BUFFER,0,GLsizeiptr(vertices.size()*sizeof(float)),vertices.data());
+    glEnable(GL_BLEND);glBlendEquation(GL_FUNC_ADD);glBlendFunc(GL_ONE,GL_ONE);
+    particle_->bind();particle_->setUniformValue("deposit",1.f-std::exp(-std::max(dt,.001f)*24.f));
+    glDrawArrays(GL_TRIANGLES,0,GLsizei(vertices.size()/7));particle_->release();
+    glDisable(GL_BLEND);front_=back;
+    restore();
+    glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,tex_[front_]);
+    composite_->bind();composite_->setUniformValue("trail",0);
+    composite_->setUniformValue("resolution",QVector2D(width,height));
+    composite_->setUniformValue("sector_half",half);
+    composite_->setUniformValue("rotation",rotation_);
+    composite_->setUniformValue("elapsed",time_);
+    composite_->setUniformValue("bass",bass);
+    composite_->setUniformValue("treble",treble_);
+    glBindVertexArray(vao_);glDrawArrays(GL_TRIANGLES,0,3);composite_->release();
+    glBindVertexArray(0);glBindTexture(GL_TEXTURE_2D,0);
+    return true;
 }
-
-bool Kaleido2Scene::key(int key) {
-    if(key==Qt::Key_C){impl_->palettePhase+=pi*.5f;return true;}
-    if(key==Qt::Key_S||key==Qt::Key_Space){
-        impl_->sectors=impl_->sectors==8?6:impl_->sectors==6?10:8;return true;
-    }
+bool Kaleido2Scene::key(int key){
+    if(key==Qt::Key_C){palette_=std::fmod(palette_+pi*.5f,2.f*pi);return true;}
+    if(key==Qt::Key_S||key==Qt::Key_Space){sectors_=sectors_==8?6:sectors_==6?10:8;clear_=true;return true;}
     return false;
 }
-void Kaleido2Scene::reset(){*impl_=Impl{};}
+void Kaleido2Scene::reset(){time_=rotation_=bass_=mid_=treble_=kick_=palette_=0;sectors_=8;clear_=true;}
+void Kaleido2Scene::release(){
+    if(vao_){glDeleteVertexArrays(1,&vao_);glDeleteVertexArrays(1,&particleVao_);glDeleteBuffers(1,&vbo_);}
+    if(tex_[0])glDeleteTextures(2,tex_.data());
+    if(fbo_[0])glDeleteFramebuffers(2,fbo_.data());
+    vao_=particleVao_=vbo_=0;tex_.fill(0);fbo_.fill(0);
+    side_=front_=0;fade_.reset();particle_.reset();composite_.reset();clear_=true;failed_=false;
+}

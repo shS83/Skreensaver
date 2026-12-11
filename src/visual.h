@@ -568,6 +568,7 @@ protected:
         circler.release();
         fog.release();
         crawler.release();
+        kaleidoscope2.release();
         if(laser)laser->release();
         program.reset();
         cube.reset();
@@ -1182,7 +1183,14 @@ protected:
         float target=.06f+4.8f*energy+1.2f*sound.mid+.6f*sound.treble+2*sound.pulse;
         speed+=(target-speed)*(1-std::exp(-dt/.25f));travel+=speed*dt;
         phase+=dt*(.025f+1.8f*energy+.5f*sound.mid+.35f*sound.treble);
-        if(effect==15){kaleidoscope2.paint(this,dt,energy,sound.mid,sound.treble,sound.pulse);return;}
+        if(effect==15){
+            const int w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
+            if(!kaleidoscope2.paint(dt,w,h,defaultFramebufferObject(),energy,sound.mid,sound.treble,sound.pulse)){
+                QPainter p(this);p.fillRect(rect(),Qt::black);p.setPen(Qt::white);
+                p.drawText(rect(),Qt::AlignCenter|Qt::TextWordWrap,QStringLiteral("Kaleidoscope 2 OpenGL initialization failed"));
+            }
+            return;
+        }
         if(effect==14){kaleidoscope.paint(this,dt,energy,sound.mid,sound.treble,sound.pulse);return;}
         if(effect==13){
             const int w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
