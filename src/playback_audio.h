@@ -12,6 +12,8 @@
 struct PlaybackLevels {
     float energy = 0;
     float bass = 0;
+    float kick = 0;
+    quint64 beatSerial = 0;
     float mid = 0;
     float treble = 0;
     QVector<float> spectrum;
@@ -44,4 +46,7 @@ private:
     QByteArray pending_;
     QElapsedTimer lastFrame_;
     PlaybackLevels levels_;
+    float bassFloor_=0,previousLow_=0,kick_=0;
+    int framesSinceBeat_=1000;
+    quint64 beatSerial_=0;
 };
