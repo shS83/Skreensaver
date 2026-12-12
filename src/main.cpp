@@ -417,7 +417,8 @@ private:
         currentEffect_ = preset;
         if (options.rotate)
             rotation_.start(options.switchSeconds * 1000);
-        animation_.start(16);
+        animation_.setTimerType(Qt::PreciseTimer);
+        animation_.start(10);
     }
 
     void stop() {
