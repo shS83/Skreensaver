@@ -1,0 +1,192 @@
+#pragma once
+#include <QOpenGLFunctions_3_3_Core>
+#include <QOpenGLShaderProgram>
+#include <QPainter>
+#include <QPainterPath>
+#include <QStringList>
+#include <QImage>
+#include <QFont>
+#include <QVector2D>
+#include <QVector3D>
+#include <algorithm>
+#include <cmath>
+#include <memory>
+#include <random>
+#include <vector>
+
+class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
+    static constexpr int N=48000;
+    static constexpr float pi=3.14159265358979323846f;
+    struct Point { QVector2D p,n; float edge; };
+    struct Vertex { float x,y,r,g,b; };
+    std::vector<Point> from_,to_;
+    std::vector<QVector2D> start_,scatter_;
+    std::vector<Vertex> vertices_;
+    std::unique_ptr<QOpenGLShaderProgram> program_;
+    GLuint vao_=0,vbo_=0;
+    std::mt19937 rng_{7231};
+    int symbol_=0,next_=0,mode_=0,forced_=-1;
+    float t_=0,bass_=0,aspect_=1;
+    bool initial_=true,failed_=false;
+    float rand01(){return std::generate_canonical<float,24>(rng_);}
+    static float ease(float x){x=std::clamp(x,0.f,1.f);return x*x*(3-2*x);}
+    static QVector2D mix(QVector2D a,QVector2D b,float u){return a*(1-u)+b*u;}
+    static QVector3D color(int s,float u){
+        const QVector3D palette[]={{.43f,.12f,1},{.12f,.4f,1},{.8f,.08f,.75f},{.04f,.78f,1}};
+        return palette[s%4]*(1-u)+palette[(s+1)%4]*u;
+    }
+    std::vector<Point> shape(int index){
+        QImage im(512,512,QImage::Format_RGB32);im.fill(Qt::black);
+        QPainter p(&im);p.setRenderHint(QPainter::Antialiasing);p.setPen(Qt::white);
+        QFont f("DejaVu Sans");f.setPixelSize(390);f.setBold(true);p.setFont(f);
+        const QStringList glyphs={QString::fromUtf8("γ"),QString::fromUtf8("∞"),QString::fromUtf8("Ω"),QString::fromUtf8("Φ"),QString::fromUtf8("♡")};
+        if(index<5){
+            QPainterPath path;path.addText(0,0,f,glyphs[index]);
+            const QRectF b=path.boundingRect();
+            if(b.width()>0&&b.height()>0){
+                p.translate(256,256);p.scale(365/std::max(b.width(),b.height()),365/std::max(b.width(),b.height()));
+                p.translate(-b.center());p.fillPath(path,Qt::white);
+            }
+        }else{
+            p.setPen(QPen(Qt::white,15,Qt::SolidLine,Qt::RoundCap));
+            if(index==5){for(int i=0;i<6;++i){float a=i*pi/3;p.drawEllipse(QPointF(256+87*std::cos(a),256+87*std::sin(a)),87,87);}p.drawEllipse(QPointF(256,256),87,87);}
+            else if(index==6){QPainterPath path;for(int i=0;i<1000;++i){float a=i*.018f,r=8+i*.17f;QPointF q(256+r*std::cos(a),256+r*std::sin(a));if(i==0)path.moveTo(q);else path.lineTo(q);}p.drawPath(path);}
+            else {p.drawEllipse(QPointF(256,256),160,160);p.drawLine(96,256,416,256);p.drawLine(256,96,256,416);}
+        }
+        p.end();
+        std::vector<Point> pixels;
+        auto at=[&](int x,int y){return float(qRed(im.pixel(x,y)))/255.f;};
+        for(int y=3;y<509;++y)for(int x=3;x<509;++x)if(at(x,y)>.5f){
+            QVector2D n(at(x-3,y)-at(x+3,y),at(x,y+3)-at(x,y-3));
+            float edge=std::min(1.f,n.length());if(edge>0)n.normalize();
+            pixels.push_back({QVector2D((x-256)/256.f,(256-y)/256.f),n,edge});
+        }
+        if(pixels.empty())pixels.push_back({{}, {},0});
+        std::vector<Point> result;result.reserve(N);
+        for(int i=0;i<N;++i){
+            auto q=pixels[std::min(pixels.size()-1,size_t(rand01()*pixels.size()))];
+            q.p+=QVector2D(rand01()-.5f,rand01()-.5f)/256.f;result.push_back(q);
+        }
+        std::sort(result.begin(),result.end(),[](const Point&a,const Point&b){
+            int ax=int((a.p.x()+1)*32),bx=int((b.p.x()+1)*32);
+            return ax==bx?a.p.y()<b.p.y():ax<bx;
+        });
+        return result;
+    }
+    QVector2D outside(int i,float a)const{
+        float side=float(i%4),lane=std::sin(i*.017f)*.8f;
+        float x=std::max(1.f,a),y=std::max(1.f,1/a);
+        if(side==0)return {-x-1.0f,lane*y};
+        if(side==1)return {x+1.0f,lane*y};
+        if(side==2)return {lane*x,y+1.0f};
+        return {lane*x,-y-1.0f};
+    }
+    void prepare(int mode){
+        mode_=mode;t_=0;
+        next_=initial_?0:(symbol_+1+int(rand01()*7))%8;
+        to_=shape(next_);
+        if(initial_)from_=to_;
+        start_.resize(N);scatter_.resize(N);
+        for(int i=0;i<N;++i){
+            start_[i]=initial_?outside(i,aspect_):from_[i].p+from_[i].n*(bass_*.22f*from_[i].edge);
+            float a=rand01()*2*pi;
+            QVector2D d(std::cos(a),std::sin(a));
+            if(mode==2&&!initial_){
+                d=from_[i].p.normalized()+d*.35f;if(d.lengthSquared()<.001f)d=QVector2D(1,0);d.normalize();
+                scatter_[i]=d*(std::hypot(std::max(1.f,aspect_),std::max(1.f,1/aspect_))+1.4f+rand01());
+            }else scatter_[i]=d*(.45f+.35f*rand01());
+        }
+    }
+    bool init(){
+        if(vao_)return true;
+        if(!initializeOpenGLFunctions())return false;
+        program_=std::make_unique<QOpenGLShaderProgram>();
+        const char* vs=R"GL(#version 330 core
+layout(location=0) in vec2 pos;
+layout(location=1) in vec3 rgb;
+uniform vec2 scale;
+uniform float size;
+out vec3 c;
+void main(){gl_Position=vec4(pos*scale,0,1);gl_PointSize=size;c=rgb;}
+)GL";
+        const char* fs=R"GL(#version 330 core
+in vec3 c;
+out vec4 frag;
+void main(){float r=length(gl_PointCoord*2-1);if(r>1)discard;
+float a=exp(-r*r*5.0)*(1.0-smoothstep(.72,1.0,r));
+frag=vec4(c*a, a);}
+)GL";
+        if(!program_->addShaderFromSourceCode(QOpenGLShader::Vertex,vs)||!program_->addShaderFromSourceCode(QOpenGLShader::Fragment,fs)||!program_->link())return false;
+        glGenVertexArrays(1,&vao_);glGenBuffers(1,&vbo_);
+        glBindVertexArray(vao_);glBindBuffer(GL_ARRAY_BUFFER,vbo_);
+        glBufferData(GL_ARRAY_BUFFER,N*sizeof(Vertex),nullptr,GL_STREAM_DRAW);
+        glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,sizeof(Vertex),nullptr);
+        glEnableVertexAttribArray(1);glVertexAttribPointer(1,3,GL_FLOAT,GL_FALSE,sizeof(Vertex),reinterpret_cast<void*>(2*sizeof(float)));
+        glBindVertexArray(0);return true;
+    }
+public:
+    bool paint(float dt,int w,int h,GLuint target,float energy,float mid,float treble,float pulse){
+        if(failed_)return false;
+        if(!init()){failed_=true;return false;}
+        aspect_=float(w)/std::max(1,h);
+        dt=std::clamp(dt,0.f,.1f);
+        float input=std::clamp(energy*.65f+pulse*.65f,0.f,1.f);
+        bass_+=(input-bass_)*(1-std::exp(-dt/(input>bass_?.018f:.48f)));
+        if(to_.empty())prepare(2);
+        t_+=dt;
+        const float transition=initial_?4.f:mode_==0?4.f:mode_==1?4.5f:6.f;
+        if(t_>=transition+8.f){
+            from_=std::move(to_);symbol_=next_;initial_=false;
+            prepare(forced_>=0?forced_:int(rand01()*3));
+        }
+        vertices_.resize(N);
+        float progress=std::clamp(t_/transition,0.f,1.f);
+        for(int i=0;i<N;++i){
+            float lane=float(i%113)/112.f;
+            float u=ease((progress-.17f*lane)/(.83f));
+            const auto &q=to_[i];
+            QVector2D dest=q.p+q.n*(q.edge*bass_*.22f*(.65f+.35f*std::sin(i*.017f)));
+            QVector2D pos;
+            if(initial_){pos=mix(start_[i],dest,u);pos+=QVector2D(std::sin(lane*8+u*6),std::cos(lane*8+u*6))*(.28f*std::sin(pi*u));}
+            else if(mode_==0){pos=mix(start_[i],dest,u);pos+=QVector2D(std::sin(i*.013f),std::cos(i*.013f))*(.12f*std::sin(pi*u));}
+            else if(mode_==1){
+                if(progress<.38f)pos=mix(start_[i],scatter_[i],ease(progress/.38f));
+                else pos=mix(scatter_[i],dest,ease((progress-.38f)/.62f));
+            }else{
+                if(progress<.29f)pos=mix(start_[i],scatter_[i],ease(progress/.29f));
+                else if(progress<.40f)pos=scatter_[i];
+                else {float v=ease((progress-.40f)/.60f);pos=mix(scatter_[i],dest,v);pos+=QVector2D(std::sin(lane*9+v*7),std::cos(lane*9+v*7))*(.35f*std::sin(pi*v));}
+            }
+            float hue=.5f+.5f*std::sin(q.p.x()*3+q.p.y()*2);
+            QVector3D c=color(symbol_,hue)*(1-u)+color(next_,hue)*u;
+            float gain=.20f+.15f*bass_+.06f*treble;
+            c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z()};
+        }
+        glBindFramebuffer(GL_FRAMEBUFFER,target);glViewport(0,0,w,h);
+        glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_SCISSOR_TEST);
+        glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+        glClearColor(.002f,.001f,.008f,1);glClear(GL_COLOR_BUFFER_BIT);
+        glEnable(GL_BLEND);glBlendEquation(GL_FUNC_ADD);glBlendFunc(GL_ONE,GL_ONE);
+        glEnable(GL_PROGRAM_POINT_SIZE);
+        program_->bind();program_->setUniformValue("scale",QVector2D(std::min(1.f,1/aspect_),std::min(1.f,aspect_)));
+        program_->setUniformValue("size",std::clamp(float(std::min(w,h))/430.f,1.5f,6.f));
+        glBindVertexArray(vao_);glBindBuffer(GL_ARRAY_BUFFER,vbo_);
+        glBufferSubData(GL_ARRAY_BUFFER,0,N*sizeof(Vertex),vertices_.data());
+        glDrawArrays(GL_POINTS,0,N);
+        glBindVertexArray(0);program_->release();glDisable(GL_BLEND);glDisable(GL_PROGRAM_POINT_SIZE);
+        return true;
+    }
+    bool key(int key){
+        if(key==Qt::Key_1){forced_=0;return true;}
+        if(key==Qt::Key_2){forced_=1;return true;}
+        if(key==Qt::Key_3){forced_=2;return true;}
+        if(key==Qt::Key_0){forced_=-1;return true;}
+        return false;
+    }
+    void reset(){from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
+    void release(){
+        if(vao_)glDeleteVertexArrays(1,&vao_);
+        if(vbo_)glDeleteBuffers(1,&vbo_);
+        vao_=vbo_=0;program_.reset();failed_=false;
+    }
+};
