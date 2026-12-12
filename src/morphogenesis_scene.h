@@ -20,6 +20,7 @@
 
 class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     static constexpr int N=144000;
+    static constexpr int SymbolCount=23;
     static constexpr float pi=3.14159265358979323846f;
     struct Point { QVector2D p,n; float edge; };
     struct Vertex { float x,y,r,g,b,radius; };
@@ -34,6 +35,22 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     GLuint vao_=0,vbo_=0;
     std::mt19937 rng_{7231};
     int symbol_=0,next_=0,mode_=0,forced_=-1;
+    std::array<int,3> transitionBag_{{0,1,2}};
+    int transitionCursor_=3,lastTransition_=-1;
+    int material_=0;
+    QImage symbolMask_;
+    GLuint reliefTexture_=0,materialVao_=0;
+    bool reliefDirty_=true;
+    std::unique_ptr<QOpenGLShaderProgram> materialProgram_;
+    int chooseTransition(){
+        if(forced_>=0)return forced_;
+        if(transitionCursor_>=3){
+            std::shuffle(transitionBag_.begin(),transitionBag_.end(),rng_);
+            if(transitionBag_[0]==lastTransition_)std::swap(transitionBag_[0],transitionBag_[1]);
+            transitionCursor_=0;
+        }
+        return lastTransition_=transitionBag_[transitionCursor_++];
+    }
     float t_=0,bass_=0,aspect_=1,clock_=0;
     QVector<float> waveform_;
     float displacement(const Point &q,int i) const {
@@ -56,14 +73,24 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         QImage im(512,512,QImage::Format_RGB32);im.fill(Qt::black);
         QPainter p(&im);p.setRenderHint(QPainter::Antialiasing);p.setPen(Qt::white);
         QFont f("DejaVu Sans");f.setPixelSize(390);f.setBold(true);p.setFont(f);
-        const QStringList glyphs={QString::fromUtf8("γ"),QString::fromUtf8("∞"),QString::fromUtf8("Ω"),QString::fromUtf8("Φ"),QString::fromUtf8("♡")};
-        if(index<5){
-            QPainterPath path;path.addText(0,0,f,glyphs[index]);
+        const QStringList glyphs={QString::fromUtf8("γ"),QString::fromUtf8("∞"),QString::fromUtf8("Ω"),QString::fromUtf8("Φ"),QString::fromUtf8("♡"),QString::fromUtf8("⯗"),QString::fromUtf8("⦕"),QString::fromUtf8("⦖"),QString::fromUtf8("〶"),QString::fromUtf8("⦉"),QString::fromUtf8("⥊"),QString::fromUtf8("ꚼ"),QString::fromUtf8("🜲"),QString::fromUtf8("🝪"),QString::fromUtf8("🝜"),QString::fromUtf8("Ɣ"),QString::fromUtf8("☯"),QString::fromUtf8("⚛"),QString::fromUtf8("☀")};
+        if(index<5 || (index>=9 && index<SymbolCount)){
+            QPainterPath path;path.addText(0,0,f,glyphs[index<5?index:index-4]);
             const QRectF b=path.boundingRect();
             if(b.width()>0&&b.height()>0){
                 p.translate(256,256);p.scale(365/std::max(b.width(),b.height()),365/std::max(b.width(),b.height()));
                 p.translate(-b.center());p.fillPath(path,Qt::white);
             }
+        }else if(index==8){
+            // Arch-inspired silhouette, independent of installed Nerd Fonts.
+            QPainterPath arch;
+            arch.moveTo(256,65);arch.cubicTo(216,166,154,298,78,447);
+            arch.cubicTo(127,418,174,395,217,388);
+            arch.cubicTo(202,317,222,279,256,279);
+            arch.cubicTo(290,279,310,317,295,388);
+            arch.cubicTo(338,395,385,418,434,447);
+            arch.cubicTo(358,298,296,166,256,65);arch.closeSubpath();
+            p.fillPath(arch,Qt::white);
         }else{
             p.setPen(QPen(Qt::white,15,Qt::SolidLine,Qt::RoundCap));
             if(index==5){for(int i=0;i<6;++i){float a=i*pi/3;p.drawEllipse(QPointF(256+87*std::cos(a),256+87*std::sin(a)),87,87);}p.drawEllipse(QPointF(256,256),87,87);}
@@ -71,6 +98,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
             else {p.drawEllipse(QPointF(256,256),160,160);p.drawLine(96,256,416,256);p.drawLine(256,96,256,416);}
         }
         p.end();
+        symbolMask_=im;reliefDirty_=true;
         std::vector<Point> pixels;
         auto at=[&](int x,int y){return float(qRed(im.pixel(x,y)))/255.f;};
         for(int y=3;y<509;++y)for(int x=3;x<509;++x)if(at(x,y)>.5f){
@@ -100,7 +128,8 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     }
     void prepare(int mode){
         mode_=mode;t_=0;
-        next_=initial_?0:(symbol_+1+int(rand01()*7))%8;
+        next_=initial_?0:(symbol_+1+int(rand01()*(SymbolCount-1)))%SymbolCount;
+        material_=int(rand01()*4);
         to_=shape(next_);
         if(initial_)from_=to_;
         start_.resize(N);scatter_.resize(N);blastVelocity_.resize(N);
@@ -166,7 +195,7 @@ public:
         float transition=initial_?4.f:mode_==0?4.f:mode_==1?4.5f:6.f;
         if(t_>=transition+8.f){
             from_=std::move(to_);symbol_=next_;initial_=false;
-            prepare(forced_>=0?forced_:int(rand01()*3));
+            prepare(chooseTransition());
             transition=mode_==0?4.f:mode_==1?4.5f:6.f;
         }
         vertices_.resize(N);
@@ -242,11 +271,12 @@ public:
         if(key==Qt::Key_1){forced_=0;return true;}
         if(key==Qt::Key_2){forced_=1;return true;}
         if(key==Qt::Key_3){forced_=2;return true;}
-        if(key==Qt::Key_0){forced_=-1;return true;}
+        if(key==Qt::Key_0){forced_=-1;transitionCursor_=3;return true;}
+        if(key==Qt::Key_M){material_=(material_+1)%4;return true;}
         if(key==Qt::Key_R){reset();return true;}
         return false;
     }
-    void reset(){clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
+    void reset(){forced_=-1;transitionCursor_=3;lastTransition_=-1;clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
     void release(){
         if(vao_)glDeleteVertexArrays(1,&vao_);
         if(vbo_)glDeleteBuffers(1,&vbo_);
