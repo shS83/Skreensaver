@@ -30,13 +30,13 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     std::vector<QVector2D> start_,scatter_,blastVelocity_,veilEntry_,veilControl_;
     std::vector<Vertex> vertices_;
     std::array<std::vector<Vertex>,3> history_;
-    std::vector<Vertex> reactivePrevious_,reactiveCurrent_;
+    std::vector<Vertex> reactivePrevious_,reactiveCurrent_,reactiveGlow_;
     int regroupMode_=0;
     std::array<int,3> regroupBag_{{0,1,2}};
     int regroupCursor_=3;
     int historyHead_=0,historyCount_=0;
     float historyClock_=0;
-    void clearHistory(){historyHead_=historyCount_=0;historyClock_=0;reactivePrevious_.clear();reactiveCurrent_.clear();}
+    void clearHistory(){historyHead_=historyCount_=0;historyClock_=0;reactivePrevious_.clear();reactiveCurrent_.clear();reactiveGlow_.clear();}
     std::unique_ptr<QOpenGLShaderProgram> program_;
     GLuint vao_=0,vbo_=0;
     std::mt19937 rng_{7231};
@@ -480,12 +480,14 @@ public:
         float surface=ease((formed-.20f)/.85f)*(1.f-ease((formed-7.15f)/.85f));
         if(surface>0.f && !initMaterial())surface=0.f;
         reactiveCurrent_.clear();
+        reactiveGlow_.clear();
         if(progress<1.f)reactivePrevious_.clear();
         for(int i=0;i<N;++i){
             float lane=float(i%113)/112.f;
             float u=ease((progress-.17f*lane)/(.83f));
             const auto &q=to_[i];
-            QVector2D dest=q.p+q.n*displacement(q,i);
+            const float audioOffset=displacement(q,i);
+            QVector2D dest=q.p+q.n*audioOffset;
             QVector2D pos;
             if(initial_){pos=mix(start_[i],dest,u);pos+=QVector2D(std::sin(lane*8+u*6),std::cos(lane*8+u*6))*(.28f*std::sin(pi*u));}
             else if(mode_==0){pos=mix(start_[i],dest,u);pos+=QVector2D(std::sin(i*.013f),std::cos(i*.013f))*(.12f*std::sin(pi*u));}
@@ -543,9 +545,16 @@ public:
                 gain*=1.f+stroke*.65f;
 
             }
-            c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),radius};
-            if(progress>=1.f && i%4==0 && q.edge>.18f && displacement(q,i)>.004f)
-                reactiveCurrent_.push_back({pos.x(),pos.y(),c.x(),c.y(),c.z(),std::max(1.f,radius*.7f)});
+            c*=gain;
+            float active=progress>=1.f?ease((audioOffset-.002f)/.018f)*ease(q.edge/.5f):0.f;
+            // Thicken small moving edge particles, but do not inflate large sprites.
+            float coreRadius=radius+std::min(radius*.28f,.65f)*active;
+            vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),coreRadius};
+            if(active>.01f && i%3==0){
+                QVector3D glowColor=c*active;
+                reactiveGlow_.push_back({pos.x(),pos.y(),glowColor.x(),glowColor.y(),glowColor.z(),std::min(coreRadius,2.4f)});
+                reactiveCurrent_.push_back({pos.x(),pos.y(),glowColor.x(),glowColor.y(),glowColor.z(),std::min(coreRadius,2.2f)});
+            }
         }
         glBindFramebuffer(GL_FRAMEBUFFER,target);glViewport(0,0,w,h);
         glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_SCISSOR_TEST);
@@ -574,11 +583,27 @@ public:
             glDrawArrays(GL_POINTS,0,GLsizei(sample.size()));
         }
         if(progress>=1.f&&!reactivePrevious_.empty()){
-            program_->setUniformValue("gain",.075f);
+            program_->setUniformValue("spread",2.0f);
+            program_->setUniformValue("glow",1);
+            program_->setUniformValue("gain",.11f);
             glBufferSubData(GL_ARRAY_BUFFER,0,GLsizeiptr(reactivePrevious_.size()*sizeof(Vertex)),reactivePrevious_.data());
+            glDrawArrays(GL_POINTS,0,GLsizei(reactivePrevious_.size()));
+            program_->setUniformValue("spread",1.15f);
+            program_->setUniformValue("glow",0);
+            program_->setUniformValue("gain",.08f);
             glDrawArrays(GL_POINTS,0,GLsizei(reactivePrevious_.size()));
         }
         reactivePrevious_.swap(reactiveCurrent_);
+        if(!reactiveGlow_.empty()){
+            glBufferSubData(GL_ARRAY_BUFFER,0,GLsizeiptr(reactiveGlow_.size()*sizeof(Vertex)),reactiveGlow_.data());
+            program_->setUniformValue("glow",1);
+            program_->setUniformValue("spread",3.6f);
+            program_->setUniformValue("gain",.18f);
+            glDrawArrays(GL_POINTS,0,GLsizei(reactiveGlow_.size()));
+            program_->setUniformValue("spread",1.85f);
+            program_->setUniformValue("gain",.14f);
+            glDrawArrays(GL_POINTS,0,GLsizei(reactiveGlow_.size()));
+        }
         glBufferSubData(GL_ARRAY_BUFFER,0,N*sizeof(Vertex),vertices_.data());
         // Soft additive halo around each luminous point, followed by its sharp core.
         program_->setUniformValue("spread",3.f);
