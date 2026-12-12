@@ -15,10 +15,11 @@
 #include <cmath>
 #include <complex>
 #include <numbers>
+#include <utility>
 
 namespace {
-constexpr int frameSamples = 4096;
-constexpr int hopSamples = 512;
+constexpr int frameSamples = 2048;
+constexpr int hopSamples = 256;
 constexpr int hopBytes = hopSamples * sizeof(qint16);
 constexpr int frameBytes = frameSamples * sizeof(qint16);
 using Complex = std::complex<float>;
@@ -69,7 +70,8 @@ struct PlaybackAudio::WindowsCapture {
     }
 };
 PlaybackAudio::PlaybackAudio(QObject *parent) : QObject(parent) {
-    timer_.setInterval(15);
+    timer_.setTimerType(Qt::PreciseTimer);
+    timer_.setInterval(5);
     connect(&timer_, &QTimer::timeout, this, &PlaybackAudio::pollWindows);
 }
 bool PlaybackAudio::available() { return true; }
@@ -92,7 +94,7 @@ void PlaybackAudio::start() {
         format.nAvgBytesPerSec = sampleRate * 2;
         if (SUCCEEDED(hr)) hr = w->client->Initialize(AUDCLNT_SHAREMODE_SHARED,
             AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
-            2000000, 0, &format, nullptr);
+            0, 0, &format, nullptr);
         if (SUCCEEDED(hr)) hr = w->client->GetService(__uuidof(IAudioCaptureClient), reinterpret_cast<void **>(&w->capture));
         if (SUCCEEDED(hr)) hr = w->client->Start();
     }
@@ -148,7 +150,7 @@ bool PlaybackAudio::available() { return !QStandardPaths::findExecutable("parec"
 void PlaybackAudio::start() {
     stop();
     capture_.start("parec", {"--raw", "--device=@DEFAULT_MONITOR@", "--format=s16le",
-                            "--channels=1", "--rate=44100", "--latency-msec=45",
+                            "--channels=1", "--rate=44100", "--latency-msec=15", "--process-time-msec=10",
                             "--client-name=Skreensaver"});
 }
 
@@ -167,7 +169,7 @@ void PlaybackAudio::stop() {
 PlaybackAudio::~PlaybackAudio() { stop(); }
 
 PlaybackLevels PlaybackAudio::levels() const {
-    if (!lastFrame_.isValid() || lastFrame_.elapsed() > 350)
+    if (!lastFrame_.isValid() || lastFrame_.elapsed() > 120)
         return {};
     return levels_;
 }
@@ -179,12 +181,23 @@ void PlaybackAudio::consumeAudio() {
 }
 #endif
 void PlaybackAudio::processPending() {
-    qsizetype consumed=0;
-    while(pending_.size()-consumed>=frameBytes){
-        analyzeFrame(pending_.constData()+consumed);
-        consumed+=hopBytes;
+    // Capture the newest waveform independently of the FFT's window and cadence.
+    const qsizetype bytes=pending_.size() & ~qsizetype(1);
+    if(bytes<2)return;
+    const int available=int(std::min<qsizetype>(bytes/2,512));
+    QVector<float> fresh(512,0.f);
+    const char* tail=pending_.constData()+bytes-available*2;
+    for(int i=0;i<available;++i)
+        fresh[512-available+i]=qFromLittleEndian<qint16>(tail+i*2)/32768.f;
+    // Never replay a queue of obsolete FFT frames after a busy render frame.
+    if(bytes>=frameBytes){
+        const qsizetype hops=(bytes-frameBytes)/hopBytes+1;
+        analyzeFrame(pending_.constData()+bytes-frameBytes);
+        // Keep overlap plus unaligned tail; new audio triggers the next analysis.
+        pending_.remove(0,hops*hopBytes);
     }
-    if(consumed)pending_.remove(0,consumed);
+    levels_.waveform=std::move(fresh);
+    lastFrame_.start();
 }
 
 void PlaybackAudio::analyzeFrame(const char *samples) {
@@ -212,9 +225,6 @@ void PlaybackAudio::analyzeFrame(const char *samples) {
         levels_.beatSerial=beatSerial_;return;
     }
 
-    levels_.waveform.resize(512);
-    for (int i = 0; i < 512; ++i)
-        levels_.waveform[i] = qFromLittleEndian<qint16>(samples + i * (frameSamples / 512) * sizeof(qint16)) / 32768.f;
     fft(bins);
     levels_.energy = std::clamp(std::log1p(18.f * rms) / std::log1p(7.2f), 0.f, 1.f);
     levels_.spectrum.resize(frameSamples / 2);
