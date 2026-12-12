@@ -30,9 +30,13 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     std::vector<QVector2D> start_,scatter_,blastVelocity_,veilEntry_,veilControl_;
     std::vector<Vertex> vertices_;
     std::array<std::vector<Vertex>,3> history_;
+    std::vector<Vertex> reactivePrevious_,reactiveCurrent_;
+    int regroupMode_=0;
+    std::array<int,3> regroupBag_{{0,1,2}};
+    int regroupCursor_=3;
     int historyHead_=0,historyCount_=0;
     float historyClock_=0;
-    void clearHistory(){historyHead_=historyCount_=0;historyClock_=0;}
+    void clearHistory(){historyHead_=historyCount_=0;historyClock_=0;reactivePrevious_.clear();reactiveCurrent_.clear();}
     std::unique_ptr<QOpenGLShaderProgram> program_;
     GLuint vao_=0,vbo_=0;
     std::mt19937 rng_{7231};
@@ -184,6 +188,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     }
     void prepare(int mode){
         mode_=mode;t_=0;
+        if(mode==2&&!initial_){if(regroupCursor_>=3){std::shuffle(regroupBag_.begin(),regroupBag_.end(),rng_);regroupCursor_=0;}regroupMode_=regroupBag_[regroupCursor_++];}
         next_=initial_?0:(symbol_+1+int(rand01()*(SymbolCount-1)))%SymbolCount;
         material_=int(rand01()*MaterialCount);
         gradientAngle_=rand01()*2*pi;
@@ -207,13 +212,11 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
             QVector2D d(std::cos(a),std::sin(a));
             if(mode==2&&!initial_){
                 d=from_[i].p.normalized()+d*.35f;if(d.lengthSquared()<.001f)d=QVector2D(1,0);d.normalize();
-                // Each ray must cross the actual viewport before the return phase.
-                float tx=std::abs(d.x())>1e-6f?((d.x()>0?xl+.3f:-xl-.3f)-start_[i].x())/d.x():1e9f;
-                float ty=std::abs(d.y())>1e-6f?((d.y()>0?yl+.3f:-yl-.3f)-start_[i].y())/d.y():1e9f;
-                float distance=std::max(.1f,std::min(tx,ty));
-                const float speed=distance/1.65f*(1.15f+1.6f*rand01());
+                // Wide random speed distribution; slow particles fade in place.
+
+                const float speed=.035f+6.2f*std::pow(rand01(),2.1f);
                 blastVelocity_[i]=d*speed;
-                scatter_[i]=start_[i]+blastVelocity_[i]*1.65f;
+                scatter_[i]=start_[i]+blastVelocity_[i]*2.25f;
                 int source=i%8;
                 float jitter=(rand01()-.5f)*.055f;
                 QVector2D entry=sources[source];
@@ -226,6 +229,18 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
                 else if(source==6)control+=QVector2D(-.48f*xl,-.24f*yl);
                 else control.setY(entry.y()+.65f*yl);
                 veilControl_[i]=control;
+                if(regroupMode_!=0){
+                    // Visible particles re-form near their own scattered location.
+                    QVector2D local(std::clamp(scatter_[i].x(),-xl*.94f,xl*.94f),std::clamp(scatter_[i].y(),-yl*.94f,yl*.94f));
+                    if(regroupMode_==1){
+                        float gx=xl*.32f,gy=yl*.32f;
+                        local=QVector2D(std::round(local.x()/gx)*gx,std::round(local.y()/gy)*gy)+QVector2D((rand01()-.5f)*.16f,(rand01()-.5f)*.16f);
+                    }else{
+                        float gy=yl*.25f;
+                        local.setY(std::round(local.y()/gy)*gy+(rand01()-.5f)*.028f);
+                    }
+                    veilEntry_[i]=local;veilControl_[i]=mix(local,to_[i].p,.3f);
+                }
             }else scatter_[i]=d*(.45f+.35f*rand01());
         }
     }
@@ -439,6 +454,8 @@ public:
         float white=ease(formed/.25f)*(1.f-ease((formed-.25f)/.65f));
         float surface=ease((formed-.20f)/.85f)*(1.f-ease((formed-7.15f)/.85f));
         if(surface>0.f && !initMaterial())surface=0.f;
+        reactiveCurrent_.clear();
+        if(progress<1.f)reactivePrevious_.clear();
         for(int i=0;i<N;++i){
             float lane=float(i%113)/112.f;
             float u=ease((progress-.17f*lane)/(.83f));
@@ -451,25 +468,31 @@ public:
                 if(progress<.38f)pos=mix(start_[i],scatter_[i],ease(progress/.38f));
                 else pos=mix(scatter_[i],dest,ease((progress-.38f)/.62f));
             }else{
-                if(progress<.275f){
-                    // Constant outward velocity, no braking or gravity.
-                    pos=start_[i]+blastVelocity_[i]*(progress/.275f*1.65f);
+                if(progress<.375f){
+                    // Continuous ballistic motion with a wide independent speed range.
+                    pos=start_[i]+blastVelocity_[i]*(progress/.375f*2.25f);
                 }else{
-                    // Stagger entry times; particles waiting to enter remain offscreen.
-                    float v=std::clamp(((progress-.275f)/.725f-.28f*lane)/.72f,0.f,1.f);
-                    float stream=v*v*(2.f-v);
-                    // Shared narrow stream until the final fan-out toward the symbol.
+                    float v=std::clamp(((progress-.375f)/.625f-.20f*lane)/.80f,0.f,1.f);
                     QVector2D entry=veilEntry_[i],control=veilControl_[i];
-                    QVector2D hub=control*.40f;
-                    QVector2D funnel=cubic(entry,control,hub,QVector2D(),std::min(1.f,stream*1.4f));
-                    float spread=ease((v-.35f)/.65f);
-                    pos=mix(funnel,dest,spread);
+                    if(regroupMode_==0){
+                        float stream=v*v*(2.f-v);
+                        QVector2D funnel=cubic(entry,control,control*.40f,QVector2D(),std::min(1.f,stream*1.4f));
+                        pos=mix(funnel,dest,ease((v-.35f)/.65f));
+                    }else{
+                        pos=cubic(entry,control,mix(entry,dest,.65f),dest,ease(v));
+                    }
                 }
             }
             float hue=.5f+.5f*std::sin(q.p.x()*3+q.p.y()*2);
             const auto &old=from_[i].p;
             float oldHue=.5f+.5f*std::sin(old.x()*3+old.y()*2);
             QVector3D c=color(symbol_,oldHue)*(1-u)+color(next_,hue)*u;
+            if(!initial_&&mode_==2){
+                float fadeStart=.12f+.10f*lane;
+                float oldVis=1.f-ease((progress-fadeStart)/(.375f-fadeStart));
+                float newVis=ease((progress-.375f-.125f*lane)/.16f);
+                c=color(symbol_,oldHue)*oldVis+color(next_,hue)*newVis;
+            }
             // Keep flying particles bright while retaining color in the dense symbol.
             float flight=std::min(ease(progress/.10f),1.f-ease((progress-.78f)/.22f));
             if(initial_)flight=1.f-ease((progress-.78f)/.22f);
@@ -489,6 +512,8 @@ public:
 
             }
             c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),radius};
+            if(progress>=1.f && i%4==0 && q.edge>.18f && displacement(q,i)>.004f)
+                reactiveCurrent_.push_back({pos.x(),pos.y(),c.x(),c.y(),c.z(),std::max(1.f,radius*.7f)});
         }
         glBindFramebuffer(GL_FRAMEBUFFER,target);glViewport(0,0,w,h);
         glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_SCISSOR_TEST);
@@ -500,7 +525,7 @@ public:
         program_->bind();program_->setUniformValue("scale",QVector2D(std::min(1.f,1/aspect_),std::min(1.f,aspect_)));
         glBindVertexArray(vao_);glBindBuffer(GL_ARRAY_BUFFER,vbo_);
         // Three short temporal samples, only a subset of particles, no persistent smear.
-        if(progress>=1.f)clearHistory();
+        if(progress>=1.f){historyHead_=historyCount_=0;historyClock_=0;}
         historyClock_+=dt;
         if(progress<.96f&&(historyClock_>=.035f||historyCount_==0)){
             historyClock_=0;
@@ -516,6 +541,12 @@ public:
             glBufferSubData(GL_ARRAY_BUFFER,0,GLsizeiptr(sample.size()*sizeof(Vertex)),sample.data());
             glDrawArrays(GL_POINTS,0,GLsizei(sample.size()));
         }
+        if(progress>=1.f&&!reactivePrevious_.empty()){
+            program_->setUniformValue("gain",.075f);
+            glBufferSubData(GL_ARRAY_BUFFER,0,GLsizeiptr(reactivePrevious_.size()*sizeof(Vertex)),reactivePrevious_.data());
+            glDrawArrays(GL_POINTS,0,GLsizei(reactivePrevious_.size()));
+        }
+        reactivePrevious_.swap(reactiveCurrent_);
         glBufferSubData(GL_ARRAY_BUFFER,0,N*sizeof(Vertex),vertices_.data());
         // Soft additive halo around each luminous point, followed by its sharp core.
         program_->setUniformValue("spread",3.f);
