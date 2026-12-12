@@ -11,19 +11,24 @@
 #include <QVector2D>
 #include <QVector3D>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <random>
 #include <vector>
 
 class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
-    static constexpr int N=48000;
+    static constexpr int N=96000;
     static constexpr float pi=3.14159265358979323846f;
     struct Point { QVector2D p,n; float edge; };
-    struct Vertex { float x,y,r,g,b; };
+    struct Vertex { float x,y,r,g,b,radius; };
     std::vector<Point> from_,to_;
     std::vector<QVector2D> start_,scatter_;
     std::vector<Vertex> vertices_;
+    std::array<std::vector<Vertex>,3> history_;
+    int historyHead_=0,historyCount_=0;
+    float historyClock_=0;
+    void clearHistory(){historyHead_=historyCount_=0;historyClock_=0;}
     std::unique_ptr<QOpenGLShaderProgram> program_;
     GLuint vao_=0,vbo_=0;
     std::mt19937 rng_{7231};
@@ -34,8 +39,8 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     static float ease(float x){x=std::clamp(x,0.f,1.f);return x*x*(3-2*x);}
     static QVector2D mix(QVector2D a,QVector2D b,float u){return a*(1-u)+b*u;}
     static QVector3D color(int s,float u){
-        const QVector3D palette[]={{.43f,.12f,1},{.12f,.4f,1},{.8f,.08f,.75f},{.04f,.78f,1}};
-        return palette[s%4]*(1-u)+palette[(s+1)%4]*u;
+        const QVector3D palette[]={{.68f,.36f,1},{.25f,.76f,1},{1,.35f,.78f},{.23f,1,.95f},{1,.75f,.30f},{.52f,.95f,.37f},{.91f,.52f,1},{1,.43f,.32f}};
+        return palette[s%8]*(1-u)+palette[(s+1)%8]*u;
     }
     std::vector<Point> shape(int index){
         QImage im(512,512,QImage::Format_RGB32);im.fill(Qt::black);
@@ -107,16 +112,19 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
 layout(location=0) in vec2 pos;
 layout(location=1) in vec3 rgb;
 uniform vec2 scale;
-uniform float size;
+layout(location=2) in float radius;
+uniform float spread;
 out vec3 c;
-void main(){gl_Position=vec4(pos*scale,0,1);gl_PointSize=size;c=rgb;}
+void main(){gl_Position=vec4(pos*scale,0,1);gl_PointSize=2.0*radius*spread;c=rgb;}
 )GL";
         const char* fs=R"GL(#version 330 core
 in vec3 c;
+uniform float gain;
+uniform int glow;
 out vec4 frag;
-void main(){float r=length(gl_PointCoord*2-1);if(r>1)discard;
-float a=exp(-r*r*5.0)*(1.0-smoothstep(.72,1.0,r));
-frag=vec4(c*a, a);}
+void main(){float r=length(gl_PointCoord*2.0-1.0);if(r>=1.0)discard;
+float a=glow==1 ? exp(-r*r*4.5)*(1.0-smoothstep(.65,1.0,r)) : 1.0-smoothstep(.52,1.0,r);
+frag=vec4(c*a*gain,a*gain);}
 )GL";
         if(!program_->addShaderFromSourceCode(QOpenGLShader::Vertex,vs)||!program_->addShaderFromSourceCode(QOpenGLShader::Fragment,fs)||!program_->link())return false;
         glGenVertexArrays(1,&vao_);glGenBuffers(1,&vbo_);
@@ -124,13 +132,16 @@ frag=vec4(c*a, a);}
         glBufferData(GL_ARRAY_BUFFER,N*sizeof(Vertex),nullptr,GL_STREAM_DRAW);
         glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,sizeof(Vertex),nullptr);
         glEnableVertexAttribArray(1);glVertexAttribPointer(1,3,GL_FLOAT,GL_FALSE,sizeof(Vertex),reinterpret_cast<void*>(2*sizeof(float)));
+        glEnableVertexAttribArray(2);glVertexAttribPointer(2,1,GL_FLOAT,GL_FALSE,sizeof(Vertex),reinterpret_cast<void*>(5*sizeof(float)));
         glBindVertexArray(0);return true;
     }
 public:
     bool paint(float dt,int w,int h,GLuint target,float energy,float mid,float treble,float pulse){
         if(failed_)return false;
         if(!init()){failed_=true;return false;}
-        aspect_=float(w)/std::max(1,h);
+        const float newAspect=float(w)/std::max(1,h);
+        if(std::abs(newAspect-aspect_)>.01f)clearHistory();
+        aspect_=newAspect;
         dt=std::clamp(dt,0.f,.1f);
         float input=std::clamp(energy*.65f+pulse*.65f,0.f,1.f);
         bass_+=(input-bass_)*(1-std::exp(-dt/(input>bass_?.018f:.48f)));
@@ -158,14 +169,20 @@ public:
             }else{
                 if(progress<.29f)pos=mix(start_[i],scatter_[i],ease(progress/.29f));
                 else if(progress<.40f)pos=scatter_[i];
-                else {float v=ease((progress-.40f)/.60f);pos=mix(scatter_[i],dest,v);pos+=QVector2D(std::sin(lane*9+v*7),std::cos(lane*9+v*7))*(.35f*std::sin(pi*v));}
+                else {float v=ease(((progress-.40f)/.60f-.19f*lane)/.81f);pos=mix(scatter_[i],dest,v);pos+=QVector2D(std::sin(lane*9+v*7),std::cos(lane*9+v*7))*(.35f*std::sin(pi*v));}
             }
             float hue=.5f+.5f*std::sin(q.p.x()*3+q.p.y()*2);
             const auto &old=from_[i].p;
             float oldHue=.5f+.5f*std::sin(old.x()*3+old.y()*2);
             QVector3D c=color(symbol_,oldHue)*(1-u)+color(next_,hue)*u;
-            float gain=.20f+.15f*bass_+.06f*treble;
-            c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z()};
+            // Keep flying particles bright while retaining color in the dense symbol.
+            float flight=std::min(ease(progress/.10f),1.f-ease((progress-.78f)/.22f));
+            if(initial_)flight=1.f-ease((progress-.78f)/.22f);
+            unsigned hash=unsigned(i)*2654435761u;hash^=hash>>16;
+            float selector=float(hash%1000u)/1000.f;
+            float radius=selector<.76f?1.f:selector<.95f?2.f:3.f;
+            float gain=(.14f+.74f*flight+.10f*bass_+.05f*treble)/std::sqrt(radius);
+            c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),radius};
         }
         glBindFramebuffer(GL_FRAMEBUFFER,target);glViewport(0,0,w,h);
         glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_SCISSOR_TEST);
@@ -174,9 +191,32 @@ public:
         glEnable(GL_BLEND);glBlendEquation(GL_FUNC_ADD);glBlendFunc(GL_ONE,GL_ONE);
         glEnable(GL_PROGRAM_POINT_SIZE);
         program_->bind();program_->setUniformValue("scale",QVector2D(std::min(1.f,1/aspect_),std::min(1.f,aspect_)));
-        program_->setUniformValue("size",std::clamp(float(std::min(w,h))/430.f,1.5f,6.f));
         glBindVertexArray(vao_);glBindBuffer(GL_ARRAY_BUFFER,vbo_);
+        // Three short temporal samples, only a subset of particles, no persistent smear.
+        historyClock_+=dt;
+        if(historyClock_>=.035f||historyCount_==0){
+            historyClock_=0;
+            auto &sample=history_[historyHead_];sample.clear();sample.reserve(N/4);
+            for(int i=0;i<N;i+=4)sample.push_back(vertices_[i]);
+            historyHead_=(historyHead_+1)%3;historyCount_=std::min(3,historyCount_+1);
+        }
+        program_->setUniformValue("spread",1.f);
+        program_->setUniformValue("glow",0);
+        for(int age=historyCount_-1;age>=1;--age){
+            const auto &sample=history_[(historyHead_+2-age+3)%3];
+            program_->setUniformValue("gain",.16f*std::pow(.55f,float(age-1)));
+            glBufferSubData(GL_ARRAY_BUFFER,0,GLsizeiptr(sample.size()*sizeof(Vertex)),sample.data());
+            glDrawArrays(GL_POINTS,0,GLsizei(sample.size()));
+        }
         glBufferSubData(GL_ARRAY_BUFFER,0,N*sizeof(Vertex),vertices_.data());
+        // Soft additive halo around each luminous point, followed by its sharp core.
+        program_->setUniformValue("spread",3.f);
+        program_->setUniformValue("glow",1);
+        program_->setUniformValue("gain",.12f);
+        glDrawArrays(GL_POINTS,0,N);
+        program_->setUniformValue("spread",1.f);
+        program_->setUniformValue("glow",0);
+        program_->setUniformValue("gain",1.f);
         glDrawArrays(GL_POINTS,0,N);
         glBindVertexArray(0);program_->release();glDisable(GL_BLEND);glDisable(GL_PROGRAM_POINT_SIZE);
         return true;
@@ -189,10 +229,10 @@ public:
         if(key==Qt::Key_R){reset();return true;}
         return false;
     }
-    void reset(){from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
+    void reset(){clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
     void release(){
         if(vao_)glDeleteVertexArrays(1,&vao_);
         if(vbo_)glDeleteBuffers(1,&vbo_);
-        vao_=vbo_=0;program_.reset();failed_=false;
+        vao_=vbo_=0;program_.reset();failed_=false;clearHistory();
     }
 };
