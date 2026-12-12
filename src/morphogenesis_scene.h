@@ -210,21 +210,22 @@ uniform vec3 tint;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 vec3 environment(vec3 r){
-    float stripe=pow(.5+.5*sin(r.y*8.+r.x*3.+time*.35),10.);
-    float panel=pow(max(0.,dot(r,normalize(vec3(-.6,.7,.5)))),16.);
-    return vec3(.08,.11,.17)+vec3(.75,.85,1.)*stripe+vec3(1.,.84,.62)*panel;
+    // Broad studio softboxes, not repeating stripes or terrain noise.
+    float key=exp(-pow((r.x+.43)/.38,2.)-pow((r.y-.48)/.25,2.));
+    float fill=exp(-pow((r.x-.62)/.30,2.)-pow((r.y+.15)/.55,2.));
+    float rim=exp(-pow((r.y+.80)/.18,2.));
+    return vec3(.035,.045,.075)+vec3(.92,.96,1.)*key+vec3(.18,.42,.90)*fill+vec3(.63,.24,.85)*rim;
 }
+float depthAt(vec2 p){vec4 m=texture(relief,p);return dot(m.gb,vec2(65280.,255.))/65535.;}
 void main(){
     vec4 m=texture(relief,uv);
     float mask=m.r;
     if(mask<.01)discard;
     vec2 stepUV=vec2(1./512.);
-    float h=m.g;
-    vec2 gradient=vec2(texture(relief,uv+vec2(stepUV.x,0)).g-texture(relief,uv-vec2(stepUV.x,0)).g,
-                       texture(relief,uv+vec2(0,stepUV.y)).g-texture(relief,uv-vec2(0,stepUV.y)).g);
-    float grain=noise(uv*180.);
-    vec3 n=normalize(vec3(-gradient*7.,1.));
-    if(material==1)n=normalize(n+vec3((grain-.5)*.24,(noise(uv*220.+17.)-.5)*.24,0));
+    float h=depthAt(uv);
+    vec2 gradient=vec2(depthAt(uv+vec2(stepUV.x,0))-depthAt(uv-vec2(stepUV.x,0)),
+                       depthAt(uv+vec2(0,stepUV.y))-depthAt(uv-vec2(0,stepUV.y)));
+    vec3 n=normalize(vec3(-gradient*17.,1.));
     vec3 light=normalize(vec3(-.45+.18*sin(time*.45),.70,.65));
     float diffuse=max(0.,dot(n,light));
     vec3 reflection=reflect(vec3(0,0,-1),n);
@@ -232,18 +233,19 @@ void main(){
     float spec=pow(max(0.,dot(n,normalize(light+vec3(0,0,1)))),48.);
     vec3 col;
     if(material==0){
-        float brush=.90+.10*noise(vec2(uv.x*420.,uv.y*9.));
-        col=(vec3(.09,.12,.19)+env*.82+spec*.55)*brush;
-        col*=mix(vec3(1.),tint,.27);
+        // Smooth polished titanium, with broad reflections across the entire stroke.
+        col=vec3(.055,.075,.12)+env*.95+spec*.32;
+        col*=mix(vec3(1.),tint,.18);
     }else if(material==1){
-        float veins=noise(uv*14.+noise(uv*36.)*3.);
-        vec3 stone=mix(vec3(.12,.10,.15),vec3(.58,.51,.46),veins);
-        col=stone*(.36+.9*diffuse)*(.78+.36*grain)+spec*.07;
+        // Satin porcelain: clean solid color with broad diffuse lighting.
+        vec3 base=mix(vec3(.12,.16,.28),tint,.48);
+        float soft=pow(max(0.,dot(n,normalize(light+vec3(0,0,1)))),12.);
+        col=base*(.24+.85*diffuse)+vec3(.85,.91,1.)*soft*.25;
     }else if(material==2){
-        float fresnel=pow(1.-clamp(n.z,0.,1.),2.);
-        vec3 refracted=environment(refract(vec3(0,0,-1),n,1./1.45));
-        col=mix(tint*.16+refracted*.20,env*.85+tint*.4,fresnel)+spec*.9;
-        col+=tint*.16*pow(1.-h,3.);
+        // Anodized iridescent metal, angle-dependent violet/cyan/gold.
+        float angle=1.-clamp(n.z,0.,1.);
+        vec3 film=.5+.5*cos(vec3(0.,2.1,4.2)+angle*5.5+reflection.x*1.6+time*.22);
+        col=film*(.24+.65*diffuse)+env*.48+spec*.35;
     }else{
         float flow=noise(uv*12.+vec2(time*.23,-time*.18));
         float filament=pow(.5+.5*sin(uv.y*42.+flow*8.-time*2.),5.);
@@ -275,12 +277,38 @@ void main(){
             int i=y*S+x;
             d[i]=std::min({d[i],d[i+1]+1,d[i+S]+1,d[i+S+1]+diagonal,d[i+S-1]+diagonal});
         }
+        // Estimate local stroke radius by propagating maximal inscribed disks.
+        // Every stroke rises to its own medial ridge, including narrow strokes.
+        // Local thickness from nearby medial maxima, then a smooth dome profile.
+        std::vector<float> height(S*S,0.f),tmp(S*S,0.f);
+        for(int y=1;y<S-1;++y)for(int x=1;x<S-1;++x){
+            int i=y*S+x;if(d[i]<=0)continue;
+            // Follow increasing distance to the local medial axis.
+            int j=i;
+            for(int k=0;k<256;++k){
+                int best=j;
+                for(int off:{-1,1,-S,S,-S-1,-S+1,S-1,S+1})
+                    if(d[j+off]>d[best]+.001f)best=j+off;
+                if(best==j)break;j=best;
+            }
+            float u=std::clamp(d[i]/std::max(1.f,d[j]),0.f,1.f);
+            height[i]=std::sin(u*pi*.5f);
+        }
+        // Remove pixel stair steps without creating a flat interior.
+        for(int pass=0;pass<3;++pass){
+            for(int y=1;y<S-1;++y)for(int x=1;x<S-1;++x){
+                int i=y*S+x;
+                tmp[i]=d[i]>0?(height[i]*4+height[i-1]+height[i+1]+height[i-S]+height[i+S])/8.f:0.f;
+            }
+            height.swap(tmp);
+        }
         QImage packed(S,S,QImage::Format_RGBA8888);
         for(int y=0;y<S;++y){auto *line=packed.scanLine(S-1-y);for(int x=0;x<S;++x){
             line[4*x]=qRed(symbolMask_.pixel(x,y));
-            float height=ease(d[y*S+x]/13.f);
-            line[4*x+1]=static_cast<unsigned char>(height*255);
-            line[4*x+2]=0;line[4*x+3]=255;
+            unsigned v=unsigned(std::clamp(height[y*S+x],0.f,1.f)*65535.f+.5f);
+            line[4*x+1]=static_cast<unsigned char>(v>>8);
+            line[4*x+2]=static_cast<unsigned char>(v&255);
+            line[4*x+3]=255;
         }}
         glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,reliefTexture_);
         glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,S,S,0,GL_RGBA,GL_UNSIGNED_BYTE,packed.constBits());
