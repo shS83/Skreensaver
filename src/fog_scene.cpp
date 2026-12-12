@@ -20,7 +20,7 @@ std::unique_ptr<QOpenGLShaderProgram> FogScene::program(const char *vertex,const
 }
 
 void FogScene::setWaveform(const QVector<float> &samples){
-    if(samples.isEmpty())return;
+    if(samples.isEmpty()){waveform_.fill(0);return;}
     for(int i=0;i<512;++i){
         int index=i*(samples.size()-1)/511;
         waveform_[i]=std::clamp(std::isfinite(samples[index])?samples[index]:0.f,-1.f,1.f);

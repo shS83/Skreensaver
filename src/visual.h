@@ -7,6 +7,7 @@
 #include "golden_torus_scene.h"
 #include "kaleido_scene.h"
 #include "kaleido2_scene.h"
+#include "morphogenesis_scene.h"
 #include <QToolTip>
 #include <QApplication>
 #include <QMainWindow>
@@ -87,7 +88,7 @@
 #include <windows.h>
 #endif
 
-struct SoundState { float energy=0,mid=0,treble=0,pulse=0; };
+struct SoundState { float energy=0,mid=0,treble=0,pulse=0,bass=0; };
 static constexpr float pi=3.14159265358979323846f;
 // C++ port of musik/lasers.py LaserScene (five distinct variants).
 class LaserScene : protected QOpenGLFunctions_3_3_Core {
@@ -374,10 +375,10 @@ public:
         releaseGlResources(true);
     }
     static int laserVariant(int value){return value==4?1:(value==5?3:4);}
-    void setEffect(int value) { cleanup(); if(effect!=value && value==9)circler.reset(); if(effect!=value && value==10)fog.reset(); if(effect!=value && value==11)crawler.reset(); if(effect!=value && value==12)attractorPack=AttractorPackScene(); if(effect!=value && value==13)goldenTorus.reset(); if(effect!=value && value==14)kaleidoscope.reset(); if(effect!=value && value==15)kaleidoscope2.reset(); effect=value; if(effect>=4 && effect<=6){laser=std::make_unique<LaserScene>(laserVariant(effect));laser->setPartyMode(partyMode);laser->setPaletteBeats(paletteBeats);} setWindowTitle(QString("Skreensaver - %1").arg(names().value(effect))); if (!glFailureLatched) update(); }
-    static QStringList names(){return {"Chrome sphere","PsyTunnel","Hiss","Matrixia","Orbit Streams","Glyph Spin","Glyph Trails","Biolume","Fireworks","Circler Tetra","fog_shS","Crawler","AttractorPack","Golden Torus","Kaleidoscope","Kaleidoscope 2"};}
+    void setEffect(int value) { cleanup(); if(effect!=value && value==9)circler.reset(); if(effect!=value && value==10)fog.reset(); if(effect!=value && value==11)crawler.reset(); if(effect!=value && value==12)attractorPack=AttractorPackScene(); if(effect!=value && value==13)goldenTorus.reset(); if(effect!=value && value==14)kaleidoscope.reset(); if(effect!=value && value==15)kaleidoscope2.reset(); if(effect!=value && value==16)morphogenesis.reset(); effect=value; if(effect>=4 && effect<=6){laser=std::make_unique<LaserScene>(laserVariant(effect));laser->setPartyMode(partyMode);laser->setPaletteBeats(paletteBeats);} setWindowTitle(QString("Skreensaver - %1").arg(names().value(effect))); if (!glFailureLatched) update(); }
+    static QStringList names(){return {"Chrome sphere","PsyTunnel","Hiss","Matrixia","Orbit Streams","Glyph Spin","Glyph Trails","Biolume","Fireworks","Circler Tetra","fog_shS","Crawler","AttractorPack","Golden Torus","Kaleidoscope","Kaleidoscope 2","Morphogenesis"};}
     void setSound(SoundState s){ sound=s; soundAt=clock.elapsed(); }
-    void setWaveform(const QVector<float> &samples){fog.setWaveform(samples);}
+    void setWaveform(const QVector<float> &samples){fog.setWaveform(samples);morphogenesis.setWaveform(samples);}
     void setSpectrum(const QVector<float> &bins,int sampleRate){goldenTorus.setSpectrum(bins,sampleRate);kaleidoscope.setSpectrum(bins);}
     void changeLaserPhrase(){if(laser)laser->phrase();}
     void beat(){if(laser)laser->onBeat();if(effect==9)circler.beat();if(effect==10)fog.beat();if(effect==11)crawler.beat();if(effect==12)attractorPack.beat();}
@@ -484,6 +485,7 @@ protected:
         activateWindow();
     }
     void keyPressEvent(QKeyEvent *e) override {
+        if(effect==16 && morphogenesis.key(e->key())){update();e->accept();return;}
         if(effect==15 && kaleidoscope2.key(e->key())){update();e->accept();return;}
         if(effect==14 && kaleidoscope.key(e->key())){update();e->accept();return;}
         if(effect==12 && attractorPack.key(e->key())){update();e->accept();return;}
@@ -569,6 +571,7 @@ protected:
         fog.release();
         crawler.release();
         kaleidoscope2.release();
+        morphogenesis.release();
         if(laser)laser->release();
         program.reset();
         cube.reset();
@@ -720,7 +723,7 @@ protected:
         static const QVector3D flyPalette[]={QVector3D(.08f,.84f,1.f),QVector3D(.18f,.96f,.32f),
                                               QVector3D(1.f,.82f,.12f),QVector3D(1.f,.18f,.12f)};
         const float aspect=float(std::max(1,width()))/float(std::max(1,height()));
-        const float bass=std::clamp(sound.energy,0.f,1.f);
+        const float bass=std::clamp(sound.bass,0.f,1.f);
         const float treble=std::clamp(sound.treble,0.f,1.f);
         if(!bioReady){
             for(int i=0;i<8;i++){
@@ -1183,15 +1186,24 @@ protected:
         float target=.06f+4.8f*energy+1.2f*sound.mid+.6f*sound.treble+2*sound.pulse;
         speed+=(target-speed)*(1-std::exp(-dt/.25f));travel+=speed*dt;
         phase+=dt*(.025f+1.8f*energy+.5f*sound.mid+.35f*sound.treble);
+        if(effect==16){
+            const int w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
+            const float fade=std::exp(-std::max(0.f,float(now-soundAt)*.001f-.12f)*6);
+            if(!morphogenesis.paint(dt,w,h,defaultFramebufferObject(),sound.bass*fade,sound.mid*fade,sound.treble*fade,sound.pulse*fade)){
+                QPainter p(this);p.fillRect(rect(),Qt::black);p.setPen(Qt::white);
+                p.drawText(rect(),Qt::AlignCenter|Qt::TextWordWrap,QStringLiteral("Morphogenesis OpenGL initialization failed"));
+            }
+            return;
+        }
         if(effect==15){
             const int w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
-            if(!kaleidoscope2.paint(dt,w,h,defaultFramebufferObject(),energy,sound.mid,sound.treble,sound.pulse)){
+            if(!kaleidoscope2.paint(dt,w,h,defaultFramebufferObject(),sound.bass,sound.mid,sound.treble,sound.pulse)){
                 QPainter p(this);p.fillRect(rect(),Qt::black);p.setPen(Qt::white);
                 p.drawText(rect(),Qt::AlignCenter|Qt::TextWordWrap,QStringLiteral("Kaleidoscope 2 OpenGL initialization failed"));
             }
             return;
         }
-        if(effect==14){kaleidoscope.paint(this,dt,energy,sound.mid,sound.treble,sound.pulse);return;}
+        if(effect==14){kaleidoscope.paint(this,dt,sound.bass,sound.mid,sound.treble,sound.pulse);return;}
         if(effect==13){
             const int w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
             if(!goldenTorus.paint(dt,w,h,defaultFramebufferObject(),sound.pulse)){
@@ -1215,9 +1227,9 @@ protected:
         if(effect==9){auto w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));circler.paint(dt,w,h);return;}
         if(effect==10 || effect==11){
             auto w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
-            if(effect==10)fog.paint(dt,w,h,defaultFramebufferObject(),sound.energy,sound.mid,sound.treble);
+            if(effect==10)fog.paint(dt,w,h,defaultFramebufferObject(),sound.bass,sound.mid,sound.treble);
             else {
-                crawler.paint(dt,w,h,defaultFramebufferObject(),sound.energy,sound.mid,sound.treble);
+                crawler.paint(dt,w,h,defaultFramebufferObject(),sound.bass,sound.mid,sound.treble);
                 if(crawler.hudVisible()){
                     QPainter p(this);p.fillRect(QRect(12,12,350,132),QColor(5,5,20,180));
                     p.setPen(QColor("#a6fcff"));QFont font("Monospace",10);font.setStyleHint(QFont::TypeWriter);p.setFont(font);
@@ -1249,7 +1261,7 @@ protected:
             if(effect==7){
                 program->setUniformValue("u_resolution",QVector2D(w,h));
                 program->setUniformValue("u_time",now*.001f);
-                program->setUniformValue("u_bass",sound.energy);
+                program->setUniformValue("u_bass",sound.bass);
                 program->setUniformValue("u_treble",sound.treble);
                 program->setUniformValue("u_pulse",bioPulse);
                 program->setUniformValueArray("u_cells",bioCells.data(),8);
@@ -1261,7 +1273,7 @@ protected:
                 program->setUniformValueArray("u_sparks",bioSparks.data(),64);
             }
             else if(effect==0){float desired=std::clamp(sound.pulse,0.f,1.f);float tau=desired>kickEnvelope?.020f:.180f;kickEnvelope+=(desired-kickEnvelope)*(1-std::exp(-dt/tau));program->setUniformValue("u_kick",kickEnvelope);program->setUniformValue("u_resolution",QVector2D(w,h));program->setUniformValue("u_time",now*.001f);program->setUniformValue("u_density",1.4f);program->setUniformValue("u_speed",1.f);program->setUniformValue("u_pulse",sound.pulse);program->setUniformValue("u_flash",QVector3D(.7f,.2f,.8f));program->setUniformValue("u_mid",sound.mid);program->setUniformValue("u_treble",sound.treble);}
-            else {program->setUniformValue("uResolution",QVector2D(w,h));program->setUniformValue("uTime",phase);program->setUniformValue("uCamera",QVector3D(.18f*std::sin(phase*.23f),.15f*std::cos(phase*.19f),travel));program->setUniformValue("uForward",QVector3D(0,0,1));program->setUniformValue("uRight",QVector3D(std::cos(phase*.08f),std::sin(phase*.08f),0));program->setUniformValue("uUp",QVector3D(-std::sin(phase*.08f),std::cos(phase*.08f),0));program->setUniformValue("uPaletteFrom",1);program->setUniformValue("uPaletteTo",1);program->setUniformValue("uPaletteMix",0.f);program->setUniformValue("uFlash",std::min(.65f,sound.pulse*.65f));}
+            else {program->setUniformValue("uResolution",QVector2D(w,h));program->setUniformValue("uTime",phase);program->setUniformValue("uCamera",QVector3D(.18f*std::sin(phase*.23f),.15f*std::cos(phase*.19f),travel));program->setUniformValue("uForward",QVector3D(0,0,1));program->setUniformValue("uRight",QVector3D(std::cos(phase*.08f),std::sin(phase*.08f),0));program->setUniformValue("uUp",QVector3D(-std::sin(phase*.08f),std::cos(phase*.08f),0));program->setUniformValue("uPaletteFrom",1);program->setUniformValue("uPaletteTo",1);program->setUniformValue("uPaletteMix",0.f);program->setUniformValue("uFlash",std::min(.30f,sound.pulse*.30f));}
         }
         glDrawArrays(GL_TRIANGLES,0,3);program->release();
         frames++;fpsSeconds+=dt;if(fpsSeconds>=1){setWindowTitle(QString("Skreensaver · %1 · %2 FPS · F11 / Esc").arg(names().value(effect)).arg(std::round(frames/fpsSeconds)));frames=0;fpsSeconds=0;}
@@ -1306,7 +1318,7 @@ private:
 #endif
     SoundState sound;int effect=0,color=1;float energy=0,speed=0,travel=0,phase=0,kickEnvelope=0;int frames=0;float fpsSeconds=0;bool partyMode=false;int paletteBeats=16;
     std::unique_ptr<QOpenGLShaderProgram> program,cube;GLuint texture=0,fbo=0,vao=0;int fw=0,fh=0;QString error;
-    AttractorPackScene attractorPack;GoldenTorusScene goldenTorus;KaleidoScene kaleidoscope; Kaleido2Scene kaleidoscope2; qint64 soundAt=-100000;
+    AttractorPackScene attractorPack;GoldenTorusScene goldenTorus;KaleidoScene kaleidoscope; Kaleido2Scene kaleidoscope2; MorphogenesisScene morphogenesis; qint64 soundAt=-100000;
     CirclerScene circler;FogScene fog;CrawlerScene crawler;std::unique_ptr<LaserScene> laser;std::mt19937 rng;std::vector<Stream> streams;std::vector<std::vector<QPixmap>> glyphCache;double pixelRatio=0;
 };
 
