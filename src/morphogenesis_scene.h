@@ -8,6 +8,7 @@
 #include <QStringList>
 #include <QImage>
 #include <QFont>
+#include <QVector>
 #include <QVector2D>
 #include <QVector3D>
 #include <algorithm>
@@ -18,7 +19,7 @@
 #include <vector>
 
 class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
-    static constexpr int N=96000;
+    static constexpr int N=144000;
     static constexpr float pi=3.14159265358979323846f;
     struct Point { QVector2D p,n; float edge; };
     struct Vertex { float x,y,r,g,b,radius; };
@@ -33,7 +34,15 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     GLuint vao_=0,vbo_=0;
     std::mt19937 rng_{7231};
     int symbol_=0,next_=0,mode_=0,forced_=-1;
-    float t_=0,bass_=0,aspect_=1;
+    float t_=0,bass_=0,aspect_=1,clock_=0;
+    QVector<float> waveform_;
+    float displacement(const Point &q,int i) const {
+        float phase=std::atan2(q.p.y(),q.p.x())/(2*pi)+.5f;
+        float x=phase+clock_*.32f;x-=std::floor(x);
+        float wave=0;
+        if(waveform_.size()>1){float index=x*(waveform_.size()-1);int k=int(index);float f=index-k;wave=waveform_[k]*(1-f)+waveform_[std::min(k+1,int(waveform_.size())-1)]*f;}
+        return q.edge*(bass_*.40f*(.65f+.35f*std::sin(phase*6*pi-clock_*5.f)) + .15f*std::abs(wave));
+    }
     bool initial_=true,failed_=false;
     float rand01(){return std::generate_canonical<float,24>(rng_);}
     static float ease(float x){x=std::clamp(x,0.f,1.f);return x*x*(3-2*x);}
@@ -95,7 +104,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         if(initial_)from_=to_;
         start_.resize(N);scatter_.resize(N);
         for(int i=0;i<N;++i){
-            start_[i]=initial_?outside(i,aspect_):from_[i].p+from_[i].n*(bass_*.22f*from_[i].edge);
+            start_[i]=initial_?outside(i,aspect_):from_[i].p+from_[i].n*displacement(from_[i],i);
             float a=rand01()*2*pi;
             QVector2D d(std::cos(a),std::sin(a));
             if(mode==2&&!initial_){
@@ -136,6 +145,7 @@ frag=vec4(c*a*gain,a*gain);}
         glBindVertexArray(0);return true;
     }
 public:
+    void setWaveform(const QVector<float>& samples){waveform_=samples;}
     bool paint(float dt,int w,int h,GLuint target,float energy,float mid,float treble,float pulse){
         if(failed_)return false;
         if(!init()){failed_=true;return false;}
@@ -143,7 +153,8 @@ public:
         if(std::abs(newAspect-aspect_)>.01f)clearHistory();
         aspect_=newAspect;
         dt=std::clamp(dt,0.f,.1f);
-        float input=std::clamp(energy*.65f+pulse*.65f,0.f,1.f);
+        clock_+=dt;
+        float input=std::clamp(energy*.18f+pulse*1.25f,0.f,1.f);
         bass_+=(input-bass_)*(1-std::exp(-dt/(input>bass_?.018f:.48f)));
         if(to_.empty())prepare(2);
         t_+=dt;
@@ -159,7 +170,7 @@ public:
             float lane=float(i%113)/112.f;
             float u=ease((progress-.17f*lane)/(.83f));
             const auto &q=to_[i];
-            QVector2D dest=q.p+q.n*(q.edge*bass_*.22f*(.65f+.35f*std::sin(i*.017f)));
+            QVector2D dest=q.p+q.n*displacement(q,i);
             QVector2D pos;
             if(initial_){pos=mix(start_[i],dest,u);pos+=QVector2D(std::sin(lane*8+u*6),std::cos(lane*8+u*6))*(.28f*std::sin(pi*u));}
             else if(mode_==0){pos=mix(start_[i],dest,u);pos+=QVector2D(std::sin(i*.013f),std::cos(i*.013f))*(.12f*std::sin(pi*u));}
