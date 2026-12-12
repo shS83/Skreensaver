@@ -39,7 +39,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     int symbol_=0,next_=0,mode_=0,forced_=-1;
     std::array<int,3> transitionBag_{{0,1,2}};
     int transitionCursor_=3,lastTransition_=-1;
-    static constexpr int MaterialCount=7;
+    static constexpr int MaterialCount=6;
     int material_=0;
     float gradientAngle_=0.f;
     int gradientPalette_=0;
@@ -225,7 +225,7 @@ vec3 environment(vec3 r){
     float rim=exp(-pow((r.y+.80)/.18,2.));
     return vec3(.035,.045,.075)+vec3(.92,.96,1.)*key+vec3(.18,.42,.90)*fill+vec3(.63,.24,.85)*rim;
 }
-float depthAt(vec2 p){vec4 m=texture(relief,p);return dot(m.gb,vec2(65280.,255.))/65535.;}
+float depthAt(vec2 p){vec4 m=texture(relief,p);return m.g;}
 void main(){
     vec4 m=texture(relief,uv);
     float mask=m.r;
@@ -234,28 +234,23 @@ void main(){
     float h=depthAt(uv);
     vec2 gradient=vec2(depthAt(uv+vec2(stepUV.x,0))-depthAt(uv-vec2(stepUV.x,0)),
                        depthAt(uv+vec2(0,stepUV.y))-depthAt(uv-vec2(0,stepUV.y)));
-    vec3 n=normalize(vec3(-gradient*17.,1.));
+    vec3 n=normalize(vec3(-gradient*11.,1.));
     vec3 light=normalize(vec3(-.45+.18*sin(time*.45),.70,.65));
     float diffuse=max(0.,dot(n,light));
     vec3 reflection=reflect(vec3(0,0,-1),n);
     vec3 env=environment(reflection);
     float spec=pow(max(0.,dot(n,normalize(light+vec3(0,0,1)))),48.);
     vec3 col;
-    if(material==0){
-        // Smooth polished titanium, with broad reflections across the entire stroke.
-        col=vec3(.055,.075,.12)+env*.95+spec*.32;
-        col*=mix(vec3(1.),tint,.18);
-    }else if(material==1){
-        // Satin porcelain: clean solid color with broad diffuse lighting.
-        vec3 base=mix(vec3(.12,.16,.28),tint,.48);
+    if(material==0 || material==1){
+        // Smooth warm metals, with broad studio highlights.
+        vec3 base=material==0?vec3(.83,.57,.17):vec3(.74,.32,.16);
+        vec3 shadow=material==0?vec3(.16,.085,.018):vec3(.15,.045,.025);
+        vec3 highlight=material==0?vec3(1.,.91,.65):vec3(1.,.76,.60);
         float soft=pow(max(0.,dot(n,normalize(light+vec3(0,0,1)))),12.);
-        col=base*(.24+.85*diffuse)+vec3(.85,.91,1.)*soft*.25;
+        col=mix(shadow,base,.18+.82*diffuse);
+        col+=highlight*(soft*.26+spec*.32);
+        col+=base*env*.38;
     }else if(material==2){
-        // Anodized iridescent metal, angle-dependent violet/cyan/gold.
-        float angle=1.-clamp(n.z,0.,1.);
-        vec3 film=.5+.5*cos(vec3(0.,2.1,4.2)+angle*5.5+reflection.x*1.6+time*.22);
-        col=film*(.24+.65*diffuse)+env*.48+spec*.35;
-    }else if(material==3){
         float flow=noise(uv*12.+vec2(time*.23,-time*.18));
         float filament=pow(.5+.5*sin(uv.y*42.+flow*8.-time*2.),5.);
         col=tint*(.22+.9*flow+filament*.8)+vec3(.25,.55,1.)*filament*.45;
@@ -264,14 +259,14 @@ void main(){
         // Flat color surfaces: no bevel, noise or simulated reflections.
         vec2 p=uv-.5;
         float t;
-        if(material==4){
+        if(material==3){
             t=clamp(dot(p,vec2(cos(gradientAngle),sin(gradientAngle)))*1.45+.5,0.,1.);
-        }else if(material==5){
+        }else if(material==4){
             t=clamp(length(p)*2.6,0.,1.);
         }else{
             t=fract((atan(p.y,p.x)-gradientAngle)/6.28318530718+1.);
         }
-        if(material==6){
+        if(material==5){
             // Closed color cycle, with no visible seam at 360 degrees.
             float f=t*3.;
             if(f<1.)col=mix(gradientA,gradientB,smoothstep(0.,1.,f));
@@ -310,7 +305,7 @@ void main(){
         // Estimate local stroke radius by propagating maximal inscribed disks.
         // Every stroke rises to its own medial ridge, including narrow strokes.
         // Local thickness from nearby medial maxima, then a smooth dome profile.
-        std::vector<float> height(S*S,0.f),tmp(S*S,0.f);
+        std::vector<float> height(S*S,0.f);
         for(int y=1;y<S-1;++y)for(int x=1;x<S-1;++x){
             int i=y*S+x;if(d[i]<=0)continue;
             // Follow increasing distance to the local medial axis.
@@ -324,24 +319,44 @@ void main(){
             float u=std::clamp(d[i]/std::max(1.f,d[j]),0.f,1.f);
             height[i]=std::sin(u*pi*.5f);
         }
-        // Remove pixel stair steps without creating a flat interior.
-        for(int pass=0;pass<3;++pass){
-            for(int y=1;y<S-1;++y)for(int x=1;x<S-1;++x){
-                int i=y*S+x;
-                tmp[i]=d[i]>0?(height[i]*4+height[i-1]+height[i+1]+height[i-S]+height[i+S])/8.f:0.f;
+        // Separable Gaussian convolution, followed by a restrained unsharp mask.
+        auto gaussian=[&](const std::vector<float>& src,float sigma){
+            int radius=int(std::ceil(sigma*3.f));
+            std::vector<float> kernel(2*radius+1),horizontal(S*S),out(S*S);
+            float total=0;
+            for(int k=-radius;k<=radius;++k){
+                float v=std::exp(-float(k*k)/(2*sigma*sigma));
+                kernel[k+radius]=v;total+=v;
             }
-            height.swap(tmp);
+            for(float &v:kernel)v/=total;
+            for(int y=0;y<S;++y)for(int x=0;x<S;++x){
+                float sum=0;
+                for(int k=-radius;k<=radius;++k)
+                    sum+=src[y*S+std::clamp(x+k,0,S-1)]*kernel[k+radius];
+                horizontal[y*S+x]=sum;
+            }
+            for(int y=0;y<S;++y)for(int x=0;x<S;++x){
+                float sum=0;
+                for(int k=-radius;k<=radius;++k)
+                    sum+=horizontal[std::clamp(y+k,0,S-1)*S+x]*kernel[k+radius];
+                out[y*S+x]=sum;
+            }
+            return out;
+        };
+        auto small=gaussian(height,2.4f);
+        auto wide=gaussian(height,6.2f);
+        for(int i=0;i<S*S;++i)
+            height[i]=std::clamp(small[i]+.88f*(small[i]-wide[i]),0.f,1.f);
+        height=gaussian(height,.9f);
+        // Native floating-point texture avoids quantized height-map gradients.
+        std::vector<float> packed(S*S*2);
+        for(int y=0;y<S;++y)for(int x=0;x<S;++x){
+            int i=((S-1-y)*S+x)*2;
+            packed[i]=qRed(symbolMask_.pixel(x,y))/255.f;
+            packed[i+1]=height[y*S+x];
         }
-        QImage packed(S,S,QImage::Format_RGBA8888);
-        for(int y=0;y<S;++y){auto *line=packed.scanLine(S-1-y);for(int x=0;x<S;++x){
-            line[4*x]=qRed(symbolMask_.pixel(x,y));
-            unsigned v=unsigned(std::clamp(height[y*S+x],0.f,1.f)*65535.f+.5f);
-            line[4*x+1]=static_cast<unsigned char>(v>>8);
-            line[4*x+2]=static_cast<unsigned char>(v&255);
-            line[4*x+3]=255;
-        }}
         glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,reliefTexture_);
-        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,S,S,0,GL_RGBA,GL_UNSIGNED_BYTE,packed.constBits());
+        glTexImage2D(GL_TEXTURE_2D,0,GL_RG32F,S,S,0,GL_RG,GL_FLOAT,packed.data());
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
@@ -455,7 +470,7 @@ public:
             c=c*(1-white)+QVector3D(1,1,1)*white;
             // Interior particles reveal the relief; audio-reactive edge particles stay luminous.
             gain*=1.f-surface*.92f*(1.f-q.edge);
-            if(material_>=4 && surface>0.f){
+            if(material_>=3 && surface>0.f){
                 // Keep the existing reactive positions; emphasize only their edge color.
                 float stroke=surface*q.edge;
                 QVector3D rim=color(gradientPalette_+3,.5f)*.65f+QVector3D(.35f,.35f,.35f);
