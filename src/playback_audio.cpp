@@ -17,7 +17,9 @@
 #include <numbers>
 
 namespace {
-constexpr int frameSamples = 2048;
+constexpr int frameSamples = 4096;
+constexpr int hopSamples = 512;
+constexpr int hopBytes = hopSamples * sizeof(qint16);
 constexpr int frameBytes = frameSamples * sizeof(qint16);
 using Complex = std::complex<float>;
 
@@ -126,6 +128,7 @@ void PlaybackAudio::stop() {
     pending_.clear();
     levels_ = {};
     lastFrame_.invalidate();
+    bassFloor_=previousLow_=kick_=0;framesSinceBeat_=1000;beatSerial_=0;
 }
 void PlaybackAudio::consumeAudio() {}
 #else
@@ -157,6 +160,7 @@ void PlaybackAudio::stop() {
     pending_.clear();
     levels_ = {};
     lastFrame_.invalidate();
+    bassFloor_=previousLow_=kick_=0;framesSinceBeat_=1000;beatSerial_=0;
 }
 
 #endif
@@ -175,11 +179,12 @@ void PlaybackAudio::consumeAudio() {
 }
 #endif
 void PlaybackAudio::processPending() {
-    const qsizetype complete = pending_.size() / frameBytes * frameBytes;
-    if (!complete)
-        return;
-    analyzeFrame(pending_.constData() + complete - frameBytes);
-    pending_.remove(0, complete);
+    qsizetype consumed=0;
+    while(pending_.size()-consumed>=frameBytes){
+        analyzeFrame(pending_.constData()+consumed);
+        consumed+=hopBytes;
+    }
+    if(consumed)pending_.remove(0,consumed);
 }
 
 void PlaybackAudio::analyzeFrame(const char *samples) {
@@ -200,8 +205,12 @@ void PlaybackAudio::analyzeFrame(const char *samples) {
     const float rms = std::sqrt(power / frameSamples);
     levels_ = {};
     lastFrame_.start();
-    if (rms < .001f)
-        return;
+    ++framesSinceBeat_;
+    kick_*=std::exp(-float(hopSamples)/sampleRate/.085f);
+    if (rms < .001f){
+        bassFloor_*=.96f;previousLow_=0;kick_=0;
+        levels_.beatSerial=beatSerial_;return;
+    }
 
     levels_.waveform.resize(512);
     for (int i = 0; i < 512; ++i)
@@ -209,13 +218,35 @@ void PlaybackAudio::analyzeFrame(const char *samples) {
     fft(bins);
     levels_.energy = std::clamp(std::log1p(18.f * rms) / std::log1p(7.2f), 0.f, 1.f);
     levels_.spectrum.resize(frameSamples / 2);
+    float lowPower=0,midPower=0,highPower=0,kickPower=0;
     for (int i = 1; i < frameSamples / 2; ++i) {
         const float frequency = float(i) * sampleRate / frameSamples;
         const float amplitude = std::abs(bins[i]) * 4.f / frameSamples;
         const float db = 20.f * std::log10(std::max(amplitude, 1e-6f));
         levels_.spectrum[i] = std::clamp((db + 72.f) / 72.f, 0.f, 1.f);
-        float &band = frequency < 180.f ? levels_.bass
-                     : frequency < 2000.f ? levels_.mid : levels_.treble;
-        band = std::max(band, std::clamp(3.f * std::sqrt(amplitude), 0.f, 1.f));
+        const float p=amplitude*amplitude;
+        if(frequency>=30.f && frequency<=150.f)lowPower+=p;
+        else if(frequency>150.f && frequency<2000.f)midPower+=p;
+        else if(frequency>=2000.f && frequency<=16000.f)highPower+=p;
+        if(frequency>=40.f && frequency<=110.f)kickPower+=p;
     }
+    const float low=std::sqrt(lowPower);
+    const float kickBand=std::sqrt(kickPower);
+    auto level=[](float x){return std::clamp(std::log1p(12.f*x)/std::log1p(6.f),0.f,1.f);};
+    levels_.bass=level(low);
+    levels_.mid=level(std::sqrt(midPower));
+    levels_.treble=level(std::sqrt(highPower));
+    // Require a genuine low-frequency onset, not merely a loud sustained note.
+    const float rise=kickBand-previousLow_;
+    const bool onset=kickBand>.012f && rise>std::max(.003f,bassFloor_*.12f)
+        && kickBand>std::max(.012f,bassFloor_*1.35f)
+        && kickPower>(midPower+highPower)*.045f;
+    if(onset && framesSinceBeat_>=15){
+        kick_=std::clamp(.35f+rise*12.f,0.f,1.f);
+        ++beatSerial_;framesSinceBeat_=0;
+    }
+    bassFloor_+=(kickBand-bassFloor_)*.035f;
+    previousLow_=kickBand;
+    levels_.kick=kick_;
+    levels_.beatSerial=beatSerial_;
 }
