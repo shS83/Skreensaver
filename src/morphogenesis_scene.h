@@ -3,6 +3,8 @@
 #include <QOpenGLShaderProgram>
 #include <QPainter>
 #include <QPainterPath>
+#include <QKeyEvent>
+#include <utility>
 #include <QStringList>
 #include <QImage>
 #include <QFont>
@@ -134,10 +136,11 @@ public:
         bass_+=(input-bass_)*(1-std::exp(-dt/(input>bass_?.018f:.48f)));
         if(to_.empty())prepare(2);
         t_+=dt;
-        const float transition=initial_?4.f:mode_==0?4.f:mode_==1?4.5f:6.f;
+        float transition=initial_?4.f:mode_==0?4.f:mode_==1?4.5f:6.f;
         if(t_>=transition+8.f){
             from_=std::move(to_);symbol_=next_;initial_=false;
             prepare(forced_>=0?forced_:int(rand01()*3));
+            transition=mode_==0?4.f:mode_==1?4.5f:6.f;
         }
         vertices_.resize(N);
         float progress=std::clamp(t_/transition,0.f,1.f);
@@ -158,7 +161,9 @@ public:
                 else {float v=ease((progress-.40f)/.60f);pos=mix(scatter_[i],dest,v);pos+=QVector2D(std::sin(lane*9+v*7),std::cos(lane*9+v*7))*(.35f*std::sin(pi*v));}
             }
             float hue=.5f+.5f*std::sin(q.p.x()*3+q.p.y()*2);
-            QVector3D c=color(symbol_,hue)*(1-u)+color(next_,hue)*u;
+            const auto &old=from_[i].p;
+            float oldHue=.5f+.5f*std::sin(old.x()*3+old.y()*2);
+            QVector3D c=color(symbol_,oldHue)*(1-u)+color(next_,hue)*u;
             float gain=.20f+.15f*bass_+.06f*treble;
             c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z()};
         }
@@ -181,6 +186,7 @@ public:
         if(key==Qt::Key_2){forced_=1;return true;}
         if(key==Qt::Key_3){forced_=2;return true;}
         if(key==Qt::Key_0){forced_=-1;return true;}
+        if(key==Qt::Key_R){reset();return true;}
         return false;
     }
     void reset(){from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
