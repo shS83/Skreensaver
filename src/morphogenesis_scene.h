@@ -24,7 +24,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     struct Point { QVector2D p,n; float edge; };
     struct Vertex { float x,y,r,g,b,radius; };
     std::vector<Point> from_,to_;
-    std::vector<QVector2D> start_,scatter_;
+    std::vector<QVector2D> start_,scatter_,blastVelocity_;
     std::vector<Vertex> vertices_;
     std::array<std::vector<Vertex>,3> history_;
     int historyHead_=0,historyCount_=0;
@@ -37,11 +37,12 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     float t_=0,bass_=0,aspect_=1,clock_=0;
     QVector<float> waveform_;
     float displacement(const Point &q,int i) const {
+        if(q.edge<=0.f)return 0.f;
         float phase=std::atan2(q.p.y(),q.p.x())/(2*pi)+.5f;
         float x=phase+clock_*.32f;x-=std::floor(x);
         float wave=0;
         if(waveform_.size()>1){float index=x*(waveform_.size()-1);int k=int(index);float f=index-k;wave=waveform_[k]*(1-f)+waveform_[std::min(k+1,int(waveform_.size())-1)]*f;}
-        return q.edge*(bass_*.40f*(.65f+.35f*std::sin(phase*6*pi-clock_*5.f)) + .15f*std::abs(wave));
+        return q.edge*(bass_*.22f*(.85f+.15f*std::sin(phase*6*pi-clock_*5.f)) + .11f*std::abs(wave));
     }
     bool initial_=true,failed_=false;
     float rand01(){return std::generate_canonical<float,24>(rng_);}
@@ -102,14 +103,18 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         next_=initial_?0:(symbol_+1+int(rand01()*7))%8;
         to_=shape(next_);
         if(initial_)from_=to_;
-        start_.resize(N);scatter_.resize(N);
+        start_.resize(N);scatter_.resize(N);blastVelocity_.resize(N);
         for(int i=0;i<N;++i){
             start_[i]=initial_?outside(i,aspect_):from_[i].p+from_[i].n*displacement(from_[i],i);
             float a=rand01()*2*pi;
             QVector2D d(std::cos(a),std::sin(a));
             if(mode==2&&!initial_){
                 d=from_[i].p.normalized()+d*.35f;if(d.lengthSquared()<.001f)d=QVector2D(1,0);d.normalize();
-                scatter_[i]=d*(std::hypot(std::max(1.f,aspect_),std::max(1.f,1/aspect_))+1.4f+rand01());
+                const float speed=.20f+3.8f*std::pow(rand01(),1.7f);
+                const float duration=1.74f;
+                QVector2D velocity=d*speed;
+                QVector2D end=start_[i]+velocity*duration+QVector2D(0,-1.7f*duration*duration);
+                scatter_[i]=end;blastVelocity_[i]=velocity;
             }else scatter_[i]=d*(.45f+.35f*rand01());
         }
     }
@@ -154,8 +159,8 @@ public:
         aspect_=newAspect;
         dt=std::clamp(dt,0.f,.1f);
         clock_+=dt;
-        float input=std::clamp(energy*.18f+pulse*1.25f,0.f,1.f);
-        bass_+=(input-bass_)*(1-std::exp(-dt/(input>bass_?.018f:.48f)));
+        float input=std::clamp(energy*.05f+pulse*1.25f,0.f,1.f);
+        bass_+=(input-bass_)*(1-std::exp(-dt/(input>bass_?.006f:.10f)));
         if(to_.empty())prepare(2);
         t_+=dt;
         float transition=initial_?4.f:mode_==0?4.f:mode_==1?4.5f:6.f;
@@ -178,7 +183,7 @@ public:
                 if(progress<.38f)pos=mix(start_[i],scatter_[i],ease(progress/.38f));
                 else pos=mix(scatter_[i],dest,ease((progress-.38f)/.62f));
             }else{
-                if(progress<.29f)pos=mix(start_[i],scatter_[i],ease(progress/.29f));
+                if(progress<.29f){float seconds=progress/.29f*1.74f;pos=start_[i]+blastVelocity_[i]*seconds+QVector2D(0,-1.7f*seconds*seconds);}
                 else if(progress<.40f)pos=scatter_[i];
                 else {float v=ease(((progress-.40f)/.60f-.19f*lane)/.81f);pos=mix(scatter_[i],dest,v);pos+=QVector2D(std::sin(lane*9+v*7),std::cos(lane*9+v*7))*(.35f*std::sin(pi*v));}
             }
@@ -191,7 +196,7 @@ public:
             if(initial_)flight=1.f-ease((progress-.78f)/.22f);
             unsigned hash=unsigned(i)*2654435761u;hash^=hash>>16;
             float selector=float(hash%1000u)/1000.f;
-            float radius=selector<.76f?1.f:selector<.95f?2.f:3.f;
+            float radius=selector<.70f?1.f:selector<.90f?2.f:selector<.97f?3.f:selector<.99f?4.f:5.f;
             float gain=(.14f+.74f*flight+.10f*bass_+.05f*treble)/std::sqrt(radius);
             c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),radius};
         }
@@ -204,18 +209,19 @@ public:
         program_->bind();program_->setUniformValue("scale",QVector2D(std::min(1.f,1/aspect_),std::min(1.f,aspect_)));
         glBindVertexArray(vao_);glBindBuffer(GL_ARRAY_BUFFER,vbo_);
         // Three short temporal samples, only a subset of particles, no persistent smear.
+        if(progress>=1.f)clearHistory();
         historyClock_+=dt;
-        if(historyClock_>=.035f||historyCount_==0){
+        if(progress<.96f&&(historyClock_>=.035f||historyCount_==0)){
             historyClock_=0;
             auto &sample=history_[historyHead_];sample.clear();sample.reserve(N/4);
-            for(int i=0;i<N;i+=4)sample.push_back(vertices_[i]);
+            for(int i=0;i<N;i+=8)sample.push_back(vertices_[i]);
             historyHead_=(historyHead_+1)%3;historyCount_=std::min(3,historyCount_+1);
         }
         program_->setUniformValue("spread",1.f);
         program_->setUniformValue("glow",0);
         for(int age=historyCount_-1;age>=1;--age){
             const auto &sample=history_[(historyHead_+2-age+3)%3];
-            program_->setUniformValue("gain",.16f*std::pow(.55f,float(age-1)));
+            program_->setUniformValue("gain",.09f*std::pow(.50f,float(age-1)));
             glBufferSubData(GL_ARRAY_BUFFER,0,GLsizeiptr(sample.size()*sizeof(Vertex)),sample.data());
             glDrawArrays(GL_POINTS,0,GLsizei(sample.size()));
         }
