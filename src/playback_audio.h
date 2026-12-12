@@ -49,4 +49,7 @@ private:
     float bassFloor_=0,previousLow_=0,kick_=0;
     int framesSinceBeat_=1000;
     quint64 beatSerial_=0;
+    qsizetype fastProcessed_=0;
+    int fastBlock_=0;
+    float low1_=0,low2_=0,dc_=0,fastPower_=0,fullPower_=0;
 };
