@@ -147,6 +147,125 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
             }else scatter_[i]=d*(.45f+.35f*rand01());
         }
     }
+    bool initMaterial(){
+        if(materialProgram_)return true;
+        auto p=std::make_unique<QOpenGLShaderProgram>();
+        const char* vs=R"GL(#version 330 core
+uniform vec2 scale;
+out vec2 uv;
+void main(){
+    vec2 corners[4]=vec2[4](vec2(-1,-1),vec2(1,-1),vec2(-1,1),vec2(1,1));
+    vec2 q=corners[gl_VertexID];uv=q*.5+.5;
+    gl_Position=vec4(q*scale,0,1);
+}
+)GL";
+        const char* fs=R"GL(#version 330 core
+in vec2 uv;
+out vec4 frag;
+uniform sampler2D relief;
+uniform int material;
+uniform float time;
+uniform float amount;
+uniform vec3 tint;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+vec3 environment(vec3 r){
+    float stripe=pow(.5+.5*sin(r.y*8.+r.x*3.+time*.35),10.);
+    float panel=pow(max(0.,dot(r,normalize(vec3(-.6,.7,.5)))),16.);
+    return vec3(.08,.11,.17)+vec3(.75,.85,1.)*stripe+vec3(1.,.84,.62)*panel;
+}
+void main(){
+    vec4 m=texture(relief,uv);
+    float mask=m.r;
+    if(mask<.01)discard;
+    vec2 stepUV=vec2(1./512.);
+    float h=m.g;
+    vec2 gradient=vec2(texture(relief,uv+vec2(stepUV.x,0)).g-texture(relief,uv-vec2(stepUV.x,0)).g,
+                       texture(relief,uv+vec2(0,stepUV.y)).g-texture(relief,uv-vec2(0,stepUV.y)).g);
+    float grain=noise(uv*180.);
+    vec3 n=normalize(vec3(-gradient*7.,1.));
+    if(material==1)n=normalize(n+vec3((grain-.5)*.24,(noise(uv*220.+17.)-.5)*.24,0));
+    vec3 light=normalize(vec3(-.45+.18*sin(time*.45),.70,.65));
+    float diffuse=max(0.,dot(n,light));
+    vec3 reflection=reflect(vec3(0,0,-1),n);
+    vec3 env=environment(reflection);
+    float spec=pow(max(0.,dot(n,normalize(light+vec3(0,0,1)))),48.);
+    vec3 col;
+    if(material==0){
+        float brush=.90+.10*noise(vec2(uv.x*420.,uv.y*9.));
+        col=(vec3(.09,.12,.19)+env*.82+spec*.55)*brush;
+        col*=mix(vec3(1.),tint,.27);
+    }else if(material==1){
+        float veins=noise(uv*14.+noise(uv*36.)*3.);
+        vec3 stone=mix(vec3(.12,.10,.15),vec3(.58,.51,.46),veins);
+        col=stone*(.36+.9*diffuse)*(.78+.36*grain)+spec*.07;
+    }else if(material==2){
+        float fresnel=pow(1.-clamp(n.z,0.,1.),2.);
+        vec3 refracted=environment(refract(vec3(0,0,-1),n,1./1.45));
+        col=mix(tint*.16+refracted*.20,env*.85+tint*.4,fresnel)+spec*.9;
+        col+=tint*.16*pow(1.-h,3.);
+    }else{
+        float flow=noise(uv*12.+vec2(time*.23,-time*.18));
+        float filament=pow(.5+.5*sin(uv.y*42.+flow*8.-time*2.),5.);
+        col=tint*(.22+.9*flow+filament*.8)+vec3(.25,.55,1.)*filament*.45;
+        col*=.6+.4*diffuse;
+    }
+    frag=vec4(clamp(col,0.,1.),mask*amount);
+}
+)GL";
+        if(!p->addShaderFromSourceCode(QOpenGLShader::Vertex,vs)||
+           !p->addShaderFromSourceCode(QOpenGLShader::Fragment,fs)||!p->link())return false;
+        materialProgram_=std::move(p);
+        glGenVertexArrays(1,&materialVao_);
+        glGenTextures(1,&reliefTexture_);
+        return true;
+    }
+    void uploadRelief(){
+        if(!reliefDirty_||symbolMask_.isNull())return;
+        constexpr int S=512;
+        std::vector<float> d(S*S);
+        for(int y=0;y<S;++y)for(int x=0;x<S;++x)
+            d[y*S+x]=qRed(symbolMask_.pixel(x,y))>127?1000.f:0.f;
+        constexpr float diagonal=1.41421356f;
+        for(int y=1;y<S-1;++y)for(int x=1;x<S-1;++x){
+            int i=y*S+x;
+            d[i]=std::min({d[i],d[i-1]+1,d[i-S]+1,d[i-S-1]+diagonal,d[i-S+1]+diagonal});
+        }
+        for(int y=S-2;y>0;--y)for(int x=S-2;x>0;--x){
+            int i=y*S+x;
+            d[i]=std::min({d[i],d[i+1]+1,d[i+S]+1,d[i+S+1]+diagonal,d[i+S-1]+diagonal});
+        }
+        QImage packed(S,S,QImage::Format_RGBA8888);
+        for(int y=0;y<S;++y){auto *line=packed.scanLine(S-1-y);for(int x=0;x<S;++x){
+            line[4*x]=qRed(symbolMask_.pixel(x,y));
+            float height=ease(d[y*S+x]/13.f);
+            line[4*x+1]=static_cast<unsigned char>(height*255);
+            line[4*x+2]=0;line[4*x+3]=255;
+        }}
+        glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,reliefTexture_);
+        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,S,S,0,GL_RGBA,GL_UNSIGNED_BYTE,packed.constBits());
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+        glBindTexture(GL_TEXTURE_2D,0);reliefDirty_=false;
+    }
+    void drawMaterial(float amount){
+        if(amount<=.001f||!initMaterial())return;
+        uploadRelief();
+        glEnable(GL_BLEND);glBlendEquation(GL_FUNC_ADD);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+        materialProgram_->bind();
+        materialProgram_->setUniformValue("scale",QVector2D(std::min(1.f,1/aspect_),std::min(1.f,aspect_)));
+        materialProgram_->setUniformValue("relief",0);
+        materialProgram_->setUniformValue("material",material_);
+        materialProgram_->setUniformValue("time",clock_);
+        materialProgram_->setUniformValue("amount",amount);
+        materialProgram_->setUniformValue("tint",color(next_,.5f));
+        glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,reliefTexture_);
+        glBindVertexArray(materialVao_);glDrawArrays(GL_TRIANGLE_STRIP,0,4);
+        glBindVertexArray(0);glBindTexture(GL_TEXTURE_2D,0);materialProgram_->release();
+        glDisable(GL_BLEND);
+    }
     bool init(){
         if(vao_)return true;
         if(!initializeOpenGLFunctions())return false;
@@ -200,6 +319,9 @@ public:
         }
         vertices_.resize(N);
         float progress=std::clamp(t_/transition,0.f,1.f);
+        float formed=t_-transition;
+        float white=ease(formed/.25f)*(1.f-ease((formed-.25f)/.65f));
+        float surface=ease((formed-.20f)/.85f)*(1.f-ease((formed-7.15f)/.85f));
         for(int i=0;i<N;++i){
             float lane=float(i%113)/112.f;
             float u=ease((progress-.17f*lane)/(.83f));
@@ -227,12 +349,16 @@ public:
             float selector=float(hash%1000u)/1000.f;
             float radius=selector<.70f?1.f:selector<.90f?2.f:selector<.97f?3.f:selector<.99f?4.f:5.f;
             float gain=(.14f+.74f*flight+.10f*bass_+.05f*treble)/std::sqrt(radius);
+            c=c*(1-white)+QVector3D(1,1,1)*white;
+            // Interior particles reveal the relief; audio-reactive edge particles stay luminous.
+            gain*=1.f-surface*.92f*(1.f-q.edge);
             c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),radius};
         }
         glBindFramebuffer(GL_FRAMEBUFFER,target);glViewport(0,0,w,h);
         glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_SCISSOR_TEST);
         glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
         glClearColor(.002f,.001f,.008f,1);glClear(GL_COLOR_BUFFER_BIT);
+        drawMaterial(surface);
         glEnable(GL_BLEND);glBlendEquation(GL_FUNC_ADD);glBlendFunc(GL_ONE,GL_ONE);
         glEnable(GL_PROGRAM_POINT_SIZE);
         program_->bind();program_->setUniformValue("scale",QVector2D(std::min(1.f,1/aspect_),std::min(1.f,aspect_)));
@@ -280,6 +406,9 @@ public:
     void release(){
         if(vao_)glDeleteVertexArrays(1,&vao_);
         if(vbo_)glDeleteBuffers(1,&vbo_);
+        if(materialVao_)glDeleteVertexArrays(1,&materialVao_);
+        if(reliefTexture_)glDeleteTextures(1,&reliefTexture_);
+        materialVao_=reliefTexture_=0;materialProgram_.reset();reliefDirty_=true;
         vao_=vbo_=0;program_.reset();failed_=false;clearHistory();
     }
 };
