@@ -1197,13 +1197,13 @@ protected:
         }
         if(effect==15){
             const int w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
-            if(!kaleidoscope2.paint(dt,w,h,defaultFramebufferObject(),energy,sound.mid,sound.treble,sound.pulse)){
+            if(!kaleidoscope2.paint(dt,w,h,defaultFramebufferObject(),sound.bass,sound.mid,sound.treble,sound.pulse)){
                 QPainter p(this);p.fillRect(rect(),Qt::black);p.setPen(Qt::white);
                 p.drawText(rect(),Qt::AlignCenter|Qt::TextWordWrap,QStringLiteral("Kaleidoscope 2 OpenGL initialization failed"));
             }
             return;
         }
-        if(effect==14){kaleidoscope.paint(this,dt,energy,sound.mid,sound.treble,sound.pulse);return;}
+        if(effect==14){kaleidoscope.paint(this,dt,sound.bass,sound.mid,sound.treble,sound.pulse);return;}
         if(effect==13){
             const int w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
             if(!goldenTorus.paint(dt,w,h,defaultFramebufferObject(),sound.pulse)){
@@ -1227,9 +1227,9 @@ protected:
         if(effect==9){auto w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));circler.paint(dt,w,h);return;}
         if(effect==10 || effect==11){
             auto w=std::max(1,qRound(width()*devicePixelRatioF())),h=std::max(1,qRound(height()*devicePixelRatioF()));
-            if(effect==10)fog.paint(dt,w,h,defaultFramebufferObject(),sound.energy,sound.mid,sound.treble);
+            if(effect==10)fog.paint(dt,w,h,defaultFramebufferObject(),sound.bass,sound.mid,sound.treble);
             else {
-                crawler.paint(dt,w,h,defaultFramebufferObject(),sound.energy,sound.mid,sound.treble);
+                crawler.paint(dt,w,h,defaultFramebufferObject(),sound.bass,sound.mid,sound.treble);
                 if(crawler.hudVisible()){
                     QPainter p(this);p.fillRect(QRect(12,12,350,132),QColor(5,5,20,180));
                     p.setPen(QColor("#a6fcff"));QFont font("Monospace",10);font.setStyleHint(QFont::TypeWriter);p.setFont(font);
