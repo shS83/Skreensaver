@@ -43,7 +43,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     int symbol_=0,next_=0,mode_=0,forced_=-1;
     std::array<int,3> transitionBag_{{0,1,2}};
     int transitionCursor_=3,lastTransition_=-1;
-    static constexpr int MaterialCount=8;
+    static constexpr int MaterialCount=12;
     int material_=0;
     float gradientAngle_=0.f;
     int gradientPalette_=0;
@@ -295,7 +295,7 @@ void main(){
                 f<2.?mix(gradientB,gradientC,smoothstep(0.,1.,f-1.)):
                       mix(gradientC,gradientA,smoothstep(0.,1.,f-2.));
         }else col=ramp(t);
-    }else if(material==3 || material==4){
+    }else if(material==3 || material==4 || material>=8){
         // Traveling luminous filaments, not a uniform white flash.
         float flow=noise(uv*12.+vec2(time*.23,-time*.18));
         float w=sin(uv.y*42.+flow*8.-time*2.);
@@ -303,7 +303,32 @@ void main(){
         float core=pow(.5+.5*w,12.);
         float halo=pow(.5+.5*w,3.);
         vec3 lamp=material==4?vec3(.035,.30,1.):lightTint;
-        col=ramp(dot(p,axis)*1.45+.5)*.24+lamp*(halo*.70+core*.85)+vec3(.65,.82,1.)*core*.32;
+        if(material==3 || material==4){
+            col=ramp(dot(p,axis)*1.45+.5)*.24+lamp*(halo*.70+core*.85)+vec3(.65,.82,1.)*core*.32;
+        }else{
+            // Four distinct filament fields, each with a colored halo and bright core.
+            float phase=0.;
+            if(material==8){
+                lamp=vec3(1.,.84,.025);
+                phase=uv.y*49.+sin(uv.x*13.+time*.8)*2.8-time*2.9;
+            }else if(material==9){
+                lamp=vec3(1.,.035,.055);
+                phase=uv.x*38.+uv.y*22.+flow*6.-time*2.2;
+            }else if(material==10){
+                lamp=vec3(.46,1.,.025);
+                phase=length(p+vec2(.18*sin(time*.45),.12*cos(time*.38)))*57.+flow*3.-time*3.1;
+            }else{
+                phase=uv.y*41.+sin(uv.x*15.-time*.7)*3.+flow*4.-time*2.5;
+                float hue=uv.x*.62+uv.y*.37+time*.075;
+                lamp=.5+.5*cos(6.2831853*(hue+vec3(0.,-.333333,.333333)));
+                lamp=pow(lamp,vec3(.65));
+            }
+            float wave=.5+.5*sin(phase);
+            core=pow(wave,15.);
+            halo=pow(wave,3.8);
+            vec3 hot=mix(lamp,vec3(1.),.38);
+            col=lamp*(.055+.76*halo)+hot*core*.88;
+        }
     }else if(material==5){
         // Fresh painted plaster: small, nearly uniform granular stipple, no terrain.
         vec2 q=uv*512.;
@@ -507,6 +532,13 @@ public:
                 // Keep the existing reactive positions; emphasize only their edge color.
                 float stroke=surface*q.edge;
                 QVector3D rim=material_==4?QVector3D(.08f,.45f,1.f):material_==3?lightTint_:color(gradientPalette_+3,.5f)*.65f+QVector3D(.35f,.35f,.35f);
+                if(material_==8)rim=QVector3D(1.f,.84f,.10f);
+                else if(material_==9)rim=QVector3D(1.f,.10f,.15f);
+                else if(material_==10)rim=QVector3D(.53f,1.f,.08f);
+                else if(material_==11){
+                    float phase=2*pi*(q.p.x()*.31f+q.p.y()*.185f+clock_*.075f+.495f);
+                    rim=QVector3D(.5f+.5f*std::cos(phase),.5f+.5f*std::cos(phase-2*pi/3),.5f+.5f*std::cos(phase+2*pi/3));
+                }
                 c=c*(1.f-stroke*.8f)+rim*(stroke*.8f);
                 gain*=1.f+stroke*.65f;
 
