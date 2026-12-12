@@ -24,7 +24,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     static constexpr int N=144000;
     static constexpr int SymbolCount=47;
     static constexpr float pi=3.14159265358979323846f;
-    struct Point { QVector2D p,n; float edge; };
+    struct Point { QVector2D p,n; float edge; float clearance=1.f; };
     struct Vertex { float x,y,r,g,b,radius; };
     std::vector<Point> from_,to_;
     std::vector<QVector2D> start_,scatter_,blastVelocity_;
@@ -39,10 +39,12 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     int symbol_=0,next_=0,mode_=0,forced_=-1;
     std::array<int,3> transitionBag_{{0,1,2}};
     int transitionCursor_=3,lastTransition_=-1;
-    static constexpr int MaterialCount=6;
+    static constexpr int MaterialCount=9;
     int material_=0;
     float gradientAngle_=0.f;
     int gradientPalette_=0;
+    float pixelScale_=1.f;
+    QVector3D lightTint_{.1f,.45f,1.f};
     QImage symbolMask_;
     GLuint reliefTexture_=0,materialVao_=0;
     bool reliefDirty_=true,materialFailed_=false;
@@ -64,7 +66,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         float x=phase+clock_*.32f;x-=std::floor(x);
         float wave=0;
         if(waveform_.size()>1){float index=x*(waveform_.size()-1);int k=int(index);float f=index-k;wave=waveform_[k]*(1-f)+waveform_[std::min(k+1,int(waveform_.size())-1)]*f;}
-        return q.edge*(bass_*.22f*(.85f+.15f*std::sin(phase*6*pi-clock_*5.f)) + .11f*std::abs(wave));
+        return std::min(q.clearance,q.edge*(bass_*.22f*(.85f+.15f*std::sin(phase*6*pi-clock_*5.f)) + .11f*std::abs(wave)));
     }
     bool initial_=true,failed_=false;
     float rand01(){return std::generate_canonical<float,24>(rng_);}
@@ -140,7 +142,24 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         for(int y=3;y<509;++y)for(int x=3;x<509;++x)if(at(x,y)>.5f){
             QVector2D n(at(x-3,y)-at(x+3,y),at(x,y+3)-at(x,y-3));
             float edge=std::min(1.f,n.length());if(edge>0)n.normalize();
-            pixels.push_back({QVector2D((x-256)/256.f,(256-y)/256.f),n,edge});
+            float clearance=1.f;
+            if(edge>0){
+                // Probe outward until the opposite stroke is encountered; both sides
+                // receive at most half the free gap, minus sprite clearance.
+                bool outside=false;int exitStep=0;
+                for(int s=1;s<=180;++s){
+                    int xx=qRound(x+n.x()*s),yy=qRound(y-n.y()*s);
+                    if(xx<0||xx>=512||yy<0||yy>=512)break;
+                    bool solid=at(xx,yy)>.5f;
+                    if(!solid&&!outside){outside=true;exitStep=s;}
+                    else if(solid&&outside){
+                        clearance=std::max(0.f,(exitStep+(s-exitStep)*.5f-3.f)/256.f);break;
+                    }
+                }
+                // Also cap diagonal normals against nearby opposing boundaries.
+                if(!outside)clearance=0.f;
+            }
+            pixels.push_back({QVector2D((x-256)/256.f,(256-y)/256.f),n,edge,clearance});
         }
         if(pixels.empty())return {};
         std::vector<Point> result;result.reserve(N);
@@ -167,7 +186,9 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         next_=initial_?0:(symbol_+1+int(rand01()*(SymbolCount-1)))%SymbolCount;
         material_=int(rand01()*MaterialCount);
         gradientAngle_=rand01()*2*pi;
-        gradientPalette_=int(rand01()*8);
+        gradientPalette_=int(rand01()*12);
+        const QVector3D lights[]={{.06f,.38f,1.f},{.95f,.06f,.55f},{.08f,1.f,.72f},{1.f,.35f,.04f},{.58f,.13f,1.f}};
+        lightTint_=lights[int(rand01()*5)];
         to_=shape(next_);
         for(int tries=0;to_.empty()&&tries<SymbolCount;++tries){
             next_=(next_+1)%SymbolCount;
@@ -218,66 +239,60 @@ uniform vec3 gradientB;
 uniform vec3 gradientC;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
-vec3 environment(vec3 r){
-    // Broad studio softboxes, not repeating stripes or terrain noise.
-    float key=exp(-pow((r.x+.43)/.38,2.)-pow((r.y-.48)/.25,2.));
-    float fill=exp(-pow((r.x-.62)/.30,2.)-pow((r.y+.15)/.55,2.));
-    float rim=exp(-pow((r.y+.80)/.18,2.));
-    return vec3(.035,.045,.075)+vec3(.92,.96,1.)*key+vec3(.18,.42,.90)*fill+vec3(.63,.24,.85)*rim;
+uniform vec3 lightTint;
+uniform float pixelsPerTexel;
+vec3 ramp(float t){
+    t=clamp(t,0.,1.);
+    return t<.5?mix(gradientA,gradientB,smoothstep(0.,.5,t))
+                 :mix(gradientB,gradientC,smoothstep(.5,1.,t));
 }
-float depthAt(vec2 p){vec4 m=texture(relief,p);return m.g;}
 void main(){
+    vec2 p=uv-.5;
+    vec2 axis=vec2(cos(gradientAngle),sin(gradientAngle));
     vec4 m=texture(relief,uv);
     float mask=m.r;
-    if(mask<.01)discard;
-    vec2 stepUV=vec2(1./512.);
-    float h=depthAt(uv);
-    vec2 gradient=vec2(depthAt(uv+vec2(stepUV.x,0))-depthAt(uv-vec2(stepUV.x,0)),
-                       depthAt(uv+vec2(0,stepUV.y))-depthAt(uv-vec2(0,stepUV.y)));
-    vec3 n=normalize(vec3(-gradient*11.,1.));
-    vec3 light=normalize(vec3(-.45+.18*sin(time*.45),.70,.65));
-    float diffuse=max(0.,dot(n,light));
-    vec3 reflection=reflect(vec3(0,0,-1),n);
-    vec3 env=environment(reflection);
-    float spec=pow(max(0.,dot(n,normalize(light+vec3(0,0,1)))),48.);
+    float distancePx=m.g*pixelsPerTexel;
+    float outline=material==7?(1.-smoothstep(29.,30.,distancePx)):0.;
+    if(max(mask,outline)<.01)discard;
     vec3 col;
-    if(material==0 || material==1){
-        // Smooth warm metals, with broad studio highlights.
-        vec3 base=material==0?vec3(.83,.57,.17):vec3(.74,.32,.16);
-        vec3 shadow=material==0?vec3(.16,.085,.018):vec3(.15,.045,.025);
-        vec3 highlight=material==0?vec3(1.,.91,.65):vec3(1.,.76,.60);
-        float soft=pow(max(0.,dot(n,normalize(light+vec3(0,0,1)))),12.);
-        col=mix(shadow,base,.18+.82*diffuse);
-        col+=highlight*(soft*.26+spec*.32);
-        col+=base*env*.38;
-    }else if(material==2){
-        float flow=noise(uv*12.+vec2(time*.23,-time*.18));
-        float filament=pow(.5+.5*sin(uv.y*42.+flow*8.-time*2.),5.);
-        col=tint*(.22+.9*flow+filament*.8)+vec3(.25,.55,1.)*filament*.45;
-        col*=.6+.4*diffuse;
-    }else{
-        // Flat color surfaces: no bevel, noise or simulated reflections.
-        vec2 p=uv-.5;
-        float t;
-        if(material==3){
-            t=clamp(dot(p,vec2(cos(gradientAngle),sin(gradientAngle)))*1.45+.5,0.,1.);
-        }else if(material==4){
-            t=clamp(length(p)*2.6,0.,1.);
-        }else{
-            t=fract((atan(p.y,p.x)-gradientAngle)/6.28318530718+1.);
-        }
-        if(material==5){
-            // Closed color cycle, with no visible seam at 360 degrees.
+    if(material==0 || material==1 || material==2){
+        float t=material==0?dot(p,axis)*1.45+.5:material==1?length(p)*2.6:fract((atan(p.y,p.x)-gradientAngle)/6.28318530718+1.);
+        if(material==2){
             float f=t*3.;
-            if(f<1.)col=mix(gradientA,gradientB,smoothstep(0.,1.,f));
-            else if(f<2.)col=mix(gradientB,gradientC,smoothstep(0.,1.,f-1.));
-            else col=mix(gradientC,gradientA,smoothstep(0.,1.,f-2.));
-        }else{
-            col=t<.5?mix(gradientA,gradientB,smoothstep(0.,.5,t))
-                     :mix(gradientB,gradientC,smoothstep(.5,1.,t));
-        }
+            col=f<1.?mix(gradientA,gradientB,smoothstep(0.,1.,f)):
+                f<2.?mix(gradientB,gradientC,smoothstep(0.,1.,f-1.)):
+                      mix(gradientC,gradientA,smoothstep(0.,1.,f-2.));
+        }else col=ramp(t);
+    }else if(material==3 || material==4){
+        // Traveling luminous filaments, not a uniform white flash.
+        float flow=noise(uv*12.+vec2(time*.23,-time*.18));
+        float w=sin(uv.y*42.+flow*8.-time*2.);
+        if(material==4)w=sin(uv.x*32.+uv.y*11.+sin(uv.y*14.+time)*2.-time*2.7);
+        float core=pow(.5+.5*w,12.);
+        float halo=pow(.5+.5*w,3.);
+        vec3 lamp=material==4?vec3(.035,.30,1.):lightTint;
+        col=ramp(dot(p,axis)*1.45+.5)*.24+lamp*(halo*.70+core*.85)+vec3(.65,.82,1.)*core*.32;
+    }else if(material==5){
+        // Fresh painted plaster: small, nearly uniform granular stipple, no terrain.
+        vec2 q=uv*512.;
+        float grain=noise(q*1.35);
+        float fine=hash(floor(q*2.));
+        float pit=smoothstep(.68,.95,grain);
+        col=ramp(1.-uv.y)*(.94+.09*(fine-.5)-.12*pit)+vec3(.025)*(1.-pit);
+    }else if(material==6){
+        // Fine diagonal textile weave with a restrained two-tone sheen.
+        vec2 q=uv*512.;
+        float weave=sin(q.x*1.8)*sin(q.y*1.8);
+        col=ramp(dot(p,axis)*1.45+.5)*(.91+.09*weave);
+    }else if(material==7){
+        col=ramp(1.-uv.y);
+        vec3 stroke=mix(vec3(.015),vec3(.96),smoothstep(9.,10.,distancePx));
+        col=mix(stroke,col,mask);
+    }else{
+        // Smooth two-axis color field, no moving lighting.
+        col=mix(ramp(uv.x),gradientC,smoothstep(.15,.95,uv.y)*.65);
     }
-    frag=vec4(clamp(col,0.,1.),mask*amount);
+    frag=vec4(clamp(col,0.,1.),max(mask,outline)*amount);
 }
 )GL";
         if(!p->addShaderFromSourceCode(QOpenGLShader::Vertex,vs)||
@@ -290,9 +305,10 @@ void main(){
     void uploadRelief(){
         if(!reliefDirty_||symbolMask_.isNull())return;
         constexpr int S=512;
+        // Distance outside the silhouette, used only for the flat double outline.
         std::vector<float> d(S*S);
         for(int y=0;y<S;++y)for(int x=0;x<S;++x)
-            d[y*S+x]=qRed(symbolMask_.pixel(x,y))>127?1000.f:0.f;
+            d[y*S+x]=qRed(symbolMask_.pixel(x,y))>127?0.f:1000.f;
         constexpr float diagonal=1.41421356f;
         for(int y=1;y<S-1;++y)for(int x=1;x<S-1;++x){
             int i=y*S+x;
@@ -302,58 +318,11 @@ void main(){
             int i=y*S+x;
             d[i]=std::min({d[i],d[i+1]+1,d[i+S]+1,d[i+S+1]+diagonal,d[i+S-1]+diagonal});
         }
-        // Estimate local stroke radius by propagating maximal inscribed disks.
-        // Every stroke rises to its own medial ridge, including narrow strokes.
-        // Local thickness from nearby medial maxima, then a smooth dome profile.
-        std::vector<float> height(S*S,0.f);
-        for(int y=1;y<S-1;++y)for(int x=1;x<S-1;++x){
-            int i=y*S+x;if(d[i]<=0)continue;
-            // Follow increasing distance to the local medial axis.
-            int j=i;
-            for(int k=0;k<256;++k){
-                int best=j;
-                for(int off:{-1,1,-S,S,-S-1,-S+1,S-1,S+1})
-                    if(d[j+off]>d[best]+.001f)best=j+off;
-                if(best==j)break;j=best;
-            }
-            float u=std::clamp(d[i]/std::max(1.f,d[j]),0.f,1.f);
-            height[i]=std::sin(u*pi*.5f);
-        }
-        // Separable Gaussian convolution, followed by a restrained unsharp mask.
-        auto gaussian=[&](const std::vector<float>& src,float sigma){
-            int radius=int(std::ceil(sigma*3.f));
-            std::vector<float> kernel(2*radius+1),horizontal(S*S),out(S*S);
-            float total=0;
-            for(int k=-radius;k<=radius;++k){
-                float v=std::exp(-float(k*k)/(2*sigma*sigma));
-                kernel[k+radius]=v;total+=v;
-            }
-            for(float &v:kernel)v/=total;
-            for(int y=0;y<S;++y)for(int x=0;x<S;++x){
-                float sum=0;
-                for(int k=-radius;k<=radius;++k)
-                    sum+=src[y*S+std::clamp(x+k,0,S-1)]*kernel[k+radius];
-                horizontal[y*S+x]=sum;
-            }
-            for(int y=0;y<S;++y)for(int x=0;x<S;++x){
-                float sum=0;
-                for(int k=-radius;k<=radius;++k)
-                    sum+=horizontal[std::clamp(y+k,0,S-1)*S+x]*kernel[k+radius];
-                out[y*S+x]=sum;
-            }
-            return out;
-        };
-        auto small=gaussian(height,2.4f);
-        auto wide=gaussian(height,6.2f);
-        for(int i=0;i<S*S;++i)
-            height[i]=std::clamp(small[i]+.88f*(small[i]-wide[i]),0.f,1.f);
-        height=gaussian(height,.9f);
-        // Native floating-point texture avoids quantized height-map gradients.
         std::vector<float> packed(S*S*2);
         for(int y=0;y<S;++y)for(int x=0;x<S;++x){
             int i=((S-1-y)*S+x)*2;
             packed[i]=qRed(symbolMask_.pixel(x,y))/255.f;
-            packed[i+1]=height[y*S+x];
+            packed[i+1]=d[y*S+x];
         }
         glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,reliefTexture_);
         glTexImage2D(GL_TEXTURE_2D,0,GL_RG32F,S,S,0,GL_RG,GL_FLOAT,packed.data());
@@ -375,9 +344,25 @@ void main(){
         materialProgram_->setUniformValue("amount",amount);
         materialProgram_->setUniformValue("tint",color(next_,.5f));
         materialProgram_->setUniformValue("gradientAngle",gradientAngle_);
-        materialProgram_->setUniformValue("gradientA",color(gradientPalette_,0.f)*.38f);
-        materialProgram_->setUniformValue("gradientB",color(gradientPalette_+1,.25f)*.80f);
-        materialProgram_->setUniformValue("gradientC",color(gradientPalette_+3,.5f));
+        const QVector3D palettes[12][3]={
+            {{.07f,.02f,.35f},{.72f,.06f,.96f},{.04f,.94f,1.f}},
+            {{.02f,.16f,.12f},{.12f,.98f,.54f},{.97f,1.f,.12f}},
+            {{.42f,.02f,.16f},{1.f,.13f,.26f},{1.f,.74f,.06f}},
+            {{.04f,.10f,.55f},{.10f,.62f,1.f},{1.f,.34f,.78f}},
+            {{.25f,.03f,.42f},{1.f,.36f,.08f},{1.f,.94f,.38f}},
+            {{.04f,.32f,.45f},{.1f,1.f,.88f},{.93f,.25f,.63f}},
+            {{.12f,.08f,.28f},{.73f,.52f,1.f},{.92f,.99f,1.f}},
+            {{.40f,.02f,.04f},{1.f,.20f,.10f},{.12f,.68f,1.f}},
+            {{.02f,.03f,.09f},{.13f,.29f,.95f},{.80f,1.f,.05f}},
+            {{.21f,.05f,.35f},{.95f,.13f,.55f},{.12f,1.f,.43f}},
+            {{.08f,.12f,.23f},{.30f,.64f,.65f},{.98f,.72f,.50f}},
+            {{.09f,.02f,.18f},{.95f,.87f,.93f},{.35f,.16f,.83f}}
+        };
+        materialProgram_->setUniformValue("gradientA",palettes[gradientPalette_][0]);
+        materialProgram_->setUniformValue("gradientB",palettes[gradientPalette_][1]);
+        materialProgram_->setUniformValue("gradientC",palettes[gradientPalette_][2]);
+        materialProgram_->setUniformValue("lightTint",lightTint_);
+        materialProgram_->setUniformValue("pixelsPerTexel",pixelScale_);
         glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,reliefTexture_);
         glBindVertexArray(materialVao_);glDrawArrays(GL_TRIANGLE_STRIP,0,4);
         glBindVertexArray(0);glBindTexture(GL_TEXTURE_2D,0);materialProgram_->release();
@@ -422,6 +407,7 @@ public:
         const float newAspect=float(w)/std::max(1,h);
         if(std::abs(newAspect-aspect_)>.01f)clearHistory();
         aspect_=newAspect;
+        pixelScale_=float(std::min(w,h))/512.f;
         dt=std::clamp(dt,0.f,.1f);
         clock_+=dt;
         float input=std::clamp(energy*.05f+pulse*1.25f,0.f,1.f);
@@ -470,12 +456,13 @@ public:
             c=c*(1-white)+QVector3D(1,1,1)*white;
             // Interior particles reveal the relief; audio-reactive edge particles stay luminous.
             gain*=1.f-surface*.92f*(1.f-q.edge);
-            if(material_>=3 && surface>0.f){
+            if(surface>0.f){
                 // Keep the existing reactive positions; emphasize only their edge color.
                 float stroke=surface*q.edge;
-                QVector3D rim=color(gradientPalette_+3,.5f)*.65f+QVector3D(.35f,.35f,.35f);
+                QVector3D rim=material_==4?QVector3D(.08f,.45f,1.f):material_==3?lightTint_:color(gradientPalette_+3,.5f)*.65f+QVector3D(.35f,.35f,.35f);
                 c=c*(1.f-stroke*.8f)+rim*(stroke*.8f);
                 gain*=1.f+stroke*.65f;
+                if(material_==7)gain*=1.f-.70f*surface;
             }
             c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),radius};
         }
