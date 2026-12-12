@@ -39,7 +39,10 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     int symbol_=0,next_=0,mode_=0,forced_=-1;
     std::array<int,3> transitionBag_{{0,1,2}};
     int transitionCursor_=3,lastTransition_=-1;
+    static constexpr int MaterialCount=7;
     int material_=0;
+    float gradientAngle_=0.f;
+    int gradientPalette_=0;
     QImage symbolMask_;
     GLuint reliefTexture_=0,materialVao_=0;
     bool reliefDirty_=true,materialFailed_=false;
@@ -162,7 +165,9 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     void prepare(int mode){
         mode_=mode;t_=0;
         next_=initial_?0:(symbol_+1+int(rand01()*(SymbolCount-1)))%SymbolCount;
-        material_=int(rand01()*4);
+        material_=int(rand01()*MaterialCount);
+        gradientAngle_=rand01()*2*pi;
+        gradientPalette_=int(rand01()*8);
         to_=shape(next_);
         for(int tries=0;to_.empty()&&tries<SymbolCount;++tries){
             next_=(next_+1)%SymbolCount;
@@ -207,6 +212,10 @@ uniform int material;
 uniform float time;
 uniform float amount;
 uniform vec3 tint;
+uniform float gradientAngle;
+uniform vec3 gradientA;
+uniform vec3 gradientB;
+uniform vec3 gradientC;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 vec3 environment(vec3 r){
@@ -246,11 +255,32 @@ void main(){
         float angle=1.-clamp(n.z,0.,1.);
         vec3 film=.5+.5*cos(vec3(0.,2.1,4.2)+angle*5.5+reflection.x*1.6+time*.22);
         col=film*(.24+.65*diffuse)+env*.48+spec*.35;
-    }else{
+    }else if(material==3){
         float flow=noise(uv*12.+vec2(time*.23,-time*.18));
         float filament=pow(.5+.5*sin(uv.y*42.+flow*8.-time*2.),5.);
         col=tint*(.22+.9*flow+filament*.8)+vec3(.25,.55,1.)*filament*.45;
         col*=.6+.4*diffuse;
+    }else{
+        // Flat color surfaces: no bevel, noise or simulated reflections.
+        vec2 p=uv-.5;
+        float t;
+        if(material==4){
+            t=clamp(dot(p,vec2(cos(gradientAngle),sin(gradientAngle)))*1.45+.5,0.,1.);
+        }else if(material==5){
+            t=clamp(length(p)*2.6,0.,1.);
+        }else{
+            t=fract((atan(p.y,p.x)-gradientAngle)/6.28318530718+1.);
+        }
+        if(material==6){
+            // Closed color cycle, with no visible seam at 360 degrees.
+            float f=t*3.;
+            if(f<1.)col=mix(gradientA,gradientB,smoothstep(0.,1.,f));
+            else if(f<2.)col=mix(gradientB,gradientC,smoothstep(0.,1.,f-1.));
+            else col=mix(gradientC,gradientA,smoothstep(0.,1.,f-2.));
+        }else{
+            col=t<.5?mix(gradientA,gradientB,smoothstep(0.,.5,t))
+                     :mix(gradientB,gradientC,smoothstep(.5,1.,t));
+        }
     }
     frag=vec4(clamp(col,0.,1.),mask*amount);
 }
@@ -329,6 +359,10 @@ void main(){
         materialProgram_->setUniformValue("time",clock_);
         materialProgram_->setUniformValue("amount",amount);
         materialProgram_->setUniformValue("tint",color(next_,.5f));
+        materialProgram_->setUniformValue("gradientAngle",gradientAngle_);
+        materialProgram_->setUniformValue("gradientA",color(gradientPalette_,0.f)*.38f);
+        materialProgram_->setUniformValue("gradientB",color(gradientPalette_+1,.25f)*.80f);
+        materialProgram_->setUniformValue("gradientC",color(gradientPalette_+3,.5f));
         glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,reliefTexture_);
         glBindVertexArray(materialVao_);glDrawArrays(GL_TRIANGLE_STRIP,0,4);
         glBindVertexArray(0);glBindTexture(GL_TEXTURE_2D,0);materialProgram_->release();
@@ -421,6 +455,13 @@ public:
             c=c*(1-white)+QVector3D(1,1,1)*white;
             // Interior particles reveal the relief; audio-reactive edge particles stay luminous.
             gain*=1.f-surface*.92f*(1.f-q.edge);
+            if(material_>=4 && surface>0.f){
+                // Keep the existing reactive positions; emphasize only their edge color.
+                float stroke=surface*q.edge;
+                QVector3D rim=color(gradientPalette_+3,.5f)*.65f+QVector3D(.35f,.35f,.35f);
+                c=c*(1.f-stroke*.8f)+rim*(stroke*.8f);
+                gain*=1.f+stroke*.65f;
+            }
             c*=gain;vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),radius};
         }
         glBindFramebuffer(GL_FRAMEBUFFER,target);glViewport(0,0,w,h);
@@ -467,7 +508,7 @@ public:
         if(key==Qt::Key_2){forced_=1;return true;}
         if(key==Qt::Key_3){forced_=2;return true;}
         if(key==Qt::Key_0){forced_=-1;transitionCursor_=3;return true;}
-        if(key==Qt::Key_M){material_=(material_+1)%4;return true;}
+        if(key==Qt::Key_M){material_=(material_+1)%MaterialCount;return true;}
         if(key==Qt::Key_R){reset();return true;}
         return false;
     }
