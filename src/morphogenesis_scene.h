@@ -8,6 +8,8 @@
 #include <QStringList>
 #include <QImage>
 #include <QFont>
+#include <QTextLayout>
+#include <QRawFont>
 #include <QVector>
 #include <QVector2D>
 #include <QVector3D>
@@ -20,7 +22,7 @@
 
 class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     static constexpr int N=144000;
-    static constexpr int SymbolCount=23;
+    static constexpr int SymbolCount=47;
     static constexpr float pi=3.14159265358979323846f;
     struct Point { QVector2D p,n; float edge; };
     struct Vertex { float x,y,r,g,b,radius; };
@@ -73,9 +75,40 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         QImage im(512,512,QImage::Format_RGB32);im.fill(Qt::black);
         QPainter p(&im);p.setRenderHint(QPainter::Antialiasing);p.setPen(Qt::white);
         QFont f("DejaVu Sans");f.setPixelSize(390);f.setBold(true);p.setFont(f);
-        const QStringList glyphs={QString::fromUtf8("γ"),QString::fromUtf8("∞"),QString::fromUtf8("Ω"),QString::fromUtf8("Φ"),QString::fromUtf8("♡"),QString::fromUtf8("⯗"),QString::fromUtf8("⦕"),QString::fromUtf8("⦖"),QString::fromUtf8("〶"),QString::fromUtf8("⦉"),QString::fromUtf8("⥊"),QString::fromUtf8("ꚼ"),QString::fromUtf8("🜲"),QString::fromUtf8("🝪"),QString::fromUtf8("🝜"),QString::fromUtf8("Ɣ"),QString::fromUtf8("☯"),QString::fromUtf8("⚛"),QString::fromUtf8("☀")};
+        const QStringList glyphs={QString::fromUtf8("γ"),QString::fromUtf8("∞"),QString::fromUtf8("Ω"),QString::fromUtf8("Φ"),QString::fromUtf8("♡"),QString::fromUtf8("⯗"),QString::fromUtf8("⦕"),QString::fromUtf8("⦖"),QString::fromUtf8("〶"),QString::fromUtf8("⦉"),QString::fromUtf8("⥊"),QString::fromUtf8("ꚼ"),QString::fromUtf8("🜲"),QString::fromUtf8("🝪"),QString::fromUtf8("🝜"),QString::fromUtf8("Ɣ"),QString::fromUtf8("☯"),QString::fromUtf8("⚛"),QString::fromUtf8("☀"),QString::fromUtf8("ɀ"),QString::fromUtf8("Ꝑ"),QString::fromUtf8("Ⱥ"),QString::fromUtf8("Ꝝ"),QString::fromUtf8("ꌚ"),QString::fromUtf8("ῼ"),QString::fromUtf8("᚛"),QString::fromUtf8("࿐"),QString::fromUtf8("ꗟ"),QString::fromUtf8("㊷"),QString::fromUtf8("ꌗ"),QString::fromUtf8("Ꭶ"),QString::fromUtf8("≫"),QString::fromUtf8("⟑"),QString::fromUtf8("⫸"),QString::fromUtf8(""),QString::fromUtf8("⦅"),QString::fromUtf8("⦆"),QString::fromUtf8("⦓"),QString::fromUtf8("⦔"),QString::fromUtf8("⧐"),QString::fromUtf8("⧌"),QString::fromUtf8("⦨"),QString::fromUtf8("🝧")};
         if(index<5 || (index>=9 && index<SymbolCount)){
-            QPainterPath path;path.addText(0,0,f,glyphs[index<5?index:index-4]);
+            const QString glyph=glyphs[index<5?index:index-4];
+            QPainterPath path;
+            // Resolve actual glyph runs including Qt's font fallback; reject missing glyphs.
+            const QStringList families={QStringLiteral("DejaVu Sans"),QStringLiteral("Noto Sans Symbols 2"),QStringLiteral("Noto Sans Symbols"),QStringLiteral("Symbola"),QStringLiteral("Symbols Nerd Font Mono"),QStringLiteral("JetBrainsMono Nerd Font")};
+            for(const QString &family:families){
+                QFont candidate(f);candidate.setFamily(family);
+                QTextLayout layout(glyph,candidate);
+                layout.beginLayout();auto line=layout.createLine();if(line.isValid())line.setLineWidth(1000);layout.endLayout();
+                QPainterPath trial;bool valid=true;
+                for(const auto &run:layout.glyphRuns()){
+                    auto ids=run.glyphIndexes();auto positions=run.positions();auto raw=run.rawFont();
+                    for(qsizetype j=0;j<ids.size();++j){
+                        if(ids[j]==0 || j>=positions.size()){valid=false;break;}
+                        auto outline=raw.pathForGlyph(ids[j]);outline.translate(positions[j]);trial.addPath(outline);
+                    }
+                    if(!valid)break;
+                }
+                if(valid&&!trial.isEmpty()){path=trial;break;}
+            }
+            if(path.isEmpty()){
+                // Apple private-use symbol has no guaranteed font; use a vector fallback.
+                if(glyph==QString::fromUtf8("")){
+                    path.moveTo(0,-45);path.cubicTo(-70,-95,-135,-20,-110,65);
+                    path.cubicTo(-90,145,-45,180,0,145);path.cubicTo(45,180,90,145,110,65);
+                    path.cubicTo(135,-20,70,-95,0,-45);path.closeSubpath();
+                    path.moveTo(0,-55);path.cubicTo(-8,-105,35,-140,75,-140);
+                    path.cubicTo(72,-90,35,-60,0,-55);path.closeSubpath();
+                }else{
+                    p.end();
+                    return {};
+                }
+            }
             const QRectF b=path.boundingRect();
             if(b.width()>0&&b.height()>0){
                 p.translate(256,256);p.scale(365/std::max(b.width(),b.height()),365/std::max(b.width(),b.height()));
@@ -106,7 +139,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
             float edge=std::min(1.f,n.length());if(edge>0)n.normalize();
             pixels.push_back({QVector2D((x-256)/256.f,(256-y)/256.f),n,edge});
         }
-        if(pixels.empty())pixels.push_back({{}, {},0});
+        if(pixels.empty())return {};
         std::vector<Point> result;result.reserve(N);
         for(int i=0;i<N;++i){
             auto q=pixels[std::min(pixels.size()-1,size_t(rand01()*pixels.size()))];
@@ -131,6 +164,12 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         next_=initial_?0:(symbol_+1+int(rand01()*(SymbolCount-1)))%SymbolCount;
         material_=int(rand01()*4);
         to_=shape(next_);
+        for(int tries=0;to_.empty()&&tries<SymbolCount;++tries){
+            next_=(next_+1)%SymbolCount;
+            if(next_==symbol_&&!initial_)next_=(next_+1)%SymbolCount;
+            to_=shape(next_);
+        }
+        if(to_.empty()){next_=8;to_=shape(next_);}
         if(initial_)from_=to_;
         start_.resize(N);scatter_.resize(N);blastVelocity_.resize(N);
         for(int i=0;i<N;++i){
