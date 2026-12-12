@@ -40,7 +40,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     int material_=0;
     QImage symbolMask_;
     GLuint reliefTexture_=0,materialVao_=0;
-    bool reliefDirty_=true;
+    bool reliefDirty_=true,materialFailed_=false;
     std::unique_ptr<QOpenGLShaderProgram> materialProgram_;
     int chooseTransition(){
         if(forced_>=0)return forced_;
@@ -149,6 +149,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     }
     bool initMaterial(){
         if(materialProgram_)return true;
+        if(materialFailed_)return false;
         auto p=std::make_unique<QOpenGLShaderProgram>();
         const char* vs=R"GL(#version 330 core
 uniform vec2 scale;
@@ -214,7 +215,7 @@ void main(){
 }
 )GL";
         if(!p->addShaderFromSourceCode(QOpenGLShader::Vertex,vs)||
-           !p->addShaderFromSourceCode(QOpenGLShader::Fragment,fs)||!p->link())return false;
+           !p->addShaderFromSourceCode(QOpenGLShader::Fragment,fs)||!p->link()){materialFailed_=true;return false;}
         materialProgram_=std::move(p);
         glGenVertexArrays(1,&materialVao_);
         glGenTextures(1,&reliefTexture_);
@@ -322,6 +323,7 @@ public:
         float formed=t_-transition;
         float white=ease(formed/.25f)*(1.f-ease((formed-.25f)/.65f));
         float surface=ease((formed-.20f)/.85f)*(1.f-ease((formed-7.15f)/.85f));
+        if(surface>0.f && !initMaterial())surface=0.f;
         for(int i=0;i<N;++i){
             float lane=float(i%113)/112.f;
             float u=ease((progress-.17f*lane)/(.83f));
@@ -408,7 +410,7 @@ public:
         if(vbo_)glDeleteBuffers(1,&vbo_);
         if(materialVao_)glDeleteVertexArrays(1,&materialVao_);
         if(reliefTexture_)glDeleteTextures(1,&reliefTexture_);
-        materialVao_=reliefTexture_=0;materialProgram_.reset();reliefDirty_=true;
+        materialVao_=reliefTexture_=0;materialProgram_.reset();reliefDirty_=true;materialFailed_=false;
         vao_=vbo_=0;program_.reset();failed_=false;clearHistory();
     }
 };
