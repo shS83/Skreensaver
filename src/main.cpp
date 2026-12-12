@@ -133,20 +133,13 @@ public:
     }
 
     void usePlayback(const PlaybackLevels &levels) {
-        const float pulse = .5f + .5f * std::sin(elapsed_.elapsed() * .00145f);
-        const bool audible = levels.energy > 0;
-        const float bass = audible ? levels.bass : pulse * .35f;
-        setSound({audible ? levels.energy : .14f + .12f * pulse,
-                  audible ? levels.mid : .12f, audible ? levels.treble : .09f, bass});
-        if (audible)
-            setWaveform(levels.waveform);
-        if (audible)
-            setSpectrum(levels.spectrum, PlaybackAudio::sampleRate);
-        if (bass > previousBass_ + .05f && elapsed_.elapsed() - lastBeat_ > 180) {
+        setSound({levels.energy, levels.mid, levels.treble, levels.kick, levels.bass});
+        setWaveform(levels.waveform);
+        setSpectrum(levels.spectrum, PlaybackAudio::sampleRate);
+        if(levels.beatSerial && levels.beatSerial != previousBeatSerial_){
             beat();
-            lastBeat_ = elapsed_.elapsed();
+            previousBeatSerial_=levels.beatSerial;
         }
-        previousBass_ = bass;
     }
 
 signals:
@@ -158,6 +151,7 @@ protected:
     void keyPressEvent(QKeyEvent *event) override {
         if (!preview_ || event->key() == Qt::Key_Escape)
             emit dismissed();
+        else Visual::keyPressEvent(event);
     }
 
     void mousePressEvent(QMouseEvent *) override {
@@ -174,8 +168,7 @@ protected:
 private:
     bool preview_;
     QElapsedTimer elapsed_;
-    qint64 lastBeat_ = -300;
-    float previousBass_ = 0;
+    quint64 previousBeatSerial_ = 0;
 };
 }
 
