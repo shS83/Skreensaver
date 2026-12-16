@@ -42,8 +42,9 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         reactiveCurrent_.clear();reactiveGlow_.clear();
     }
     int regroupMode_=0;
-    std::array<int,3> regroupBag_{{0,1,2}};
-    int regroupCursor_=3;
+    static constexpr int RegroupCount=4;
+    std::array<int,RegroupCount> regroupBag_{{0,1,2,3}};
+    int regroupCursor_=RegroupCount,lastRegroup_=-1;
     int historyHead_=0,historyCount_=0;
     float historyClock_=0;
     void clearHistory(){historyHead_=historyCount_=0;historyClock_=0;clearReactiveHistory();}
@@ -74,6 +75,23 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     int gradientPalette_=0;
     float pixelScale_=1.f;
     QVector3D lightTint_{.1f,.45f,1.f};
+    QVector3D audioTint_{.18f,.55f,1.f};
+    int audioTintIndex_=-1;
+    void chooseAudioTint(){
+        // Saturated independent colors for the reactive contour and its trail.
+        static const std::array<QVector3D,12> colors{{
+            {1.f,.08f,.22f},{1.f,.32f,.035f},{1.f,.85f,.035f},
+            {.48f,1.f,.055f},{.035f,1.f,.32f},{.035f,1.f,.88f},
+            {.035f,.55f,1.f},{.20f,.22f,1.f},{.58f,.12f,1.f},
+            {.88f,.055f,1.f},{1.f,.055f,.55f},{.08f,.85f,1.f}
+        }};
+        const int count=int(colors.size());
+        const int offset=std::uniform_int_distribution<int>(1,count-1)(symbolRng_);
+        audioTintIndex_=audioTintIndex_<0
+            ? std::uniform_int_distribution<int>(0,count-1)(symbolRng_)
+            : (audioTintIndex_+offset)%count;
+        audioTint_=colors[audioTintIndex_];
+    }
     QImage symbolMask_;
     GLuint reliefTexture_=0,materialVao_=0;
     bool reliefDirty_=true,materialFailed_=false;
@@ -213,7 +231,16 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     }
     void prepare(int mode){
         mode_=mode;t_=0;
-        if(mode==2&&!initial_){if(regroupCursor_>=3){std::shuffle(regroupBag_.begin(),regroupBag_.end(),rng_);regroupCursor_=0;}regroupMode_=regroupBag_[regroupCursor_++];}
+        if(mode==2&&!initial_){
+            if(regroupCursor_>=RegroupCount){
+                std::shuffle(regroupBag_.begin(),regroupBag_.end(),symbolRng_);
+                if(regroupBag_.front()==lastRegroup_)
+                    std::swap(regroupBag_[0],regroupBag_[1]);
+                regroupCursor_=0;
+            }
+            regroupMode_=lastRegroup_=regroupBag_[regroupCursor_++];
+        }
+        chooseAudioTint();
         material_=int(rand01()*MaterialCount);
         gradientAngle_=rand01()*2*pi;
         gradientPalette_=int(rand01()*12);
@@ -254,7 +281,10 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
                 else if(source==6)control+=QVector2D(-.48f*xl,-.24f*yl);
                 else control.setY(entry.y()+.65f*yl);
                 veilControl_[i]=control;
-                if(regroupMode_!=0){
+                if(regroupMode_==3){
+                    veilEntry_[i]=QVector2D();
+                    veilControl_[i]=QVector2D();
+                }else if(regroupMode_!=0){
                     // Visible particles re-form near their own scattered location.
                     QVector2D local(std::clamp(scatter_[i].x(),-xl*.94f,xl*.94f),std::clamp(scatter_[i].y(),-yl*.94f,yl*.94f));
                     if(regroupMode_==1){
@@ -514,6 +544,7 @@ public:
             const float audioOffset=displacement(q,i);
             QVector2D dest=q.p+q.n*audioOffset;
             QVector2D pos;
+            float centerReveal=1.f;
             if(initial_){pos=mix(start_[i],dest,u);pos+=QVector2D(std::sin(lane*8+u*6),std::cos(lane*8+u*6))*(.28f*std::sin(pi*u));}
             else if(mode_==0){pos=mix(start_[i],dest,u);pos+=QVector2D(std::sin(i*.013f),std::cos(i*.013f))*(.12f*std::sin(pi*u));}
             else if(mode_==1){
@@ -526,7 +557,16 @@ public:
                 }else{
                     float v=std::clamp(((progress-.375f)/.625f-.20f*lane)/.80f,0.f,1.f);
                     QVector2D entry=veilEntry_[i],control=veilControl_[i];
-                    if(regroupMode_==0){
+                    if(regroupMode_==3){
+                        // All new particles emerge from the exact screen center.
+                        // A staggered radial expansion fills even disconnected glyph strokes.
+                        const float phase=(progress-.375f)/.625f;
+                        const float delay=.19f*lane+.10f*std::clamp(q.p.length(),0.f,1.f);
+                        const float radial=std::clamp((phase-delay)/(1.f-delay),0.f,1.f);
+                        pos=dest*ease(radial);
+                        // Fade in during departure to avoid stacking 144k bright pixels at (0,0).
+                        centerReveal=ease(radial/.18f);
+                    }else if(regroupMode_==0){
                         float stream=v*v*(2.f-v);
                         QVector2D funnel=cubic(entry,control,control*.40f,QVector2D(),std::min(1.f,stream*1.4f));
                         pos=mix(funnel,dest,ease((v-.35f)/.65f));
@@ -542,7 +582,7 @@ public:
             if(!initial_&&mode_==2){
                 float fadeStart=.12f+.10f*lane;
                 float oldVis=1.f-ease((progress-fadeStart)/(.375f-fadeStart));
-                float newVis=ease((progress-.375f-.125f*lane)/.16f);
+                float newVis=regroupMode_==3?centerReveal*ease((progress-.375f)/.06f):ease((progress-.375f-.125f*lane)/.16f);
                 c=color(symbol_,oldHue)*oldVis+color(next_,hue)*newVis;
             }
             // Keep flying particles bright while retaining color in the dense symbol.
@@ -571,7 +611,7 @@ public:
                 gain*=1.f+stroke*.65f;
 
             }
-            const QVector3D contourColor=c;
+            const QVector3D contourColor=audioTint_;
             c*=gain;
             vertices_[i]={pos.x(),pos.y(),c.x(),c.y(),c.z(),radius};
             const float active=progress>=1.f
@@ -666,7 +706,7 @@ public:
         if(key==Qt::Key_R){reset();return true;}
         return false;
     }
-    void reset(){symbolCursor_=SymbolCount;forced_=-1;transitionCursor_=3;lastTransition_=-1;clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
+    void reset(){symbolCursor_=SymbolCount;regroupCursor_=RegroupCount;lastRegroup_=-1;forced_=-1;transitionCursor_=3;lastTransition_=-1;clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
     void release(){
         if(vao_)glDeleteVertexArrays(1,&vao_);
         if(vbo_)glDeleteBuffers(1,&vbo_);
