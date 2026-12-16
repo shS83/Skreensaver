@@ -1,4 +1,4 @@
-# Skreensaver 1.2
+# Skreensaver 1.2.1
 
 Skreensaver brings 15 MusiK visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
 
@@ -7,7 +7,7 @@ Skreensaver brings 15 MusiK visualizers to KDE Plasma 6 on Wayland. Choose a vis
 From the extracted Skreensaver directory, build and install for your user account.
 
 ```bash
-sudo pacman -S --needed base-devel cmake qt6-base qt6-wayland wayland wayland-protocols libglvnd
+sudo pacman -S --needed base-devel cmake qt6-base qt6-wayland wayland wayland-protocols libglvnd sdl3
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local"
 cmake --build build --parallel
 cmake --install build
@@ -50,3 +50,7 @@ To disable automatic activation, clear **Enable automatic screensaver** and clic
 
 ## Windows audio
 Enable **React to system audio** and start Preview while audio plays on the default Windows playback device. Windows uses native WASAPI loopback; parec is not required. Check the terminal for WASAPI startup or capture errors.
+
+### Gamepad activity
+
+Enabled by default, **Detect gamepad activity** prevents automatic activation until the full idle timeout has elapsed since the last controller input. Buttons, sticks and triggers are monitored in the background, including held inputs; a 15% analog deadzone filters stick drift. Controller activity dismisses an active saver. USB/Bluetooth hotplug and multiple SDL-mapped controllers are supported. Windows UCRT64 builds require `mingw-w64-ucrt-x86_64-sdl3`. Linux requires access to the controller input devices through the normal desktop session permissions.
