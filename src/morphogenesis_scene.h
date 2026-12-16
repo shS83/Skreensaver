@@ -45,6 +45,13 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     static constexpr int RegroupCount=4;
     std::array<int,RegroupCount> regroupBag_{{0,1,2,3}};
     int regroupCursor_=RegroupCount,lastRegroup_=-1;
+    bool centerExplosionRequested_=false;
+    static constexpr float BlastSeconds=2.25f;
+    static constexpr float CenterReturnSeconds=1.65f;
+    float transitionSeconds() const {
+        return initial_?4.f:mode_==0?4.f:mode_==1?4.5f:
+            regroupMode_==3?BlastSeconds+CenterReturnSeconds:6.f;
+    }
     int historyHead_=0,historyCount_=0;
     float historyClock_=0;
     void clearHistory(){historyHead_=historyCount_=0;historyClock_=0;clearReactiveHistory();}
@@ -77,7 +84,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     QVector3D lightTint_{.1f,.45f,1.f};
     QVector3D audioTint_{.18f,.55f,1.f};
     int audioTintIndex_=-1;
-    void chooseAudioTint(){
+    void chooseAudioTint(bool cycle=false){
         // Saturated independent colors for the reactive contour and its trail.
         static const std::array<QVector3D,12> colors{{
             {1.f,.08f,.22f},{1.f,.32f,.035f},{1.f,.85f,.035f},
@@ -89,7 +96,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         const int offset=std::uniform_int_distribution<int>(1,count-1)(symbolRng_);
         audioTintIndex_=audioTintIndex_<0
             ? std::uniform_int_distribution<int>(0,count-1)(symbolRng_)
-            : (audioTintIndex_+offset)%count;
+            : (audioTintIndex_+(cycle?1:offset))%count;
         audioTint_=colors[audioTintIndex_];
     }
     QImage symbolMask_;
@@ -229,7 +236,7 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
         if(side==2)return {lane*x,y+1.0f};
         return {lane*x,-y-1.0f};
     }
-    void prepare(int mode){
+    void prepare(int mode,bool forceCenter=false){
         mode_=mode;t_=0;
         if(mode==2&&!initial_){
             if(regroupCursor_>=RegroupCount){
@@ -238,7 +245,11 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
                     std::swap(regroupBag_[0],regroupBag_[1]);
                 regroupCursor_=0;
             }
-            regroupMode_=lastRegroup_=regroupBag_[regroupCursor_++];
+            if(forceCenter) {
+                regroupMode_=lastRegroup_=3;
+            }else{
+                regroupMode_=lastRegroup_=regroupBag_[regroupCursor_++];
+            }
         }
         chooseAudioTint();
         material_=int(rand01()*MaterialCount);
@@ -493,10 +504,15 @@ void main(){gl_Position=vec4(pos*scale,0,1);gl_PointSize=2.0*radius*spread;c=rgb
 in vec3 c;
 uniform float gain;
 uniform int glow;
+uniform int reactivePass;
 out vec4 frag;
 void main(){float r=length(gl_PointCoord*2.0-1.0);if(r>=1.0)discard;
 float a=glow==1 ? exp(-r*r*4.5)*(1.0-smoothstep(.65,1.0,r)) : 1.0-smoothstep(.52,1.0,r);
-frag=vec4(c*a*gain,a*gain);}
+float opacity=a*gain;
+// Reactive RGB is premultiplied by its activity; use matching alpha to
+// retain hue even when thousands of overlapping particles share a pixel.
+float alpha=reactivePass==1?opacity*max(c.r,max(c.g,c.b)):opacity;
+frag=vec4(c*opacity,alpha);}
 )GL";
         if(!program_->addShaderFromSourceCode(QOpenGLShader::Vertex,vs)||!program_->addShaderFromSourceCode(QOpenGLShader::Fragment,fs)||!program_->link())return false;
         glGenVertexArrays(1,&vao_);glGenBuffers(1,&vbo_);
@@ -522,14 +538,18 @@ public:
         bass_+=(input-bass_)*(1-std::exp(-dt/(input>bass_?.006f:.10f)));
         if(to_.empty())prepare(2);
         t_+=dt;
-        float transition=initial_?4.f:mode_==0?4.f:mode_==1?4.5f:6.f;
-        if(t_>=transition+8.f){
+        float transition=transitionSeconds();
+        const bool forceCenter=centerExplosionRequested_ && t_>=transition;
+        if(forceCenter || t_>=transition+8.f){
+            centerExplosionRequested_=false;
+            clearHistory();
             from_=std::move(to_);symbol_=next_;initial_=false;
-            prepare(chooseTransition());
-            transition=mode_==0?4.f:mode_==1?4.5f:6.f;
+            prepare(forceCenter?2:chooseTransition(),forceCenter);
+            transition=transitionSeconds();
         }
         vertices_.resize(N);
         float progress=std::clamp(t_/transition,0.f,1.f);
+        const float blastEnd=BlastSeconds/transition;
         float formed=t_-transition;
         float white=ease(formed/.25f)*(1.f-ease((formed-.25f)/.65f));
         float surface=ease((formed-.20f)/.85f)*(1.f-ease((formed-7.15f)/.85f));
@@ -551,21 +571,29 @@ public:
                 if(progress<.38f)pos=mix(start_[i],scatter_[i],ease(progress/.38f));
                 else pos=mix(scatter_[i],dest,ease((progress-.38f)/.62f));
             }else{
-                if(progress<.375f){
-                    // Continuous ballistic motion with a wide independent speed range.
-                    pos=start_[i]+blastVelocity_[i]*(progress/.375f*2.25f);
+                if(progress<blastEnd){
+                    // Preserve the original explosion duration and velocity.
+                    pos=start_[i]+blastVelocity_[i]*(progress/blastEnd*BlastSeconds);
                 }else{
-                    float v=std::clamp(((progress-.375f)/.625f-.20f*lane)/.80f,0.f,1.f);
+                    float v=std::clamp(((progress-blastEnd)/(1.f-blastEnd)-.20f*lane)/.80f,0.f,1.f);
                     QVector2D entry=veilEntry_[i],control=veilControl_[i];
                     if(regroupMode_==3){
-                        // All new particles emerge from the exact screen center.
-                        // A staggered radial expansion fills even disconnected glyph strokes.
-                        const float phase=(progress-.375f)/.625f;
-                        const float delay=.19f*lane+.10f*std::clamp(q.p.length(),0.f,1.f);
-                        const float radial=std::clamp((phase-delay)/(1.f-delay),0.f,1.f);
-                        pos=dest*ease(radial);
-                        // Fade in during departure to avoid stacking 144k bright pixels at (0,0).
-                        centerReveal=ease(radial/.18f);
+                        // Continuous emission: independently stagger every particle,
+                        // fly rapidly to its full-size target, then stay there.
+                        unsigned h=unsigned(i)*2654435761u;
+                        h^=h>>16;h*=2246822519u;h^=h>>13;
+                        const float emission=float(h&0xffffu)/65535.f;
+                        const float delay=emission*1.35f;
+                        const float distance=dest.length();
+                        const float travel=.07f+std::min(.21f,distance*.25f);
+                        const float age=t_-BlastSeconds-delay;
+                        const float radial=std::clamp(age/travel,0.f,1.f);
+                        // Near-linear flight with a short deceleration at arrival.
+                        const float arrival=radial<.8f?radial:
+                            1.f-.2f*std::pow((1.f-radial)/.2f,2.f);
+                        pos=dest*arrival;
+                        // Unborn particles are invisible; arriving ones remain visible.
+                        centerReveal=ease(age/.025f);
                     }else if(regroupMode_==0){
                         float stream=v*v*(2.f-v);
                         QVector2D funnel=cubic(entry,control,control*.40f,QVector2D(),std::min(1.f,stream*1.4f));
@@ -580,9 +608,12 @@ public:
             float oldHue=.5f+.5f*std::sin(old.x()*3+old.y()*2);
             QVector3D c=color(symbol_,oldHue)*(1-u)+color(next_,hue)*u;
             if(!initial_&&mode_==2){
-                float fadeStart=.12f+.10f*lane;
-                float oldVis=1.f-ease((progress-fadeStart)/(.375f-fadeStart));
-                float newVis=regroupMode_==3?centerReveal*ease((progress-.375f)/.06f):ease((progress-.375f-.125f*lane)/.16f);
+                const float blastPhase=progress/blastEnd;
+                const float fadeStart=.32f+(.10f/.375f)*lane;
+                float oldVis=1.f-ease((blastPhase-fadeStart)/(1.f-fadeStart));
+                float newVis=regroupMode_==3
+                    ? (progress>=blastEnd?centerReveal:0.f)
+                    : ease((progress-blastEnd-.125f*lane)/.16f);
                 c=color(symbol_,oldHue)*oldVis+color(next_,hue)*newVis;
             }
             // Keep flying particles bright while retaining color in the dense symbol.
@@ -642,6 +673,7 @@ public:
             for(int i=0;i<N;i+=8)sample.push_back(vertices_[i]);
             historyHead_=(historyHead_+1)%3;historyCount_=std::min(3,historyCount_+1);
         }
+        program_->setUniformValue("reactivePass",0);
         program_->setUniformValue("spread",1.f);
         program_->setUniformValue("glow",0);
         for(int age=historyCount_-1;age>=1;--age){
@@ -650,6 +682,9 @@ public:
             glBufferSubData(GL_ARRAY_BUFFER,0,GLsizeiptr(sample.size()*sizeof(Vertex)),sample.data());
             glDrawArrays(GL_POINTS,0,GLsizei(sample.size()));
         }
+        // Composite the reactive layer without additive RGB saturation to white.
+        glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+        program_->setUniformValue("reactivePass",1);
         // Sample moving contours at 25 ms intervals; retain empty samples to fade on silence.
         if(progress>=1.f){
             reactiveClock_+=dt;
@@ -684,6 +719,8 @@ public:
             program_->setUniformValue("gain",.85f);
             glDrawArrays(GL_POINTS,0,GLsizei(reactiveGlow_.size()));
         }
+        glBlendFunc(GL_ONE,GL_ONE);
+        program_->setUniformValue("reactivePass",0);
         glBufferSubData(GL_ARRAY_BUFFER,0,N*sizeof(Vertex),vertices_.data());
         // Soft additive halo around each luminous point, followed by its sharp core.
         program_->setUniformValue("spread",3.f);
@@ -702,11 +739,13 @@ public:
         if(key==Qt::Key_2){forced_=1;return true;}
         if(key==Qt::Key_3){forced_=2;return true;}
         if(key==Qt::Key_0){forced_=-1;transitionCursor_=3;return true;}
-        if(key==Qt::Key_M){material_=(material_+1)%MaterialCount;return true;}
+        if(key==Qt::Key_M){centerExplosionRequested_=true;return true;}
+        if(key==Qt::Key_C){chooseAudioTint(true);clearReactiveHistory();return true;}
+        if(key==Qt::Key_V){material_=(material_+1)%MaterialCount;return true;}
         if(key==Qt::Key_R){reset();return true;}
         return false;
     }
-    void reset(){symbolCursor_=SymbolCount;regroupCursor_=RegroupCount;lastRegroup_=-1;forced_=-1;transitionCursor_=3;lastTransition_=-1;clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
+    void reset(){centerExplosionRequested_=false;symbolCursor_=SymbolCount;regroupCursor_=RegroupCount;lastRegroup_=-1;forced_=-1;transitionCursor_=3;lastTransition_=-1;clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
     void release(){
         if(vao_)glDeleteVertexArrays(1,&vao_);
         if(vbo_)glDeleteBuffers(1,&vbo_);
