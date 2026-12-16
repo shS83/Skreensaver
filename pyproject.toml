@@ -1,6 +1,6 @@
 [project]
 name = "skreensaver"
-version = "1.2"
+version = "1.2.1"
 description = "For all your screen saving needs"
 readme = "README.md"
 authors = [

@@ -2,7 +2,7 @@
 [Setup]
 AppId=Skreensaver
 AppName=Skreensaver
-AppVersion=1.0b
+AppVersion=1.2.1
 AppPublisher=Prometheus Alexander
 SetupIconFile=assets\skreensaver.ico
 DefaultDirName={localappdata}\Programs\Skreensaver
