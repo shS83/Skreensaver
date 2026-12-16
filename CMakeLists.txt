@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(Skreensaver VERSION 1.2 LANGUAGES C CXX)
+project(Skreensaver VERSION 1.2.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets OpenGL DBus Concurrent)
+find_package(SDL3 CONFIG REQUIRED)
 include(GNUInstallDirs)
 
 set(SKREENSAVER_SOURCES
@@ -19,6 +20,8 @@ set(SKREENSAVER_SOURCES
     src/kaleido_scene.cpp
     src/kaleido2_scene.cpp
     src/idle_monitor.h
+    src/gamepad_monitor.h
+    src/gamepad_monitor.cpp
 )
 if(WIN32)
     list(APPEND SKREENSAVER_SOURCES src/idle_monitor_windows.cpp)
@@ -49,7 +52,7 @@ if(WIN32)
 	)
 endif()
 target_include_directories(skreensaver PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(skreensaver PRIVATE Qt6::Widgets Qt6::OpenGLWidgets Qt6::OpenGL Qt6::DBus Qt6::Concurrent)
+target_link_libraries(skreensaver PRIVATE Qt6::Widgets Qt6::OpenGLWidgets Qt6::OpenGL Qt6::DBus Qt6::Concurrent SDL3::SDL3)
 if(WIN32)
     target_link_libraries(skreensaver PRIVATE ole32 uuid)
 else()

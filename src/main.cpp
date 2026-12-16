@@ -3,6 +3,8 @@
 #include "crawler_scene.h"
 #include "golden_torus_scene.h"
 #include "idle_monitor.h"
+#include "gamepad_monitor.h"
+#include <QElapsedTimer>
 #include "playback_audio.h"
 
 #include <QApplication>
@@ -66,6 +68,7 @@ struct Preferences {
     bool reactToAudio = false;
     int switchSeconds = 60;
     bool rotate = false;
+    bool detectGamepad = true;
 
     static Preferences load() {
         QSettings settings;
@@ -75,7 +78,8 @@ struct Preferences {
             settings.value("effectIndex", QList<int>{Crawler, 13, Random}.value(settings.value("preset", 0).toInt(), Crawler)).toInt(),
             settings.value("reactToAudio", false).toBool(),
             std::clamp(settings.value("switchSeconds", 60).toInt(), 1, 3600),
-            settings.value("rotate", false).toBool()
+            settings.value("rotate", false).toBool(),
+            settings.value("detectGamepad", true).toBool()
         };
     }
 
@@ -86,6 +90,7 @@ struct Preferences {
         settings.setValue("effectIndex", preset);
         settings.setValue("switchSeconds", switchSeconds);
         settings.setValue("rotate", rotate);
+        settings.setValue("detectGamepad", detectGamepad);
         settings.setValue("reactToAudio", reactToAudio);
         settings.sync();
         return settings.status() == QSettings::NoError;
@@ -177,7 +182,7 @@ class Saver : public QObject {
     Q_CLASSINFO("D-Bus Interface", "fi.musik.Skreensaver.Settings")
 
 public:
-    Saver() : idle_(this), audio_(this), preferences_(Preferences::load()) {
+    Saver() : idle_(this), gamepad_(this), audio_(this), preferences_(Preferences::load()) {
         #ifndef Q_OS_WIN
         auto bus = QDBusConnection::sessionBus();
         bus.connect(lockService, lockPath, lockService, "ActiveChanged", this, SLOT(lockChanged(bool)));
@@ -188,17 +193,32 @@ public:
             restartIdleTimer();
         });
         #endif
+        gamepadDelay_.setSingleShot(true);
+        connect(&gamepadDelay_, &QTimer::timeout, this, &Saver::maybeStartIdleSaver);
+        connect(&gamepad_, &GamepadMonitor::activity, this, [this] {
+            lastGamepadActivity_.restart();
+            if (!windows_.empty())
+                stop();
+            if (desktopIdle_)
+                maybeStartIdleSaver();
+        });
         connect(&idle_, &IdleMonitor::idled, this, [this] {
-            if (windows_.empty() && plasmaUnlocked())
-                start(preferences_, false);
+            desktopIdle_ = true;
+            maybeStartIdleSaver();
         });
         connect(&idle_, &IdleMonitor::resumed, this, [this] {
+            desktopIdle_ = false;
+            gamepadDelay_.stop();
             if (!preview_)
                 stop();
         });
         connect(&idle_, &IdleMonitor::availabilityChanged, this, [this] {
-            if (!idle_.available() && !preview_)
-                stop();
+            if (!idle_.available()) {
+                desktopIdle_ = false;
+                gamepadDelay_.stop();
+                if (!preview_)
+                    stop();
+            }
             updateStatus();
         });
         connect(qApp, &QGuiApplication::screenRemoved, this, [this] { stop(); });
@@ -276,6 +296,9 @@ public slots:
             form->addRow("Switch interval", interval_);
             form->addRow("Idle timeout", delay_);
             form->addRow(playback_);
+            gamepadOption_ = new QCheckBox("Detect gamepad activity");
+            gamepadOption_->setChecked(preferences_.detectGamepad);
+            form->addRow(gamepadOption_);
 			layout->addLayout(form);
             layout->addWidget(status_);
             auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Close);
@@ -289,7 +312,7 @@ public slots:
 			    QMessageBox dialog(settings_);
 			    dialog.setWindowTitle("About Skreensaver");
 			    dialog.setTextFormat(Qt::PlainText);
-			    dialog.setText("Skreensaver v0.9.9b\n"
+			    dialog.setText("Skreensaver v1.2.1\n"
                    "Planning: shS\n"
                    "Coding: shS & Astra\n"
                    "Implementation: shS\n"
@@ -315,9 +338,11 @@ public slots:
 
 private slots:
     void lockChanged(bool active) {
-        if (active)
+        if (active) {
+            desktopIdle_ = false;
+            gamepadDelay_.stop();
             stop();
-        else
+        } else
             restartIdleTimer();
     }
 
@@ -341,7 +366,8 @@ private:
     Preferences draft() const {
         return {enabled_->isChecked(), delay_->value(),
                 preset_->currentIndex() == preset_->count()-1 ? Random : preset_->currentIndex(),
-                playback_->isChecked(), interval_->value(), rotate_->isChecked()};
+                playback_->isChecked(), interval_->value(), rotate_->isChecked(),
+                gamepadOption_->isChecked()};
     }
 
     void apply() {
@@ -363,7 +389,27 @@ private:
     }
 
     void restartIdleTimer() {
+        desktopIdle_ = false;
+        gamepadDelay_.stop();
+        lastGamepadActivity_.invalidate();
+        gamepad_.setEnabled(preferences_.detectGamepad);
         idle_.setTimeout(preferences_.enabled ? preferences_.seconds * 1000 : 0);
+    }
+
+    void maybeStartIdleSaver() {
+        gamepadDelay_.stop();
+        if (!desktopIdle_ || !idle_.available() || !preferences_.enabled)
+            return;
+        if (preferences_.detectGamepad && lastGamepadActivity_.isValid()) {
+            const qint64 remaining = qint64(preferences_.seconds) * 1000 -
+                                     lastGamepadActivity_.elapsed();
+            if (remaining > 0) {
+                gamepadDelay_.start(int(remaining));
+                return;
+            }
+        }
+        if (windows_.empty() && plasmaUnlocked())
+            start(preferences_, false);
     }
 
     void updateStatus() {
@@ -372,6 +418,8 @@ private:
         QStringList notices;
         if (!idle_.available())
             notices << "Automatic activation requires a Plasma Wayland session.";
+        if (preferences_.detectGamepad && !gamepad_.available())
+            notices << "Gamepad detection could not be initialized.";
         if (renderProblem_)
             notices << "Rendering requires an OpenGL 3.3 Core context. See the startup log for details.";
         if (playback_->isChecked() && !PlaybackAudio::available())
@@ -432,6 +480,10 @@ private:
     QMenu trayMenu_;
     QSystemTrayIcon tray_;
     IdleMonitor idle_;
+    GamepadMonitor gamepad_;
+    QElapsedTimer lastGamepadActivity_;
+    QTimer gamepadDelay_;
+    bool desktopIdle_ = false;
     PlaybackAudio audio_;
     Preferences preferences_;
     QTimer animation_, rotation_;
@@ -445,6 +497,7 @@ private:
     QDialog *settings_ = nullptr;
     QCheckBox *enabled_ = nullptr;
     QCheckBox *playback_ = nullptr;
+    QCheckBox *gamepadOption_ = nullptr;
     QComboBox *preset_ = nullptr;
     QSpinBox *delay_ = nullptr;
     QLabel *status_ = nullptr;
