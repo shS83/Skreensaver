@@ -46,6 +46,12 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     std::array<int,RegroupCount> regroupBag_{{0,1,2,3}};
     int regroupCursor_=RegroupCount,lastRegroup_=-1;
     bool centerExplosionRequested_=false;
+    static constexpr float BlastSeconds=2.25f;
+    static constexpr float CenterReturnSeconds=1.65f;
+    float transitionSeconds() const {
+        return initial_?4.f:mode_==0?4.f:mode_==1?4.5f:
+            regroupMode_==3?BlastSeconds+CenterReturnSeconds:6.f;
+    }
     int historyHead_=0,historyCount_=0;
     float historyClock_=0;
     void clearHistory(){historyHead_=historyCount_=0;historyClock_=0;clearReactiveHistory();}
@@ -532,17 +538,18 @@ public:
         bass_+=(input-bass_)*(1-std::exp(-dt/(input>bass_?.006f:.10f)));
         if(to_.empty())prepare(2);
         t_+=dt;
-        float transition=initial_?4.f:mode_==0?4.f:mode_==1?4.5f:6.f;
+        float transition=transitionSeconds();
         const bool forceCenter=centerExplosionRequested_ && t_>=transition;
         if(forceCenter || t_>=transition+8.f){
             centerExplosionRequested_=false;
             clearHistory();
             from_=std::move(to_);symbol_=next_;initial_=false;
             prepare(forceCenter?2:chooseTransition(),forceCenter);
-            transition=mode_==0?4.f:mode_==1?4.5f:6.f;
+            transition=transitionSeconds();
         }
         vertices_.resize(N);
         float progress=std::clamp(t_/transition,0.f,1.f);
+        const float blastEnd=BlastSeconds/transition;
         float formed=t_-transition;
         float white=ease(formed/.25f)*(1.f-ease((formed-.25f)/.65f));
         float surface=ease((formed-.20f)/.85f)*(1.f-ease((formed-7.15f)/.85f));
@@ -564,21 +571,29 @@ public:
                 if(progress<.38f)pos=mix(start_[i],scatter_[i],ease(progress/.38f));
                 else pos=mix(scatter_[i],dest,ease((progress-.38f)/.62f));
             }else{
-                if(progress<.375f){
-                    // Continuous ballistic motion with a wide independent speed range.
-                    pos=start_[i]+blastVelocity_[i]*(progress/.375f*2.25f);
+                if(progress<blastEnd){
+                    // Preserve the original explosion duration and velocity.
+                    pos=start_[i]+blastVelocity_[i]*(progress/blastEnd*BlastSeconds);
                 }else{
-                    float v=std::clamp(((progress-.375f)/.625f-.20f*lane)/.80f,0.f,1.f);
+                    float v=std::clamp(((progress-blastEnd)/(1.f-blastEnd)-.20f*lane)/.80f,0.f,1.f);
                     QVector2D entry=veilEntry_[i],control=veilControl_[i];
                     if(regroupMode_==3){
-                        // All new particles emerge from the exact screen center.
-                        // A staggered radial expansion fills even disconnected glyph strokes.
-                        const float phase=(progress-.375f)/.625f;
-                        const float delay=.19f*lane+.10f*std::clamp(q.p.length(),0.f,1.f);
-                        const float radial=std::clamp((phase-delay)/(1.f-delay),0.f,1.f);
-                        pos=dest*ease(radial);
-                        // Fade in during departure to avoid stacking 144k bright pixels at (0,0).
-                        centerReveal=ease(radial/.18f);
+                        // Continuous emission: independently stagger every particle,
+                        // fly rapidly to its full-size target, then stay there.
+                        unsigned h=unsigned(i)*2654435761u;
+                        h^=h>>16;h*=2246822519u;h^=h>>13;
+                        const float emission=float(h&0xffffu)/65535.f;
+                        const float delay=emission*1.35f;
+                        const float distance=dest.length();
+                        const float travel=.07f+std::min(.21f,distance*.25f);
+                        const float age=t_-BlastSeconds-delay;
+                        const float radial=std::clamp(age/travel,0.f,1.f);
+                        // Near-linear flight with a short deceleration at arrival.
+                        const float arrival=radial<.8f?radial:
+                            1.f-.2f*std::pow((1.f-radial)/.2f,2.f);
+                        pos=dest*arrival;
+                        // Unborn particles are invisible; arriving ones remain visible.
+                        centerReveal=ease(age/.025f);
                     }else if(regroupMode_==0){
                         float stream=v*v*(2.f-v);
                         QVector2D funnel=cubic(entry,control,control*.40f,QVector2D(),std::min(1.f,stream*1.4f));
@@ -593,9 +608,12 @@ public:
             float oldHue=.5f+.5f*std::sin(old.x()*3+old.y()*2);
             QVector3D c=color(symbol_,oldHue)*(1-u)+color(next_,hue)*u;
             if(!initial_&&mode_==2){
-                float fadeStart=.12f+.10f*lane;
-                float oldVis=1.f-ease((progress-fadeStart)/(.375f-fadeStart));
-                float newVis=regroupMode_==3?centerReveal*ease((progress-.375f)/.06f):ease((progress-.375f-.125f*lane)/.16f);
+                const float blastPhase=progress/blastEnd;
+                const float fadeStart=.32f+(.10f/.375f)*lane;
+                float oldVis=1.f-ease((blastPhase-fadeStart)/(1.f-fadeStart));
+                float newVis=regroupMode_==3
+                    ? (progress>=blastEnd?centerReveal:0.f)
+                    : ease((progress-blastEnd-.125f*lane)/.16f);
                 c=color(symbol_,oldHue)*oldVis+color(next_,hue)*newVis;
             }
             // Keep flying particles bright while retaining color in the dense symbol.
