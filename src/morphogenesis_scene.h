@@ -18,6 +18,8 @@
 #include <cmath>
 #include <memory>
 #include <random>
+#include <numeric>
+#include <QRandomGenerator>
 #include <vector>
 
 class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
@@ -40,6 +42,21 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     std::unique_ptr<QOpenGLShaderProgram> program_;
     GLuint vao_=0,vbo_=0;
     std::mt19937 rng_{7231};
+    // Independent symbol randomness: particle sampling does not control glyph order.
+    std::mt19937 symbolRng_{QRandomGenerator::global()->generate()};
+    std::array<int,SymbolCount> symbolBag_{};
+    int symbolCursor_=SymbolCount;
+    int drawSymbol(){
+        if(symbolCursor_>=SymbolCount){
+            std::iota(symbolBag_.begin(),symbolBag_.end(),0);
+            std::shuffle(symbolBag_.begin(),symbolBag_.end(),symbolRng_);
+            // Avoid repeating the last displayed symbol across bag boundaries.
+            if(!initial_ && symbolBag_.front()==symbol_)
+                std::swap(symbolBag_[0],symbolBag_[1]);
+            symbolCursor_=0;
+        }
+        return symbolBag_[symbolCursor_++];
+    }
     int symbol_=0,next_=0,mode_=0,forced_=-1;
     std::array<int,3> transitionBag_{{0,1,2}};
     int transitionCursor_=3,lastTransition_=-1;
@@ -189,20 +206,20 @@ class MorphogenesisScene : protected QOpenGLFunctions_3_3_Core {
     void prepare(int mode){
         mode_=mode;t_=0;
         if(mode==2&&!initial_){if(regroupCursor_>=3){std::shuffle(regroupBag_.begin(),regroupBag_.end(),rng_);regroupCursor_=0;}regroupMode_=regroupBag_[regroupCursor_++];}
-        next_=initial_?0:(symbol_+1+int(rand01()*(SymbolCount-1)))%SymbolCount;
         material_=int(rand01()*MaterialCount);
         gradientAngle_=rand01()*2*pi;
         gradientPalette_=int(rand01()*12);
         const QVector3D lights[]={{.06f,.38f,1.f},{.95f,.06f,.55f},{.08f,1.f,.72f},{1.f,.35f,.04f},{.58f,.13f,1.f}};
         lightTint_=lights[int(rand01()*5)];
-        to_=shape(next_);
-        for(int tries=0;to_.empty()&&tries<SymbolCount;++tries){
-            next_=(next_+1)%SymbolCount;
-            if(next_==symbol_&&!initial_)next_=(next_+1)%SymbolCount;
+        to_.clear();
+        // Skip unavailable glyphs without biasing the selection toward adjacent indices.
+        for(int tries=0;to_.empty()&&tries<2*SymbolCount;++tries){
+            next_=drawSymbol();
+            if(!initial_ && next_==symbol_)continue;
             to_=shape(next_);
         }
-        if(to_.empty()){next_=8;to_=shape(next_);}
-        if(initial_)from_=to_;
+        if(to_.empty()){next_=(!initial_&&symbol_==8)?5:8;to_=shape(next_);}
+        if(initial_){from_=to_;symbol_=next_;}
         start_.resize(N);scatter_.resize(N);blastVelocity_.resize(N);veilEntry_.resize(N);veilControl_.resize(N);
         const float xl=std::max(1.f,aspect_),yl=std::max(1.f,1.f/aspect_);
         const std::array<QVector2D,8> sources{{{-xl*.82f,yl+.25f},{-xl*.42f,yl+.25f},{0,yl+.25f},{xl*.42f,yl+.25f},{xl*.82f,yl+.25f},{-xl-.25f,yl*.45f},{xl+.25f,yl*.45f},{0,-yl-.25f}}};
@@ -626,7 +643,7 @@ public:
         if(key==Qt::Key_R){reset();return true;}
         return false;
     }
-    void reset(){forced_=-1;transitionCursor_=3;lastTransition_=-1;clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
+    void reset(){symbolCursor_=SymbolCount;forced_=-1;transitionCursor_=3;lastTransition_=-1;clearHistory();from_.clear();to_.clear();initial_=true;symbol_=next_=0;t_=bass_=0;}
     void release(){
         if(vao_)glDeleteVertexArrays(1,&vao_);
         if(vbo_)glDeleteBuffers(1,&vbo_);
