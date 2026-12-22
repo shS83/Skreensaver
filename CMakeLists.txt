@@ -19,6 +19,7 @@ set(SKREENSAVER_SOURCES
     src/golden_torus_scene.cpp
     src/kaleido_scene.cpp
     src/kaleido2_scene.cpp
+    src/valot_scene.cpp
     src/idle_monitor.h
     src/gamepad_monitor.h
     src/gamepad_monitor.cpp
