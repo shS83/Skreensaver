@@ -2,6 +2,7 @@ release
 .venv
 env
 build
+build-milkdrop
 .env
 dist
 dist-windows
