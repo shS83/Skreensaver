@@ -20,7 +20,9 @@ inline Point polar(double a,double r=1){return {r*std::cos(a),r*std::sin(a)};}
 
 class Storm {
     struct Bolt {Path line; double weight;};
+    enum class Spread { Both, Inward, Outward };
     struct Flash {
+        Spread spread=Spread::Both;
         std::vector<Bolt> lines;
         Point anchor{};
         unsigned color=0;
@@ -67,7 +69,23 @@ class Storm {
             if(flash.color){
                 const auto n=flash.anchor;
                 double projection=start.x*n.x+start.y*n.y;
-                if(projection<.48)start=start+n*(.48-projection);
+                if(flash.spread==Spread::Outward){
+                    // An exterior tangent half-plane keeps even chords outside.
+                    if(projection<1.)start=start+n*(2*(1.-projection));
+                }else{
+                    if(flash.spread==Spread::Inward){
+                        const double r=std::hypot(start.x,start.y);
+                        if(r>1.)start=start*((2.-r)/r);
+                    }
+                    if(start.x*n.x+start.y*n.y<.48){
+                        start=start+n*(.48-(start.x*n.x+start.y*n.y));
+                        if(flash.spread==Spread::Inward){
+                            const Point tangent{-n.y,n.x};
+                            const double y=start.x*tangent.x+start.y*tangent.y;
+                            start=n*.48+tangent*std::clamp(y,-.877,.877);
+                        }
+                    }
+                }
             }
             line.push_back(start);
             if(depth && (i==n/3 || i==2*n/3))
@@ -98,9 +116,16 @@ class Storm {
         f.lines.clear();
         f.anchor=polar(azimuth);
         f.color=colors[index];
-        // Fan tangentially along the ring with shorter radial branches.
+        // Roll once per discharge so every descendant inherits the same side.
+        const int roll=std::uniform_int_distribution<int>(0,3)(gen);
+        f.spread=roll<2?Spread::Both:roll==2?Spread::Inward:Spread::Outward;
         for(int i=0;i<7;++i){
-            double angle=tau*i/7+.18*noise();
+            double angle;
+            if(f.spread==Spread::Both)angle=tau*i/7+.18*noise();
+            else{
+                const double axis=f.spread==Spread::Inward?tau/2:0.;
+                angle=axis+(i-3)*.43+.095*noise();
+            }
             double len=(.43+.46*std::abs(std::sin(angle)))*(1+.12*noise());
             fork(f,f.anchor,azimuth+angle,len*f.extent,2);
         }
