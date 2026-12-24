@@ -51,13 +51,17 @@ class Storm {
         return .24+.76*std::clamp(strength,0.,1.);
     }
     bool pending=false;
-    void fork(Flash& flash,Point start,double angle,double length,int depth){
+    void fork(Flash& flash,Point start,double angle,double length,int depth,bool reachRing=false){
         Path line{start};
+        const Point target=reachRing?polar(angle):Point{};
         double direction=angle;
         int n=depth==2?38:depth==1?15:7;
         for(int i=1;i<=n;++i){
             direction+=.22*noise()+.14*(angle-direction);
             start=start+polar(direction+.78*noise(),length/n*(1+.44*noise()));
+            // Distribute the correction along the path before growing forks.
+            if(reachRing)
+                start=start+(target+start*(-1.))*(1./(n-i+1));
             // The plane tangent to the central exclusion disc also
             // keeps the entire segment out, not just its endpoints.
             if(flash.color){
@@ -71,14 +75,18 @@ class Storm {
         }
         flash.lines.push_back({std::move(line),depth==2?1.:depth==1?.51:.24});
     }
-    void strike(double strength){
+    void strike(double strength,double crossing){
         center.extent=extent(strength);
         center.age=0;
         center.lines.clear();
-        // Width relative to mid/treble discharges.
-        constexpr double bassScale=1.09;
-        for(int i=0;i<9;++i)
-            fork(center,{0,0},phase+i*tau/9+.19*noise(),bassScale*center.extent*(.99+.19*noise()),2);
+        // Anchor the main discharge at the collision and the opposite rim.
+        for(int i=0;i<2;++i)
+            fork(center,{0,0},crossing+i*tau/2,1.09,2,true);
+        for(int i=1;i<10;++i){
+            if(i==5)continue;
+            fork(center,{0,0},crossing+i*tau/10+.19*noise(),
+                 1.09*center.extent*(.99+.19*noise()),2);
+        }
     }
     void impact(int index,double strength){
         // Reuse the oldest flash, independently of the physical crossing.
@@ -151,7 +159,7 @@ public:
         if(cross>int(std::floor(phase*2/tau))){
             bool bassHit=pending || bassWait>0;
             if(bassHit){
-                strike(pending?1.:bassPeak);
+                strike(pending?1.:bassPeak,cross*tau/2);
                 pending=false;
                 bassWait=0;
             }
