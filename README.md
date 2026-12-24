@@ -1,4 +1,4 @@
-# Skreensaver 1.2.5
+# Skreensaver 1.3
 =======
 
 Skreensaver brings 19 visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
