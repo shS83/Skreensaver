@@ -4,7 +4,7 @@ set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 build_dir="${BUILD_DIR:-$project_dir/build/windows-ucrt64}"
 dist_dir="${DIST_DIR:-$project_dir/dist-windows}"
-app_version="${APP_VERSION:-$(sed -n 's/^# Skreensaver //p' "$project_dir/README.md" | head -n 1)}"
+app_version="${APP_VERSION:-$(tr -d '\r\n' < "$project_dir/VERSION")}"
 
 die() {
     printf 'dist-windows.sh: %s\n' "$*" >&2
@@ -12,9 +12,9 @@ die() {
 }
 
 [[ "${MSYSTEM:-}" == UCRT64 ]] || die "Run this script from the MSYS2 UCRT64 terminal (MSYSTEM=UCRT64)."
-[[ "$app_version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || die "Could not read a valid version from README.md; set APP_VERSION explicitly."
+[[ "$app_version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || die "Could not read a valid version from VERSION; set APP_VERSION explicitly."
 
-for command_name in cmake ldd zip cygpath awk sort find; do
+for command_name in cmake ldd objdump zip cygpath awk sort find; do
     command -v "$command_name" >/dev/null 2>&1 || die "Missing required command: $command_name"
 done
 
@@ -45,7 +45,7 @@ fi
 iscc_version_number="$(printf '%s\n' "$iscc_version" | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1 || true)"
 [[ "${iscc_version_number%%.*}" == 7 ]] || die "Inno Setup 7 is required; found: ${iscc_version:-unknown version}"
 
-cmake -S "$project_dir" -B "$build_dir" -DCMAKE_BUILD_TYPE=Release
+cmake -S "$project_dir" -B "$build_dir" -DCMAKE_BUILD_TYPE=Release -DSKREENSAVER_PACKAGE_VERSION="$app_version" -DSKREENSAVER_MILKDROP=ON -DSKREENSAVER_REQUIRE_PROJECTM=ON
 cmake --build "$build_dir" --parallel
 binary="$build_dir/skreensaver.exe"
 [[ -f "$binary" ]] || die "CMake did not produce $binary."
@@ -56,11 +56,20 @@ cleanup() {
     rm -rf -- "$work_dir"
 }
 trap cleanup EXIT
+source "$project_dir/packaging/presets.sh"
+stage_presets
 
 payload_dir="$work_dir/payload"
 out_dir="$work_dir/out"
 mkdir -p "$payload_dir" "$out_dir"
+cp -R "$work_dir/MilkDrop" "$payload_dir/"
 cp -- "$binary" "$payload_dir/skreensaver.exe"
+# Inspect the actual PE import, including the ABI suffix used by UCRT64.
+projectm_dll="$(objdump -p "$binary" | awk 'tolower($0) ~ /dll name: (lib)?projectm-4(-[0-9]+)?[.]dll/ {sub(/\r$/, "", $3); print $3}')"
+[[ -n "$projectm_dll" ]] || die "No projectM 4 DLL import in skreensaver.exe."
+runtime_dir="${MINGW_PREFIX:-/ucrt64}/bin"
+[[ -f "$runtime_dir/$projectm_dll" ]] || die "Install mingw-w64-ucrt-x86_64-libprojectm to supply $projectm_dll."
+cp -- "$runtime_dir/$projectm_dll" "$payload_dir/"
 cp -- "$project_dir/README.md" "$payload_dir/README.md"
 cp -- "$project_dir/LICENSE" "$payload_dir/LICENSE.txt"
 
@@ -97,6 +106,8 @@ missing_dependencies="$(
 )"
 [[ -z "$missing_dependencies" ]] || die "Unresolved runtime dependencies remain:\n$missing_dependencies"
 
+[[ -s "$payload_dir/$projectm_dll" ]] || die "Missing projectM DLL in Windows payload."
+[[ -s "$payload_dir/MilkDrop/Skreensaver-Aurora.milk" ]] || die "Missing starter preset."
 archive_name="Skreensaver-${app_version}-ucrt64.zip"
 installer_name="Skreensaver-${app_version}-x64-setup"
 archive_stage="$out_dir/$archive_name"
@@ -126,12 +137,16 @@ OutputBaseFilename=${installer_name}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+ArchiveExtraction=full
 
 [Tasks]
+Name: "milkpack"; Description: "Download extra MilkDrop presets and textures from GitHub (Internet required)"; Flags: unchecked
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
 
 [Files]
 Source: "${payload_windows_path}\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "https://github.com/projectM-visualizer/presets-cream-of-the-crop/archive/0180df21f5e0bd39b9060cc5de420ed2f1f9e509.zip"; DestDir: "{app}\\MilkDrop"; DestName: "presets.zip"; ExternalSize: 250000000; Tasks: milkpack; Flags: external download extractarchive ignoreversion recursesubdirs createallsubdirs
+Source: "https://github.com/projectM-visualizer/presets-milkdrop-texture-pack/archive/6368812f27bc747b517218fbf89d21d59afce4d9.zip"; DestDir: "{app}\\MilkDrop\\textures"; DestName: "textures.zip"; ExternalSize: 250000000; Tasks: milkpack; Flags: external download extractarchive ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\\Skreensaver"; Filename: "{app}\\skreensaver.exe"
@@ -147,6 +162,13 @@ out_windows_path="$(cygpath -aw "$out_dir")"
 installer_stage="$out_dir/${installer_name}.exe"
 [[ -f "$installer_stage" ]] || die "Inno Setup completed without creating the installer."
 
+if [[ "${WITH_PRESETS:-0}" == 1 ]]; then
+    pack="skreensaver-presets-${app_version}.zip"
+    (cd "$work_dir" && zip -q -r "$out_dir/$pack" MilkDrop)
+    zip -T "$out_dir/$pack" >/dev/null
+    cp -- "$out_dir/$pack" "$dist_dir/"
+    printf 'Created %s\n' "$pack"
+fi
 cp -- "$archive_stage" "$dist_dir/$archive_name"
 cp -- "$installer_stage" "$dist_dir/${installer_name}.exe"
 

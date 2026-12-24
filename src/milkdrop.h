@@ -1,4 +1,5 @@
 #pragma once
+#include <QCoreApplication>
 #include <QCursor>
 #include <QDir>
 #include <QCloseEvent>
@@ -17,7 +18,16 @@
 
 namespace Milk {
 inline QString defaultFolder() {
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/MilkDrop";
+    const auto user=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/MilkDrop";
+    const auto bin=QCoreApplication::applicationDirPath();
+    for (const auto &path : {user,bin+"/MilkDrop",bin+"/../share/skreensaver/MilkDrop"}) {
+        QDirIterator it(path,{"*.milk"},QDir::Files|QDir::Readable,QDirIterator::Subdirectories);
+        if (it.hasNext()) return QDir::cleanPath(path);
+    }
+    return user;
+}
+inline QString existingFolder(const QString &saved) {
+    return !saved.isEmpty() && QDir(saved).exists() ? saved : defaultFolder();
 }
 inline QStringList scan(const QString &folder) {
     QStringList result;
