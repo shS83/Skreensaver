@@ -1,0 +1,223 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <array>
+#include <span>
+#include <utility>
+#include <random>
+#include <vector>
+
+namespace arcstorm {
+struct Point {
+    double x,y;
+    Point operator+(Point b) const {return {x+b.x,y+b.y};}
+    Point operator*(double k) const {return {x*k,y*k};}
+};
+using Path=std::vector<Point>;
+constexpr double tau=6.283185307179586;
+inline Point polar(double a,double r=1){return {r*std::cos(a),r*std::sin(a)};}
+
+class Storm {
+    struct Bolt {Path line; double weight;};
+    struct Flash {
+        std::vector<Bolt> lines;
+        Point anchor{};
+        unsigned color=0;
+        double age=1;
+    };
+    Flash center,side[2];
+    struct Band { double level=0,prev=0,mean=0,cool=0,queue=0; };
+    std::array<Band,4> bands{};
+    static constexpr unsigned colors[]={0x90ff00,0xffe600,0xff1010,0xff00ff};
+    double elapsed=0,lockout=0;
+    bool automatic=true;
+    int forced=-1;
+    static double curve(double t){
+        t=std::clamp(t/4.,0.,1.);
+        return 5+995*t*t*(3-2*t);
+    }
+    // Integral of the smoothstep speed ramp, in RPM seconds.
+    static double distance(double t){
+        double u=std::min(t/4.,1.);
+        return 5*t+3980*u*u*u*(1-.5*u)+995*std::max(0.,t-4.);
+    }
+    std::mt19937 gen{std::random_device{}()};
+    double noise(){return std::uniform_real_distribution<double>(-1,1)(gen);}
+    double phase=0,previous=0,average=0,contact=0,sparkAge=1;
+    double bassWait=0;
+    bool pending=false;
+    void fork(Flash& flash,Point start,double angle,double length,int depth){
+        Path line{start};
+        double direction=angle;
+        int n=depth==2?38:depth==1?15:7;
+        for(int i=1;i<=n;++i){
+            direction+=.22*noise()+.14*(angle-direction);
+            start=start+polar(direction+.78*noise(),length/n*(1+.44*noise()));
+            // The plane tangent to the central exclusion disc also
+            // keeps the entire segment out, not just its endpoints.
+            if(flash.color){
+                const auto n=flash.anchor;
+                double projection=start.x*n.x+start.y*n.y;
+                if(projection<.48)start=start+n*(.48-projection);
+            }
+            line.push_back(start);
+            if(depth && (i==n/3 || i==2*n/3))
+                fork(flash,start,direction+(noise()>0?1:-1)*(.73+.34*noise()),length*.38,depth-1);
+        }
+        flash.lines.push_back({std::move(line),depth==2?1.:depth==1?.51:.24});
+    }
+    void strike(){
+        center.age=0;
+        center.lines.clear();
+        // Width relative to mid/treble discharges.
+        constexpr double bassScale=1.09;
+        for(int i=0;i<9;++i)
+            fork(center,{0,0},phase+i*tau/9+.19*noise(),bassScale*(.99+.19*noise()),2);
+    }
+    void impact(int index,int which){
+        Flash& f=side[which];
+        f.age=0;
+        f.lines.clear();
+        f.anchor=polar(which*tau/2);
+        f.color=colors[index];
+        // Fan tangentially along the ring with shorter radial branches.
+        for(int i=0;i<7;++i){
+            double angle=tau*i/7+.18*noise();
+            double len=(.43+.46*std::abs(std::sin(angle)))*(1+.12*noise());
+            fork(f,f.anchor,which*tau/2+angle,len,2);
+        }
+    }
+public:
+    double rpm=5;
+    void adjust(int delta){automatic=false;rpm=std::clamp(std::round(rpm)+delta,5.,1000.);}
+    void trigger(){pending=true;}
+    void test(int i){forced=i;}
+    void spectrum(std::span<const float> bins,int rate){
+        constexpr int edges[]={150,500,2000,6000,16000};
+        for(auto& b:bands)b.level=0;
+        for(size_t i=1;i<bins.size();++i){
+            double hz=double(i)*rate/(2*bins.size());
+            if(hz<=150 || hz>16000)continue;
+            int k=0;
+            while(k<3 && hz>edges[k+1])++k;
+            bands[k].level=std::max(bands[k].level,double(bins[i]));
+        }
+    }
+    void advance(double dt,double bass,double kick){
+        double travel=rpm*dt;
+        if(automatic){
+            travel=distance(elapsed+dt)-distance(elapsed);
+            elapsed+=dt;
+            rpm=curve(elapsed);
+        }
+        double next=phase+tau*travel/60;
+        center.age+=dt;
+        for(auto& f:side)f.age+=dt;
+        sparkAge+=dt;
+        lockout-=dt;
+        for(auto& b:bands){
+            b.cool-=dt;
+            b.queue=std::max(0.,b.queue-dt*1.6);
+            const double rise=b.level-b.prev;
+            if(b.cool<=0 && b.level>.12 && rise>.045 && b.level>b.mean+.045){
+                b.queue=std::min(1.,.35+rise);
+                b.cool=.16;
+            }
+            b.prev=b.level;
+            b.mean+=(b.level-b.mean)*(1-std::exp(-dt/.22));
+        }
+        // Only a recent onset may fire at the next physical crossing.
+        bassWait=std::max(0.,bassWait-dt);
+        double level=std::clamp(.72*bass+.28*kick,0.,1.);
+        if(center.age>.164 && bass>.085 && level>average+.055 &&
+           (level-previous>.023 || (level>.19 && previous<=.19)))bassWait=.15;
+        int cross=int(std::floor(next*2/tau));
+        if(cross>int(std::floor(phase*2/tau))){
+            bool bassHit=pending || bassWait>0;
+            if(bassHit){
+                strike();
+                pending=false;
+                bassWait=0;
+            }
+            if(sparkAge>.24 || bassHit){contact=cross*tau/2;sparkAge=0;}
+            int winner=-1;
+            for(int i=0;i<4;++i)
+                if(bands[i].queue>0 && (winner<0 || bands[i].queue>bands[winner].queue))winner=i;
+            if(forced>=0 || (winner>=0 && lockout<=0)){
+                contact=cross*tau/2;
+                sparkAge=0;
+                impact(forced>=0?forced:winner,cross%2);
+                for(auto& b:bands)b.queue=0;
+                forced=-1;
+                lockout=.095;
+            }
+        }
+        phase=std::fmod(next,tau);
+        previous=level;
+        average+=(level-average)*(1-std::exp(-dt/.18));
+    }
+    template<class Canvas> void draw(Canvas& c,double radius) const {
+        double scale=std::clamp(radius/410.,.35,1.24);
+        for(const auto& f:side){
+            if(f.age>=.21)continue;
+            double power=std::exp(-f.age*15)+.25*std::exp(-std::pow((f.age-.054)/.011,2));
+            c.glow(f.anchor*radius,.38*radius,f.color,power*.46);
+            for(const auto& b:f.lines){
+                Path p;
+                for(auto v:b.line)p.push_back(v*radius);
+                double w=scale*b.weight;
+                c.stroke(p,23*w,f.color,.105*power);
+                c.stroke(p,9*w,f.color,.36*power);
+                c.stroke(p,4*w+1.5*b.weight,f.color,.98*power);
+                c.stroke(p,1.8*w+1.35*b.weight,0xffffff,.84*power);
+            }
+        }
+        double age=center.age;
+        if(age<.275){
+            double light=std::exp(-age*12)+.42*std::exp(-std::pow((age-.074)/.014,2));
+            c.glow({0,0},radius*.87,0x073aff,light*.39);
+            for(auto& b:center.lines){
+                Path p;
+                for(auto v:b.line)p.push_back(v*radius);
+                double w=scale*b.weight*1.09;
+                const double core=1.85*w+1.6*b.weight;
+                c.stroke(p,26*w,0x042aff,.13*light);
+                c.stroke(p,10*w+1.6*b.weight,0x0644ff,.43*light);
+                c.stroke(p,core+2.1*w,0x126aff,.93*light);
+                c.stroke(p,core,0xffffff,std::min(1.,1.45*light));
+            }
+            c.glow({0,0},radius*.21,0x73caff,light);
+        }
+        if(sparkAge<.085)
+            c.glow(polar(contact,radius),radius*.135,0xffffff,std::exp(-sparkAge*35)*.8);
+        for(int sign:{-1,1}){
+            double a=phase*sign;
+            // Limit the angular extent independently of frame time.
+            const double span=std::min(.78+.00102*rpm,tau*rpm*.045/60);
+            const double size=(sign==1?12:9)*scale;
+            for(int i=2;i>=0;--i){
+                const double head=a-sign*(i==2?.34:i*.139);
+                const double orbit=radius+size*(i==2?1.12:i*(-.78));
+                Point v=polar(head,orbit);
+                double r=i?scale*(i==1?7:5):size;
+                const int steps=i?12:36;
+                const double step=sign*span*(i?.27:1.)/steps;
+                for(int j=0;j<steps;++j){
+                    const double k=1-(j+.5)/steps;
+                    const double opacity=k*k*(i?.39:.88);
+                    const double start=head-step*j;
+                    Path arc{polar(start,orbit),polar(start-step*.5,orbit),
+                             polar(start-step,orbit)};
+                    c.stroke(arc,3.8*r,0xdbeaff,.08*opacity);
+                    c.stroke(arc,2*r,0xffffff,.48*opacity);
+                    c.stroke(arc,1.52*r,0xffffff,.31*opacity);
+                    c.stroke(arc,.95*r,0xffffff,.21*opacity);
+                }
+                c.glow(v,5*r,0xecf5ff,.32);
+                c.glow(v,1.55*r,0xffffff,1);
+                c.glow(v,r,0xffffff,1);
+            }
+        }
+    }
+};
+}

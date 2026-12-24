@@ -1,7 +1,7 @@
 # Skreensaver 1.2.5
 =======
 
-Skreensaver brings 18 visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
+Skreensaver brings 19 visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
 
 ## Install on Arch Linux
 
@@ -44,6 +44,8 @@ When KWin reports that the idle timeout has elapsed, Skreensaver opens on each d
 **React to system audio** listens to the default output during a preview or screensaver session. Music from a browser or player drives the animation, and Golden Torus responds to its frequency spectrum. Audio is analyzed in memory. During silence, the visuals use an internal pulse. Skreensaver selects the default output each time a session starts.
 
 **Kaleidoscope** mirrors a flowing particle field into rotating sectors. System audio drives its color, zoom, bursts, and center spectrum ring. Press **S** or **Space** to change the sector count and **C** to change the palette.
+
+**Arcstorm** accelerates two counter-rotating particle beams from 5 to 1000 RPM in four seconds. At a crossing, a recent bass hit can trigger blue-white lightning in the centre. Higher bands flash lime, yellow, red or magenta at the collision point. Enable **React to system audio** for music response. In Preview, use **R** to restart, **Up/Down** for manual speed, **Space** to queue a bass flash and **1–4** to test the four colours at the next crossing.
 
 **Mystical Lights** (Valot) shows four independently animated, grain-textured light paintings. It uses Skreensaver's own playback analysis for bass, midrange, treble and beats; no separate audio capture or SDL2 window is needed. The paintings retain their 1:2 aspect ratio and use five-pixel gaps in a 4×1 landscape or 2×2 portrait layout. In Preview, press **Space** or **R** to smoothly reroll the colour and movement parameters.
 
