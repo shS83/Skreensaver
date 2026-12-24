@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <array>
+#include <iterator>
 #include <span>
 #include <utility>
 #include <random>
@@ -23,10 +24,10 @@ class Storm {
         std::vector<Bolt> lines;
         Point anchor{};
         unsigned color=0;
-        double age=1;
+        double age=1, extent=1;
     };
-    Flash center,side[2];
-    struct Band { double level=0,prev=0,mean=0,cool=0,queue=0; };
+    Flash center,side[3];
+    struct Band { double level=0,prev=0,mean=0,cool=0,queue=0,peak=0; };
     std::array<Band,4> bands{};
     static constexpr unsigned colors[]={0x90ff00,0xffe600,0xff1010,0xff00ff};
     double elapsed=0,lockout=0;
@@ -44,7 +45,11 @@ class Storm {
     std::mt19937 gen{std::random_device{}()};
     double noise(){return std::uniform_real_distribution<double>(-1,1)(gen);}
     double phase=0,previous=0,average=0,contact=0,sparkAge=1;
-    double bassWait=0;
+    double bassWait=0,bassPeak=0;
+    // Keep quiet strikes visible without letting them fill the ring.
+    static double extent(double strength){
+        return .24+.76*std::clamp(strength,0.,1.);
+    }
     bool pending=false;
     void fork(Flash& flash,Point start,double angle,double length,int depth){
         Path line{start};
@@ -66,25 +71,30 @@ class Storm {
         }
         flash.lines.push_back({std::move(line),depth==2?1.:depth==1?.51:.24});
     }
-    void strike(){
+    void strike(double strength){
+        center.extent=extent(strength);
         center.age=0;
         center.lines.clear();
         // Width relative to mid/treble discharges.
         constexpr double bassScale=1.09;
         for(int i=0;i<9;++i)
-            fork(center,{0,0},phase+i*tau/9+.19*noise(),bassScale*(.99+.19*noise()),2);
+            fork(center,{0,0},phase+i*tau/9+.19*noise(),bassScale*center.extent*(.99+.19*noise()),2);
     }
-    void impact(int index,int which){
-        Flash& f=side[which];
+    void impact(int index,double strength){
+        // Reuse the oldest flash, independently of the physical crossing.
+        Flash& f=*std::max_element(std::begin(side),std::end(side),
+            [](const Flash& a,const Flash& b){return a.age<b.age;});
+        const double azimuth=noise()*tau*.5;
+        f.extent=extent(strength);
         f.age=0;
         f.lines.clear();
-        f.anchor=polar(which*tau/2);
+        f.anchor=polar(azimuth);
         f.color=colors[index];
         // Fan tangentially along the ring with shorter radial branches.
         for(int i=0;i<7;++i){
             double angle=tau*i/7+.18*noise();
             double len=(.43+.46*std::abs(std::sin(angle)))*(1+.12*noise());
-            fork(f,f.anchor,which*tau/2+angle,len,2);
+            fork(f,f.anchor,azimuth+angle,len*f.extent,2);
         }
     }
 public:
@@ -121,8 +131,10 @@ public:
             const double rise=b.level-b.prev;
             if(b.cool<=0 && b.level>.12 && rise>.045 && b.level>b.mean+.045){
                 b.queue=std::min(1.,.35+rise);
+                b.peak=b.level;
                 b.cool=.16;
             }
+            if(b.queue>0)b.peak=std::max(b.peak,b.level);
             b.prev=b.level;
             b.mean+=(b.level-b.mean)*(1-std::exp(-dt/.22));
         }
@@ -130,12 +142,16 @@ public:
         bassWait=std::max(0.,bassWait-dt);
         double level=std::clamp(.72*bass+.28*kick,0.,1.);
         if(center.age>.164 && bass>.085 && level>average+.055 &&
-           (level-previous>.023 || (level>.19 && previous<=.19)))bassWait=.15;
+           (level-previous>.023 || (level>.19 && previous<=.19))){
+            if(bassWait<=0)bassPeak=0;
+            bassWait=.15;
+        }
+        if(bassWait>0)bassPeak=std::max(bassPeak,bass);
         int cross=int(std::floor(next*2/tau));
         if(cross>int(std::floor(phase*2/tau))){
             bool bassHit=pending || bassWait>0;
             if(bassHit){
-                strike();
+                strike(pending?1.:bassPeak);
                 pending=false;
                 bassWait=0;
             }
@@ -144,9 +160,8 @@ public:
             for(int i=0;i<4;++i)
                 if(bands[i].queue>0 && (winner<0 || bands[i].queue>bands[winner].queue))winner=i;
             if(forced>=0 || (winner>=0 && lockout<=0)){
-                contact=cross*tau/2;
-                sparkAge=0;
-                impact(forced>=0?forced:winner,cross%2);
+                if(forced>=0)impact(forced,1.);
+                else impact(winner,bands[winner].peak);
                 for(auto& b:bands)b.queue=0;
                 forced=-1;
                 lockout=.095;
@@ -161,11 +176,11 @@ public:
         for(const auto& f:side){
             if(f.age>=.21)continue;
             double power=std::exp(-f.age*15)+.25*std::exp(-std::pow((f.age-.054)/.011,2));
-            c.glow(f.anchor*radius,.38*radius,f.color,power*.46);
+            c.glow(f.anchor*radius,.38*radius*f.extent,f.color,power*.46);
             for(const auto& b:f.lines){
                 Path p;
                 for(auto v:b.line)p.push_back(v*radius);
-                double w=scale*b.weight;
+                double w=scale*b.weight*(.6+.4*f.extent);
                 c.stroke(p,23*w,f.color,.105*power);
                 c.stroke(p,9*w,f.color,.36*power);
                 c.stroke(p,4*w+1.5*b.weight,f.color,.98*power);
@@ -175,18 +190,22 @@ public:
         double age=center.age;
         if(age<.275){
             double light=std::exp(-age*12)+.42*std::exp(-std::pow((age-.074)/.014,2));
-            c.glow({0,0},radius*.87,0x073aff,light*.39);
+            c.glow({0,0},radius*.87*center.extent,0x073aff,light*.39);
             for(auto& b:center.lines){
                 Path p;
                 for(auto v:b.line)p.push_back(v*radius);
-                double w=scale*b.weight*1.09;
+                const double w=scale*b.weight*1.09;
                 const double core=1.85*w+1.6*b.weight;
-                c.stroke(p,26*w,0x042aff,.13*light);
-                c.stroke(p,10*w+1.6*b.weight,0x0644ff,.43*light);
-                c.stroke(p,core+2.1*w,0x126aff,.93*light);
+                const double extra=5*b.weight*(.7+.3*center.extent);
+                // Layer blue, cyan and white from the halo inward.
+                c.stroke(p,28*w+extra,0x042aff,.12*light);
+                c.stroke(p,12*w+extra,0x063cff,.31*light);
+                c.stroke(p,core+2.1*w+extra,0x105fff,.68*light);
+                c.stroke(p,core+1.3*w+.68*extra,0x429cff,.67*light);
+                c.stroke(p,core+.43*extra,0xb0deff,.62*light);
                 c.stroke(p,core,0xffffff,std::min(1.,1.45*light));
             }
-            c.glow({0,0},radius*.21,0x73caff,light);
+            c.glow({0,0},radius*.21*center.extent,0x73caff,light);
         }
         if(sparkAge<.085)
             c.glow(polar(contact,radius),radius*.135,0xffffff,std::exp(-sparkAge*35)*.8);
