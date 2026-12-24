@@ -1,5 +1,8 @@
 #include <QPixmap>
 #include "visual.h"
+#include "milkdrop.h"
+#include "milk_order.h"
+#include <QPointer>
 #include "crawler_scene.h"
 #include "golden_torus_scene.h"
 #include "idle_monitor.h"
@@ -69,6 +72,9 @@ struct Preferences {
     int switchSeconds = 60;
     bool rotate = false;
     bool detectGamepad = true;
+    bool useMilk = false;
+    QString milkFolder = Milk::defaultFolder();
+    QString milkPreset;
 
     static Preferences load() {
         QSettings settings;
@@ -79,7 +85,10 @@ struct Preferences {
             settings.value("reactToAudio", false).toBool(),
             std::clamp(settings.value("switchSeconds", 60).toInt(), 1, 3600),
             settings.value("rotate", false).toBool(),
-            settings.value("detectGamepad", true).toBool()
+            settings.value("detectGamepad", true).toBool(),
+            settings.value("milk/enabled", false).toBool(),
+            settings.value("milk/folder", Milk::defaultFolder()).toString(),
+            settings.value("milk/preset").toString()
         };
     }
 
@@ -92,6 +101,11 @@ struct Preferences {
         settings.setValue("rotate", rotate);
         settings.setValue("detectGamepad", detectGamepad);
         settings.setValue("reactToAudio", reactToAudio);
+#ifdef SKREENSAVER_PROJECTM
+        settings.setValue("milk/enabled",useMilk);
+        settings.setValue("milk/folder",milkFolder);
+        settings.setValue("milk/preset",milkPreset);
+#endif
         settings.sync();
         return settings.status() == QSettings::NoError;
     }
@@ -197,7 +211,7 @@ public:
         connect(&gamepadDelay_, &QTimer::timeout, this, &Saver::maybeStartIdleSaver);
         connect(&gamepad_, &GamepadMonitor::activity, this, [this] {
             lastGamepadActivity_.restart();
-            if (!windows_.empty())
+            if (running())
                 stop();
             if (desktopIdle_)
                 maybeStartIdleSaver();
@@ -224,6 +238,16 @@ public:
         connect(qApp, &QGuiApplication::screenRemoved, this, [this] { stop(); });
         connect(qApp, &QGuiApplication::screenAdded, this, [this] { stop(); });
         connect(&rotation_, &QTimer::timeout, this, [this] {
+#ifdef SKREENSAVER_PROJECTM
+            if (!milkWindows_.empty()) {
+                const int n=int(playlist_.size());
+                if (n>1) {
+                    milkIndex_=milkOrder_.next();
+                    for (auto &window:milkWindows_) window->load(playlist_.at(milkIndex_));
+                }
+                return;
+            }
+#endif
             const int count = int(Visual::names().size());
             currentEffect_ = (currentEffect_ + 1 + QRandomGenerator::global()->bounded(count-1)) % count;
             for (auto &window : windows_)
@@ -231,6 +255,9 @@ public:
         });
         connect(&animation_, &QTimer::timeout, this, [this] {
             const PlaybackLevels levels = audio_.levels();
+#ifdef SKREENSAVER_PROJECTM
+            for (auto &window:milkWindows_) window->audio(levels.waveform);
+#endif
             for (auto &window : windows_)
                 window->usePlayback(levels);
         });
@@ -299,7 +326,13 @@ public slots:
             gamepadOption_ = new QCheckBox("Detect gamepad activity");
             gamepadOption_->setChecked(preferences_.detectGamepad);
             form->addRow(gamepadOption_);
-			layout->addLayout(form);
+            auto *columns = new QHBoxLayout;
+            columns->addLayout(form);
+            milk_ = new Milk::Panel(preferences_.useMilk,preferences_.milkFolder,preferences_.milkPreset);
+            columns->addWidget(milk_);
+            preset_->setDisabled(milk_->isChecked());
+            connect(milk_,&QGroupBox::toggled,preset_,&QWidget::setDisabled);
+            layout->addLayout(columns);
             layout->addWidget(status_);
             auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Close);
             auto *apply = buttons->button(QDialogButtonBox::Apply);
@@ -367,11 +400,15 @@ private:
         return {enabled_->isChecked(), delay_->value(),
                 preset_->currentIndex() == preset_->count()-1 ? Random : preset_->currentIndex(),
                 playback_->isChecked(), interval_->value(), rotate_->isChecked(),
-                gamepadOption_->isChecked()};
+                gamepadOption_->isChecked(),milk_->isChecked(),milk_->folder(),milk_->preset()};
     }
 
     void apply() {
         const auto next = draft();
+        if (next.useMilk && milk_->catalog().isEmpty()) {
+            QMessageBox::information(settings_, "MilkDrop", "Select a folder containing .milk presets.");
+            return;
+        }
         if (!configureAutostart(next.enabled)) {
             QMessageBox::warning(settings_, "Skreensaver", "Could not save the autostart settings.");
             return;
@@ -408,7 +445,7 @@ private:
                 return;
             }
         }
-        if (windows_.empty() && plasmaUnlocked())
+        if (!running() && plasmaUnlocked())
             start(preferences_, false);
     }
 
@@ -428,6 +465,13 @@ private:
         status_->setVisible(!notices.isEmpty());
     }
 
+    bool running() const {
+#ifdef SKREENSAVER_PROJECTM
+        if (!milkWindows_.empty()) return true;
+#endif
+        return !windows_.empty();
+    }
+
     void start(const Preferences &options, bool preview) {
         auto screens = QGuiApplication::screens();
         if (preview) {
@@ -441,11 +485,43 @@ private:
         }
         if (screens.isEmpty())
             return;
+#ifdef SKREENSAVER_PROJECTM
+        if (options.useMilk) {
+            playlist_ = milk_ && milk_->folder()==options.milkFolder
+                ? milk_->catalog() : Milk::scan(options.milkFolder);
+            if (playlist_.isEmpty() && preview) {
+                QMessageBox::information(settings_,"MilkDrop","Select a folder containing .milk presets and click Refresh.");
+                return;
+            }
+            milkIndex_=milkOrder_.start(int(playlist_.size()),int(playlist_.indexOf(options.milkPreset)));
+        }
+#endif
         preview_ = preview;
         renderProblem_ = false;
         const auto preset = options.preset == Random
             ? QRandomGenerator::global()->bounded(int(Visual::names().size())) : options.preset;
         for (auto *screen : screens) {
+#ifdef SKREENSAVER_PROJECTM
+            if (options.useMilk && !playlist_.isEmpty()) {
+                auto window=std::make_unique<Milk::Window>(options.milkFolder,playlist_.at(milkIndex_),preview);
+                auto *source=window.get();
+                const QPointer<Milk::Window> guard(source);
+                connect(source,&Milk::Window::dismiss,this,[this,guard]{if (guard) stop();},Qt::QueuedConnection);
+                connect(source,&Milk::Window::problem,this,[this,guard](const QString &message){
+                    if (!guard) return;
+                    const bool notify=preview_;
+                    qWarning() << "MilkDrop:" << message;
+                    stop();
+                    if (notify) QMessageBox::warning(settings_,"MilkDrop",message);
+                },Qt::QueuedConnection);
+                window->setScreen(screen);
+                window->setGeometry(screen->geometry());
+                window->showFullScreen();
+                if (preview) window->requestActivate();
+                milkWindows_.push_back(std::move(window));
+                continue;
+            }
+#endif
             auto window = std::make_unique<SaverWindow>(preset, preview);
             auto *source = window.get();
             connect(source, &SaverWindow::dismissed, this, [this] { stop(); }, Qt::QueuedConnection);
@@ -472,6 +548,10 @@ private:
     void stop() {
         rotation_.stop();
         animation_.stop();
+#ifdef SKREENSAVER_PROJECTM
+        milkWindows_.clear();
+        playlist_.clear();
+#endif
         windows_.clear();
         audio_.stop();
         preview_ = false;
@@ -492,6 +572,13 @@ private:
     QSpinBox *interval_ = nullptr;
     bool preview_ = false;
     bool renderProblem_ = false;
+    Milk::Panel *milk_ = nullptr;
+#ifdef SKREENSAVER_PROJECTM
+    std::vector<std::unique_ptr<Milk::Window>> milkWindows_;
+    QStringList playlist_;
+    int milkIndex_=0;
+    Milk::Order milkOrder_;
+#endif
     std::vector<std::unique_ptr<SaverWindow>> windows_;
     std::unique_ptr<QDialog> settingsOwner_;
     QDialog *settings_ = nullptr;

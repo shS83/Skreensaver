@@ -59,3 +59,26 @@ Enable **React to system audio** and start Preview while audio plays on the defa
 ### Gamepad activity
 
 Enabled by default, **Detect gamepad activity** prevents automatic activation until the full idle timeout has elapsed since the last controller input. Buttons, sticks and triggers are monitored in the background, including held inputs; a 15% analog deadzone filters stick drift. Controller activity dismisses an active saver. USB/Bluetooth hotplug and multiple SDL-mapped controllers are supported. Windows UCRT64 builds require `mingw-w64-ucrt-x86_64-sdl3`. Linux requires access to the controller input devices through the normal desktop session permissions.
+
+## MilkDrop presets (optional)
+
+Install projectM 4 before configuring the build. On Arch Linux:
+
+```bash
+sudo pacman -S --needed libprojectm
+git clone --depth 1 https://github.com/projectM-visualizer/presets-cream-of-the-crop.git "$HOME/MilkDrop"
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/skreensaver
+```
+
+Look for **MilkDrop enabled** at configure time. On Windows, point CMake at the projectM 4 development package with CMAKE_PREFIX_PATH and include its runtime DLLs alongside the executable. Use -DSKREENSAVER_MILKDROP=OFF for a build without projectM.
+
+Choose **Enable MilkDrop visualizers** on the right, then **Preset folder…** and select the folder containing your .milk files. Subfolders are included. Put optional external textures under textures/ in that folder. Use **Refresh** after adding files. Presets and textures are separate downloads. Compatibility depends on projectM. MilkDrop3 double presets are unsupported.
+
+Search by name or subfolder. Choose an initial preset or Random. The search narrows the dropdown only. **Switch visualizers automatically** shuffles the whole folder once per cycle using the usual interval. **React to system audio** feeds the captured waveform to projectM. Use Preview and Esc to test, then Apply to save. Uncheck MilkDrop to return to the built-in visualizers.
+
+Run the standalone shuffle test with:
+```bash
+g++ -std=c++20 tests/milk_order.cpp -o /tmp/skreensaver-order-test && /tmp/skreensaver-order-test
+```
