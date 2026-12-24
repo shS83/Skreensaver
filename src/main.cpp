@@ -501,6 +501,9 @@ private:
                 return;
             }
             activeFolder_=options.milkFolder;
+            browseList_=preview && milk_ && milk_->folder()==activeFolder_
+                ? milk_->visiblePresets() : playlist_;
+            if (browseList_.isEmpty()) browseList_=playlist_;
         }
 #endif
         preview_ = preview;
@@ -540,6 +543,22 @@ private:
                 auto window=std::make_unique<Milk::Window>(activeFolder_,playlist_.at(preset-builtinCount_),preview);
                 auto *source=window.get();
                 const QPointer<Milk::Window> guard(source);
+                window->setNameVisible(showMilkName_);
+                connect(source,&Milk::Window::toggleName,this,[this]{
+                    showMilkName_=!showMilkName_;
+                    for (auto &w:milkWindows_) w->setNameVisible(showMilkName_);
+                });
+                connect(source,&Milk::Window::browse,this,[this](int delta){
+                    if (browseList_.isEmpty()) return;
+                    const int index=currentEffect_-builtinCount_;
+                    const int at=int(browseList_.indexOf(playlist_.value(index)));
+                    const int n=int(browseList_.size());
+                    const int next=at<0 ? (delta>0?0:n-1) : (at+delta+n)%n;
+                    const QString &path=browseList_.at(next);
+                    currentEffect_=builtinCount_+int(playlist_.indexOf(path));
+                    for (auto &w:milkWindows_) w->load(path);
+                    if (rotation_.isActive()) rotation_.start();
+                });
                 connect(source,&Milk::Window::dismiss,this,[this,guard]{if (guard) stop();},Qt::QueuedConnection);
                 connect(source,&Milk::Window::problem,this,[this,guard](const QString &message){
                     if (!guard) return;
@@ -580,6 +599,7 @@ private:
 #ifdef SKREENSAVER_PROJECTM
         milkWindows_.clear();
         playlist_.clear();
+        browseList_.clear();
         activeScreens_.clear();
 #endif
         windows_.clear();
@@ -605,7 +625,8 @@ private:
     Milk::Panel *milk_ = nullptr;
 #ifdef SKREENSAVER_PROJECTM
     std::vector<std::unique_ptr<Milk::Window>> milkWindows_;
-    QStringList playlist_;
+    QStringList playlist_,browseList_;
+    bool showMilkName_=false;
     const int builtinCount_=int(Visual::names().size());
     QList<QScreen*> activeScreens_;
     QString activeFolder_;

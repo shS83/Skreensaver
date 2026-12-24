@@ -94,12 +94,21 @@ public:
     }
     QString folder() const { return root; }
     QString preset() const { return presets->currentData().toString(); }
+    QStringList visiblePresets() const {
+        QStringList result;
+        for (int i=1;i<presets->count();++i) result.append(presets->itemData(i).toString());
+        return result;
+    }
     const QStringList &catalog() const { return files; }
 };
 }
 
 #ifdef SKREENSAVER_PROJECTM
 #include <QOpenGLWindow>
+#include <QOpenGLPaintDevice>
+#include <QPainter>
+#include <QScreen>
+#include <QSurfaceFormat>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QDebug>
@@ -119,6 +128,8 @@ class Window final : public QOpenGLWindow {
     int probeFrames=0;
     float peak=0;
     bool preview;
+    bool showName=false;
+    QSize pixels;
     QVector<float> pcm;
     QTimer repaintTimer;
     static void failed(const char* file,const char *message,void *data) {
@@ -129,6 +140,9 @@ class Window final : public QOpenGLWindow {
 public:
     Window(QString root, QString file, bool testing)
         : folder(std::move(root)), nextPreset(std::move(file)), preview(testing) {
+        auto fmt=QSurfaceFormat::defaultFormat();
+        fmt.setAlphaBufferSize(0);
+        setFormat(fmt);
         setFlags(Qt::Window | Qt::FramelessWindowHint);
         setCursor(QCursor(Qt::BlankCursor));
         repaintTimer.setTimerType(Qt::PreciseTimer);
@@ -142,16 +156,20 @@ public:
             doneCurrent();
         }
     }
+    void setNameVisible(bool on) { showName=on; update(); }
     void load(const QString &path) { nextPreset=path; update(); }
     void audio(const QVector<float> &samples) { pcm=samples; }
 signals:
     void dismiss();
+    void browse(int delta);
+    void toggleName();
     void problem(QString message);
 protected:
     void initializeGL() override {
         auto *gl=context()->functions();
         qInfo() << "MilkDrop GL" << reinterpret_cast<const char*>(gl->glGetString(GL_VERSION))
                 << reinterpret_cast<const char*>(gl->glGetString(GL_RENDERER));
+        pixels=QSize();
         engine=projectm_create();
         if (!engine) { emit problem("Could not initialize projectM 4"); return; }
         projectm_set_preset_switch_failed_event_callback(engine,failed,this);
@@ -171,12 +189,20 @@ protected:
         projectm_set_texture_search_paths(engine,paths,textures.isEmpty()?1:2);
         repaintTimer.start(16);
     }
-    void resizeGL(int,int) override {
-        if (engine) projectm_set_window_size(engine,qMax(1,qRound(width()*QWindow::devicePixelRatio())),
-                                                   qMax(1,qRound(height()*QWindow::devicePixelRatio())));
-    }
     void paintGL() override {
-        if (!engine) return;
+        if (!engine || !isExposed() || size().isEmpty()) return;
+        const qreal ratio=QWindow::devicePixelRatio();
+        const QSize target=size()*ratio;
+        auto *gl=context()->functions();
+        const GLuint output=defaultFramebufferObject();
+        gl->glBindFramebuffer(GL_FRAMEBUFFER,output);
+        gl->glViewport(0,0,target.width(),target.height());
+        if (pixels!=target) {
+            pixels=target;
+            projectm_set_window_size(engine,pixels.width(),pixels.height());
+            qInfo() << "MilkDrop output" << pixels << "FBO" << output
+                    << "alpha bits" << context()->format().alphaBufferSize();
+        }
         if (!nextPreset.isEmpty()) {
             activePreset=nextPreset;
             qInfo() << "MilkDrop preset:" << activePreset << "surface" << size() << "DPR" << QWindow::devicePixelRatio();
@@ -193,11 +219,55 @@ protected:
             pcm.clear();
         }
         projectm_opengl_render_frame(engine);
+        // Keep preset blending intact. Only the presented frame must be opaque.
+        gl->glBindFramebuffer(GL_FRAMEBUFFER,output);
+        gl->glViewport(0,0,pixels.width(),pixels.height());
+        if (showName) {
+            QOpenGLPaintDevice device(pixels);
+            device.setDevicePixelRatio(ratio);
+            QPainter painter(&device);
+            QFont font=painter.font();
+            font.setPixelSize(18);
+            font.setBold(true);
+            painter.setFont(font);
+            const auto label=painter.fontMetrics().elidedText(
+                QDir(folder).relativeFilePath(activePreset).chopped(5),
+                Qt::ElideMiddle,qMax(1,width()-64));
+            const int w=painter.fontMetrics().horizontalAdvance(label)+32;
+            const QRect box((width()-w)/2,16,w,painter.fontMetrics().height()+16);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(0,0,0,185));
+            painter.drawRoundedRect(box,8,8);
+            painter.setPen(Qt::white);
+            painter.drawText(box,Qt::AlignCenter,label);
+        }
+        gl->glBindFramebuffer(GL_FRAMEBUFFER,output);
+        gl->glDisable(GL_SCISSOR_TEST);
+        gl->glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_TRUE);
+        gl->glClearColor(0,0,0,1);
+        gl->glClear(GL_COLOR_BUFFER_BIT);
+        gl->glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+        gl->glClearColor(0,0,0,0);
+        gl->glDisable(GL_BLEND);
         if (probeFrames>0 && --probeFrames==0)
             qInfo() << "MilkDrop PCM peak (first 90 frames):" << peak;
     }
     void keyPressEvent(QKeyEvent *event) override {
-        if (!preview || event->key()==Qt::Key_Escape) emit dismiss();
+        if (!preview || event->key()==Qt::Key_Escape) { emit dismiss(); return; }
+        if (event->isAutoRepeat()) return;
+        switch (event->key()) {
+        case Qt::Key_Left: emit browse(-1); break;
+        case Qt::Key_Right: emit browse(1); break;
+        case Qt::Key_N: emit toggleName(); break;
+        case Qt::Key_F11:
+            if (windowState()==Qt::WindowFullScreen) {
+                const QRect area=screen()->availableGeometry();
+                showNormal();
+                resize(area.size()*.8);
+            } else showFullScreen();
+            break;
+        default: QOpenGLWindow::keyPressEvent(event);
+        }
     }
     void mousePressEvent(QMouseEvent *) override { if (!preview) emit dismiss(); }
     void closeEvent(QCloseEvent *event) override {

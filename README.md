@@ -83,3 +83,11 @@ Run the standalone shuffle test with:
 ```bash
 g++ -std=c++20 tests/milk_order.cpp -o /tmp/skreensaver-order-test && /tmp/skreensaver-order-test
 ```
+
+### MilkDrop preview keys
+
+- Left and Right step through the preset dropdown in order, wrapping at either end. A search limits manual browsing to matching entries. A manual step restarts the switch timer without reshuffling the automatic cycle.
+- N toggles the preset name at the top. The choice lasts until you toggle it again or quit Skreensaver.
+- F11 toggles between fullscreen and a smaller window. Esc closes Preview.
+
+These shortcuts apply while a MilkDrop preset is on screen in Preview. In an idle session, a key still dismisses the screensaver.
