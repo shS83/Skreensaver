@@ -104,6 +104,8 @@ public:
 }
 
 #ifdef SKREENSAVER_PROJECTM
+#include <QFile>
+#include "milk_compat.h"
 #include <QOpenGLWindow>
 #include <QOpenGLPaintDevice>
 #include <QPainter>
@@ -125,6 +127,7 @@ class Window final : public QOpenGLWindow {
     Q_OBJECT
     projectm_handle engine = nullptr;
     QString folder, nextPreset, activePreset;
+    QString loadError;
     int probeFrames=0;
     float peak=0;
     bool preview;
@@ -135,7 +138,8 @@ class Window final : public QOpenGLWindow {
     static void failed(const char* file,const char *message,void *data) {
         auto *window = static_cast<Window*>(data);
         const QString path=file && *file ? QString::fromUtf8(file) : window->activePreset;
-        emit window->problem(path+"\n"+(message ? QString::fromUtf8(message) : QStringLiteral("Preset failed")));
+        window->loadError=message && *message ? QString::fromUtf8(message) : QStringLiteral("Preset failed");
+        qWarning() << "MilkDrop load failed:" << path << window->loadError;
     }
 public:
     Window(QString root, QString file, bool testing)
@@ -210,7 +214,20 @@ protected:
             peak=0;
             const auto path=nextPreset.toUtf8();
             nextPreset.clear();
+            loadError.clear();
             projectm_load_preset_file(engine,path.constData(),false);
+            if (!loadError.isEmpty()) {
+                QFile input(activePreset);
+                if (input.open(QIODevice::ReadOnly) && input.size()<=4*1024*1024) {
+                    auto data=input.readAll().toStdString();
+                    if (repairLegacyCode(data)) {
+                        loadError.clear();
+                        projectm_load_preset_data(engine,data.c_str(),false);
+                        if (loadError.isEmpty())
+                            qInfo() << "MilkDrop compatibility retry succeeded:" << activePreset;
+                    }
+                }
+            }
         }
         if (!pcm.isEmpty()) {
             if (probeFrames>0)
@@ -222,7 +239,7 @@ protected:
         // Keep preset blending intact. Only the presented frame must be opaque.
         gl->glBindFramebuffer(GL_FRAMEBUFFER,output);
         gl->glViewport(0,0,pixels.width(),pixels.height());
-        if (showName) {
+        if (showName || (preview && !loadError.isEmpty())) {
             QOpenGLPaintDevice device(pixels);
             device.setDevicePixelRatio(ratio);
             QPainter painter(&device);
@@ -231,6 +248,7 @@ protected:
             font.setBold(true);
             painter.setFont(font);
             const auto label=painter.fontMetrics().elidedText(
+                (loadError.isEmpty() ? QString() : QStringLiteral("Load failed • ")) +
                 QDir(folder).relativeFilePath(activePreset).chopped(5),
                 Qt::ElideMiddle,qMax(1,width()-64));
             const int w=painter.fontMetrics().horizontalAdvance(label)+32;
