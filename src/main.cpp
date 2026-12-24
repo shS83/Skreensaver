@@ -51,6 +51,7 @@
 #endif
 #include <algorithm>
 #include <cmath>
+#include <clocale>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -630,6 +631,10 @@ int main(int argc, char **argv) {
     QSurfaceFormat::setDefaultFormat(format);
 
     QApplication app(argc, argv);
+#ifdef SKREENSAVER_PROJECTM
+    // Keep decimal points in preset equations independent of the desktop locale.
+    std::setlocale(LC_NUMERIC, "C");
+#endif
     app.setOrganizationName("Skreensaver");
     app.setApplicationName("Skreensaver");
     app.setDesktopFileName("skreensaver");

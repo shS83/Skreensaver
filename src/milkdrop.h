@@ -100,6 +100,11 @@ public:
 
 #ifdef SKREENSAVER_PROJECTM
 #include <QOpenGLWindow>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
+#include <QDebug>
+#include <cmath>
+#include <algorithm>
 #include <QKeyEvent>
 #include <QTimer>
 #include <projectM-4/projectM.h>
@@ -110,13 +115,16 @@ namespace Milk {
 class Window final : public QOpenGLWindow {
     Q_OBJECT
     projectm_handle engine = nullptr;
-    QString folder, nextPreset;
+    QString folder, nextPreset, activePreset;
+    int probeFrames=0;
+    float peak=0;
     bool preview;
     QVector<float> pcm;
     QTimer repaintTimer;
-    static void failed(const char*,const char *message,void *data) {
+    static void failed(const char* file,const char *message,void *data) {
         auto *window = static_cast<Window*>(data);
-        emit window->problem(message ? QString::fromUtf8(message) : QStringLiteral("Preset failed"));
+        const QString path=file && *file ? QString::fromUtf8(file) : window->activePreset;
+        emit window->problem(path+"\n"+(message ? QString::fromUtf8(message) : QStringLiteral("Preset failed")));
     }
 public:
     Window(QString root, QString file, bool testing)
@@ -141,14 +149,26 @@ signals:
     void problem(QString message);
 protected:
     void initializeGL() override {
+        auto *gl=context()->functions();
+        qInfo() << "MilkDrop GL" << reinterpret_cast<const char*>(gl->glGetString(GL_VERSION))
+                << reinterpret_cast<const char*>(gl->glGetString(GL_RENDERER));
         engine=projectm_create();
         if (!engine) { emit problem("Could not initialize projectM 4"); return; }
         projectm_set_preset_switch_failed_event_callback(engine,failed,this);
         projectm_set_preset_locked(engine,true);
         projectm_set_hard_cut_enabled(engine,false);
-        const QByteArray textures=(folder+"/textures").toUtf8(), root=folder.toUtf8();
-        const char *paths[]={textures.constData(),root.constData()};
-        projectm_set_texture_search_paths(engine,paths,2);
+        const QByteArray root=folder.toUtf8();
+        QByteArray textures;
+        for (const QString &name : {QStringLiteral("textures"),QStringLiteral("Textures")}) {
+            const QString path=QDir(folder).filePath(name);
+            if (QDir(path).exists()) { textures=path.toUtf8(); break; }
+        }
+        if (textures.isEmpty())
+            qWarning() << "MilkDrop: no textures/ folder in" << folder;
+        else
+            qInfo() << "MilkDrop textures:" << textures;
+        const char *paths[]={root.constData(),textures.constData()};
+        projectm_set_texture_search_paths(engine,paths,textures.isEmpty()?1:2);
         repaintTimer.start(16);
     }
     void resizeGL(int,int) override {
@@ -158,15 +178,23 @@ protected:
     void paintGL() override {
         if (!engine) return;
         if (!nextPreset.isEmpty()) {
+            activePreset=nextPreset;
+            qInfo() << "MilkDrop preset:" << activePreset << "surface" << size() << "DPR" << QWindow::devicePixelRatio();
+            probeFrames=90;
+            peak=0;
             const auto path=nextPreset.toUtf8();
             nextPreset.clear();
             projectm_load_preset_file(engine,path.constData(),false);
         }
         if (!pcm.isEmpty()) {
+            if (probeFrames>0)
+                for (float sample : std::as_const(pcm)) peak=std::max(peak,std::abs(sample));
             projectm_pcm_add_float(engine,pcm.constData(),static_cast<unsigned>(pcm.size()),PROJECTM_MONO);
             pcm.clear();
         }
         projectm_opengl_render_frame(engine);
+        if (probeFrames>0 && --probeFrames==0)
+            qInfo() << "MilkDrop PCM peak (first 90 frames):" << peak;
     }
     void keyPressEvent(QKeyEvent *event) override {
         if (!preview || event->key()==Qt::Key_Escape) emit dismiss();

@@ -67,6 +67,7 @@ Install projectM 4 before configuring the build. On Arch Linux:
 ```bash
 sudo pacman -S --needed libprojectm
 git clone --depth 1 https://github.com/projectM-visualizer/presets-cream-of-the-crop.git "$HOME/MilkDrop"
+git clone --depth 1 https://github.com/projectM-visualizer/presets-milkdrop-texture-pack.git "$HOME/MilkDrop/textures"
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ./build/skreensaver
