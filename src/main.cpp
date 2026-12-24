@@ -239,12 +239,17 @@ public:
         connect(qApp, &QGuiApplication::screenAdded, this, [this] { stop(); });
         connect(&rotation_, &QTimer::timeout, this, [this] {
 #ifdef SKREENSAVER_PROJECTM
-            if (!milkWindows_.empty()) {
-                const int n=int(playlist_.size());
-                if (n>1) {
-                    milkIndex_=milkOrder_.next();
-                    for (auto &window:milkWindows_) window->load(playlist_.at(milkIndex_));
+            if (!playlist_.isEmpty()) {
+                const int next=milkOrder_.next();
+                if (next<builtinCount_ && !windows_.empty()) {
+                    for (auto &window:windows_) window->setEffect(next);
+                } else if (next>=builtinCount_ && !milkWindows_.empty()) {
+                    for (auto &window:milkWindows_) window->load(playlist_.at(next-builtinCount_));
+                } else {
+                    // Switch GL surface types without interrupting capture or timers.
+                    openWindows(activeScreens_,next,preview_);
                 }
+                currentEffect_=next;
                 return;
             }
 #endif
@@ -473,6 +478,7 @@ private:
     }
 
     void start(const Preferences &options, bool preview) {
+        if (running()) stop();
         auto screens = QGuiApplication::screens();
         if (preview) {
             auto *screen = settings_ && settings_->isVisible()
@@ -493,17 +499,44 @@ private:
                 QMessageBox::information(settings_,"MilkDrop","Select a folder containing .milk presets and click Refresh.");
                 return;
             }
-            milkIndex_=milkOrder_.start(int(playlist_.size()),int(playlist_.indexOf(options.milkPreset)));
+            activeFolder_=options.milkFolder;
         }
 #endif
         preview_ = preview;
         renderProblem_ = false;
-        const auto preset = options.preset == Random
+        int preset = options.preset == Random
             ? QRandomGenerator::global()->bounded(int(Visual::names().size())) : options.preset;
+#ifdef SKREENSAVER_PROJECTM
+        activeScreens_=screens;
+        if (!playlist_.isEmpty()) {
+            // Built-ins occupy [0, builtinCount_); files follow in catalog order.
+            const int selected=int(playlist_.indexOf(options.milkPreset));
+            const int n=int(playlist_.size());
+            if (options.rotate)
+                preset=milkOrder_.start(builtinCount_+n,selected<0?-1:builtinCount_+selected);
+            else
+                preset=builtinCount_+(selected<0?QRandomGenerator::global()->bounded(n):selected);
+        }
+#endif
+        openWindows(screens,preset,preview);
+        if (options.reactToAudio && PlaybackAudio::available())
+            audio_.start();
+        currentEffect_ = preset;
+        if (options.rotate)
+            rotation_.start(options.switchSeconds * 1000);
+        animation_.setTimerType(Qt::PreciseTimer);
+        animation_.start(10);
+    }
+
+    void openWindows(const QList<QScreen*> &screens, int preset, bool preview) {
+        windows_.clear();
+#ifdef SKREENSAVER_PROJECTM
+        milkWindows_.clear();
+#endif
         for (auto *screen : screens) {
 #ifdef SKREENSAVER_PROJECTM
-            if (options.useMilk && !playlist_.isEmpty()) {
-                auto window=std::make_unique<Milk::Window>(options.milkFolder,playlist_.at(milkIndex_),preview);
+            if (!playlist_.isEmpty() && preset>=builtinCount_) {
+                auto window=std::make_unique<Milk::Window>(activeFolder_,playlist_.at(preset-builtinCount_),preview);
                 auto *source=window.get();
                 const QPointer<Milk::Window> guard(source);
                 connect(source,&Milk::Window::dismiss,this,[this,guard]{if (guard) stop();},Qt::QueuedConnection);
@@ -524,8 +557,10 @@ private:
 #endif
             auto window = std::make_unique<SaverWindow>(preset, preview);
             auto *source = window.get();
-            connect(source, &SaverWindow::dismissed, this, [this] { stop(); }, Qt::QueuedConnection);
-            connect(source, &SaverWindow::renderFailed, this, [this] {
+            const QPointer<SaverWindow> guard(source);
+            connect(source, &SaverWindow::dismissed, this, [this,guard] { if (guard) stop(); }, Qt::QueuedConnection);
+            connect(source, &SaverWindow::renderFailed, this, [this,guard] {
+                if (!guard) return;
                 stop();
                 renderProblem_ = true;
                 updateStatus();
@@ -536,13 +571,6 @@ private:
                 window->activateWindow();
             windows_.push_back(std::move(window));
         }
-        if (options.reactToAudio && PlaybackAudio::available())
-            audio_.start();
-        currentEffect_ = preset;
-        if (options.rotate)
-            rotation_.start(options.switchSeconds * 1000);
-        animation_.setTimerType(Qt::PreciseTimer);
-        animation_.start(10);
     }
 
     void stop() {
@@ -551,6 +579,7 @@ private:
 #ifdef SKREENSAVER_PROJECTM
         milkWindows_.clear();
         playlist_.clear();
+        activeScreens_.clear();
 #endif
         windows_.clear();
         audio_.stop();
@@ -576,7 +605,9 @@ private:
 #ifdef SKREENSAVER_PROJECTM
     std::vector<std::unique_ptr<Milk::Window>> milkWindows_;
     QStringList playlist_;
-    int milkIndex_=0;
+    const int builtinCount_=int(Visual::names().size());
+    QList<QScreen*> activeScreens_;
+    QString activeFolder_;
     Milk::Order milkOrder_;
 #endif
     std::vector<std::unique_ptr<SaverWindow>> windows_;

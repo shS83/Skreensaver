@@ -76,7 +76,7 @@ Look for **MilkDrop enabled** at configure time. On Windows, point CMake at the 
 
 Choose **Enable MilkDrop visualizers** on the right, then **Preset folder…** and select the folder containing your .milk files. Subfolders are included. Put optional external textures under textures/ in that folder. Use **Refresh** after adding files. Presets and textures are separate downloads. Compatibility depends on projectM. MilkDrop3 double presets are unsupported.
 
-Search by name or subfolder. Choose an initial preset or Random. The search narrows the dropdown only. **Switch visualizers automatically** shuffles the whole folder once per cycle using the usual interval. **React to system audio** feeds the captured waveform to projectM. Use Preview and Esc to test, then Apply to save. Uncheck MilkDrop to return to the built-in visualizers.
+Search by name or subfolder. Choose an initial preset or Random. The search narrows the dropdown only. **Switch visualizers automatically** shuffles all built-in visualizers (including Arcstorm) and all presets together, once per cycle. A selected .milk preset starts the cycle. Random can start with either kind. With switching off, the MilkDrop dropdown controls playback exclusively. **React to system audio** feeds the captured waveform to projectM. Use Preview and Esc to test, then Apply to save. Uncheck MilkDrop to return to the built-in visualizers.
 
 Run the standalone shuffle test with:
 ```bash

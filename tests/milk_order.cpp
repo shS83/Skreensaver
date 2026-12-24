@@ -4,7 +4,7 @@
 int main(){
  Milk::Order order;
  assert(order.start(0,-1)==-1 && order.next()==-1);
- for(int n:{1,2,500,9795}){
+ for(int n:{1,2,500,9795,19+500,19+9795}){
  int x=order.start(n,n-1);
  assert(x==n-1);
  for(int round=0;round<10;round++){
