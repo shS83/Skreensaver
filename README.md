@@ -91,3 +91,39 @@ g++ -std=c++20 tests/milk_order.cpp -o /tmp/skreensaver-order-test && /tmp/skree
 - F11 toggles between fullscreen and a smaller window. Esc closes Preview.
 
 These shortcuts apply while a MilkDrop preset is on screen in Preview. In an idle session, a key still dismisses the screensaver.
+
+## Release packages with projectM
+
+Both release scripts require dynamic projectM 4. Install libprojectm on Arch or
+run the following in MSYS2 UCRT64 on the Windows build machine, in addition to
+the regular Qt, SDL, CMake, ZIP and Inno Setup 7 build tools.
+
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-libprojectm mingw-w64-ucrt-x86_64-binutils
+./dist-windows.sh
+```
+
+For Windows users, distribute the x64-setup.exe in dist-windows. The installer
+and portable ZIP include the engine and the Skreensaver Aurora starter preset.
+The optional download task in Setup fetches Cream of the Crop and the MilkDrop
+texture pack directly from pinned projectM repositories on GitHub. Leave the
+task unchecked for offline installation. In Settings, check Enable MilkDrop
+visualizers, then Preview or Apply. An existing preset folder preference wins.
+The installer uses estimated disk space for the two optional downloads.
+
+On Linux, run ./dist-linux.sh. The Arch package depends on libprojectm.
+The AppImage and portable archive include the library. All formats include
+the starter preset. VERSION supplies the default package and About version.
+
+For extra files you have permission to redistribute, set WITH_PRESETS=1 and
+PRESETS_DIR to a dedicated directory containing .milk files, a textures/
+subfolder and applicable notices. The scripts skip hidden files and symlinks.
+
+```bash
+WITH_PRESETS=1 PRESETS_DIR="$HOME/MyLicensedPresets" ./dist-linux.sh
+WITH_PRESETS=1 PRESETS_DIR="$HOME/MyLicensedPresets" ./dist-windows.sh
+```
+
+Linux writes a separate presets tar.zst. Extract it and choose the resulting
+MilkDrop folder. Windows includes these files in both payloads and creates
+a separate presets ZIP. No external collection is redistributed by default.

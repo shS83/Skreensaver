@@ -88,7 +88,7 @@ struct Preferences {
             settings.value("rotate", false).toBool(),
             settings.value("detectGamepad", true).toBool(),
             settings.value("milk/enabled", false).toBool(),
-            settings.value("milk/folder", Milk::defaultFolder()).toString(),
+            Milk::existingFolder(settings.value("milk/folder").toString()),
             settings.value("milk/preset").toString()
         };
     }
@@ -351,11 +351,11 @@ public slots:
 			    QMessageBox dialog(settings_);
 			    dialog.setWindowTitle("About Skreensaver");
 			    dialog.setTextFormat(Qt::PlainText);
-			    dialog.setText("Skreensaver v1.2.1\n"
+			    dialog.setText("Skreensaver v" SKREENSAVER_VERSION "\n"
                    "Planning: shS\n"
                    "Coding: shS & Astra\n"
                    "Implementation: shS\n"
-                   "Compiled in Nov '26	-> Enjoy!");
+                   "Enjoy!");
 			    dialog.setStandardButtons(QMessageBox::Ok);
 			    dialog.exec();
 			});

@@ -4,7 +4,7 @@ set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 build_dir="${BUILD_DIR:-$project_dir/build/dist-linux}"
 dist_dir="${DIST_DIR:-$project_dir/dist-linux}"
-app_version="${APP_VERSION:-$(sed -n 's/^# Skreensaver //p' "$project_dir/README.md" | head -n 1)}"
+app_version="${APP_VERSION:-$(tr -d '\r\n' < "$project_dir/VERSION")}"
 machine_arch="$(uname -m)"
 
 die() {
@@ -12,7 +12,7 @@ die() {
     exit 1
 }
 
-[[ -n "$app_version" ]] || die "Could not read the version from README.md; set APP_VERSION explicitly."
+[[ -n "$app_version" ]] || die "Could not read the version from VERSION; set APP_VERSION explicitly."
 [[ "$app_version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || die "Unsupported version string: $app_version"
 
 case "$machine_arch" in
@@ -52,6 +52,8 @@ cleanup() {
     rm -rf -- "$work_dir"
 }
 trap cleanup EXIT
+source "$project_dir/packaging/presets.sh"
+stage_presets
 
 stage_dir="$work_dir/pkgroot"
 appdir="$work_dir/Skreensaver-${app_version}-${machine_arch}.AppDir"
@@ -61,7 +63,7 @@ plugin_path_dir="$work_dir/plugin-path"
 mkdir -p "$stage_dir" "$appdir" "$pkgbuild_dir" "$out_dir" "$plugin_path_dir"
 
 cmake -S "$project_dir" -B "$build_dir" \
-    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_BUILD_TYPE=Release -DSKREENSAVER_PACKAGE_VERSION="$app_version" -DSKREENSAVER_MILKDROP=ON -DSKREENSAVER_REQUIRE_PROJECTM=ON \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_BINDIR=bin \
     -DCMAKE_INSTALL_DATADIR=share
@@ -78,6 +80,11 @@ appimage_icon="$work_dir/skreensaver.png"
 "$image_magick_bin" "$icon_file" \
     -resize 512x512 -background none -gravity center \
     -extent 512x512 "$appimage_icon"
+
+projectm_soname="$(ldd "$binary" | awk '/libprojectM-4[.]so/ && $3 ~ /^\// {print $1}')"
+[[ -n "$projectm_soname" ]] || die "Expected dynamic linkage to libprojectM-4."
+install -m 0644 "$project_dir/presets/Skreensaver-Aurora.milk" "$pkgbuild_dir/"
+starter_sha="$(sha256sum "$pkgbuild_dir/Skreensaver-Aurora.milk" | awk '{print $1}')"
 
 # Build a standard Arch package from the just-built binary and generated desktop entry.
 install -m 0755 "$binary" "$pkgbuild_dir/skreensaver"
@@ -96,12 +103,13 @@ pkgdesc='Audio-reactive visual screensaver for KDE Plasma 6'
 arch=('${machine_arch}')
 license=('MIT')
 options=('!debug')
-depends=('glibc' 'gcc-libs' 'qt6-base' 'qt6-wayland' 'wayland' 'libglvnd' 'libpulse' 'sdl3')
+depends=('glibc' 'gcc-libs' 'qt6-base' 'qt6-wayland' 'wayland' 'libglvnd' 'libpulse' 'sdl3' 'libprojectm')
 optdepends=('pulse-native-provider: enable system audio capture')
-source=('skreensaver' 'skreensaver.desktop' 'README.md' 'LICENSE')
-sha256sums=('${binary_sha}' '${desktop_sha}' '${readme_sha}' '${license_sha}')
+source=('skreensaver' 'skreensaver.desktop' 'README.md' 'LICENSE' 'Skreensaver-Aurora.milk')
+sha256sums=('${binary_sha}' '${desktop_sha}' '${readme_sha}' '${license_sha}' '${starter_sha}')
 
 package() {
+    install -Dm644 "\$srcdir/Skreensaver-Aurora.milk" "\$pkgdir/usr/share/skreensaver/MilkDrop/Skreensaver-Aurora.milk"
     install -Dm755 "\$srcdir/skreensaver" "\$pkgdir/usr/bin/skreensaver"
     install -Dm644 "\$srcdir/skreensaver.desktop" "\$pkgdir/usr/share/applications/skreensaver.desktop"
     install -Dm644 "\$srcdir/README.md" "\$pkgdir/usr/share/doc/skreensaver/README.md"
@@ -208,6 +216,11 @@ export QMAKE="$qmake_wrapper"
     --plugin qt
 
 [[ -x "$appdir/AppRun" ]] || die "linuxdeploy did not create an executable AppRun."
+[[ -f "$appdir/usr/lib/$projectm_soname" ]] || die "linuxdeploy omitted $projectm_soname from AppDir."
+missing="$(LD_LIBRARY_PATH="$appdir/usr/lib" ldd "$appdir/usr/bin/skreensaver" | awk '/not found/')"
+[[ -z "$missing" ]] || die "Unresolved AppDir dependencies: $missing"
+mkdir -p "$appdir/usr/share/skreensaver"
+cp -R "$stage_dir/usr/share/skreensaver/MilkDrop" "$appdir/usr/share/skreensaver/"
 install -m 0644 "$project_dir/README.md" "$appdir/README.md"
 install -m 0644 "$project_dir/LICENSE" "$appdir/LICENSE"
 
@@ -218,6 +231,13 @@ chmod +x "$appimage_output"
 tar_output="$out_dir/skreensaver-${app_version}-${machine_arch}.tar.gz"
 tar -C "$work_dir" -czf "$tar_output" "$(basename -- "$appdir")"
 
+if [[ "${WITH_PRESETS:-0}" == 1 ]]; then
+    pack="skreensaver-presets-${app_version}.tar.zst"
+    tar --zstd -C "$work_dir" -cf "$out_dir/$pack" MilkDrop
+    tar --zstd -tf "$out_dir/$pack" >/dev/null
+    install -m 0644 "$out_dir/$pack" "$dist_dir/"
+    printf 'Created %s\n' "$pack"
+fi
 install -m 0644 "$arch_output" "$dist_dir/"
 install -m 0644 "$tar_output" "$dist_dir/"
 install -m 0755 "$appimage_output" "$dist_dir/"
