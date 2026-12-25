@@ -208,8 +208,8 @@ public:
             restartIdleTimer();
         });
         #endif
-        gamepadDelay_.setSingleShot(true);
-        connect(&gamepadDelay_, &QTimer::timeout, this, &Saver::maybeStartIdleSaver);
+        idleRetry_.setSingleShot(true);
+        connect(&idleRetry_, &QTimer::timeout, this, &Saver::maybeStartIdleSaver);
         connect(&gamepad_, &GamepadMonitor::activity, this, [this] {
             lastGamepadActivity_.restart();
             if (running())
@@ -223,14 +223,14 @@ public:
         });
         connect(&idle_, &IdleMonitor::resumed, this, [this] {
             desktopIdle_ = false;
-            gamepadDelay_.stop();
+            idleRetry_.stop();
             if (!preview_)
                 stop();
         });
         connect(&idle_, &IdleMonitor::availabilityChanged, this, [this] {
             if (!idle_.available()) {
                 desktopIdle_ = false;
-                gamepadDelay_.stop();
+                idleRetry_.stop();
                 if (!preview_)
                     stop();
             }
@@ -379,7 +379,7 @@ private slots:
     void lockChanged(bool active) {
         if (active) {
             desktopIdle_ = false;
-            gamepadDelay_.stop();
+            idleRetry_.stop();
             stop();
         } else
             restartIdleTimer();
@@ -433,26 +433,31 @@ private:
 
     void restartIdleTimer() {
         desktopIdle_ = false;
-        gamepadDelay_.stop();
+        idleRetry_.stop();
         lastGamepadActivity_.invalidate();
         gamepad_.setEnabled(preferences_.detectGamepad);
         idle_.setTimeout(preferences_.enabled ? preferences_.seconds * 1000 : 0);
     }
 
     void maybeStartIdleSaver() {
-        gamepadDelay_.stop();
+        idleRetry_.stop();
         if (!desktopIdle_ || !idle_.available() || !preferences_.enabled)
             return;
         if (preferences_.detectGamepad && lastGamepadActivity_.isValid()) {
             const qint64 remaining = qint64(preferences_.seconds) * 1000 -
                                      lastGamepadActivity_.elapsed();
             if (remaining > 0) {
-                gamepadDelay_.start(int(remaining));
+                idleRetry_.start(int(remaining));
                 return;
             }
         }
-        if (!running() && plasmaUnlocked())
-            start(preferences_, false);
+        if (running() || !plasmaUnlocked())
+            return;
+        if (idle_.activationInhibited()) {
+            idleRetry_.start(1000);
+            return;
+        }
+        start(preferences_, false);
     }
 
     void updateStatus() {
@@ -612,7 +617,7 @@ private:
     IdleMonitor idle_;
     GamepadMonitor gamepad_;
     QElapsedTimer lastGamepadActivity_;
-    QTimer gamepadDelay_;
+    QTimer idleRetry_;
     bool desktopIdle_ = false;
     PlaybackAudio audio_;
     Preferences preferences_;

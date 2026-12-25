@@ -19,6 +19,7 @@ public:
     explicit IdleMonitor(QObject *parent);
     ~IdleMonitor() override;
     bool available() const;
+    bool activationInhibited() const;
     void setTimeout(int milliseconds);
 
 signals:

@@ -1,4 +1,4 @@
-# Skreensaver 1.3
+# Skreensaver 1.3.1
 =======
 
 Skreensaver brings 19 visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
@@ -8,7 +8,7 @@ Skreensaver brings 19 visualizers to KDE Plasma 6 on Wayland. Choose a visualize
 From the extracted Skreensaver directory, build and install for your user account.
 
 ```bash
-sudo pacman -S --needed base-devel cmake qt6-base qt6-wayland wayland wayland-protocols libglvnd sdl3
+sudo pacman -S --needed base-devel cmake qt6-base qt6-wayland wayland wayland-protocols libxcb libglvnd sdl3
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local"
 cmake --build build --parallel
 cmake --install build

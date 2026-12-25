@@ -10,6 +10,7 @@ depends=(
     'qt6-base'
     'qt6-wayland'
     'wayland'
+    'libxcb'
     'libglvnd'
     'libpulse'
 )

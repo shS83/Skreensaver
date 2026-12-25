@@ -1,10 +1,69 @@
 #include "idle_monitor.h"
 #include "idle-notify-client.h"
 
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusReply>
 #include <QGuiApplication>
+#include <QScopeGuard>
 #include <QSocketNotifier>
+#include <algorithm>
 #include <cerrno>
+#include <cstdlib>
 #include <cstring>
+#include <xcb/xcb.h>
+
+namespace {
+bool activeXWaylandWindowIsFullscreen() {
+    if (qEnvironmentVariableIsEmpty("DISPLAY"))
+        return false;
+
+    int screenNumber = 0;
+    auto *connection = xcb_connect(nullptr, &screenNumber);
+    const auto disconnect = qScopeGuard([connection] { xcb_disconnect(connection); });
+    if (xcb_connection_has_error(connection))
+        return false;
+
+    auto screen = xcb_setup_roots_iterator(xcb_get_setup(connection));
+    for (int i = 0; i < screenNumber && screen.rem; ++i)
+        xcb_screen_next(&screen);
+    if (!screen.rem)
+        return false;
+
+    const auto atom = [connection](const char *name) -> xcb_atom_t {
+        const auto request = xcb_intern_atom(connection, true, std::strlen(name), name);
+        auto *reply = xcb_intern_atom_reply(connection, request, nullptr);
+        const auto release = qScopeGuard([reply] { std::free(reply); });
+        return reply ? reply->atom : xcb_atom_t(XCB_ATOM_NONE);
+    };
+    const auto activeAtom = atom("_NET_ACTIVE_WINDOW");
+    const auto stateAtom = atom("_NET_WM_STATE");
+    const auto fullscreenAtom = atom("_NET_WM_STATE_FULLSCREEN");
+    if (!activeAtom || !stateAtom || !fullscreenAtom)
+        return false;
+
+    const auto activeRequest = xcb_get_property(connection, false, screen.data->root,
+                                                activeAtom, XCB_ATOM_WINDOW, 0, 1);
+    auto *active = xcb_get_property_reply(connection, activeRequest, nullptr);
+    const auto releaseActive = qScopeGuard([active] { std::free(active); });
+    if (!active || active->format != 32 || active->value_len != 1)
+        return false;
+
+    const auto window = *static_cast<const xcb_window_t *>(xcb_get_property_value(active));
+    if (window == XCB_WINDOW_NONE)
+        return false;
+
+    const auto stateRequest = xcb_get_property(connection, false, window,
+                                               stateAtom, XCB_ATOM_ATOM, 0, 64);
+    auto *state = xcb_get_property_reply(connection, stateRequest, nullptr);
+    const auto releaseState = qScopeGuard([state] { std::free(state); });
+    if (!state || state->format != 32)
+        return false;
+
+    const auto *flags = static_cast<const xcb_atom_t *>(xcb_get_property_value(state));
+    return std::find(flags, flags + state->value_len, fullscreenAtom) != flags + state->value_len;
+}
+}
 
 IdleMonitor::IdleMonitor(QObject *parent) : QObject(parent) {
     if (!QGuiApplication::platformName().startsWith("wayland"))
@@ -47,6 +106,16 @@ IdleMonitor::~IdleMonitor() {
 
 bool IdleMonitor::available() const {
     return connected_ && notifier_ && seat_;
+}
+
+bool IdleMonitor::activationInhibited() const {
+    constexpr auto policyService = "org.kde.Solid.PowerManagement.PolicyAgent";
+    constexpr auto policyPath = "/org/kde/Solid/PowerManagement/PolicyAgent";
+    constexpr uint changeScreenSettings = 4;
+    auto call = QDBusMessage::createMethodCall(policyService, policyPath, policyService, "HasInhibition");
+    call << changeScreenSettings;
+    const QDBusReply<bool> reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 500);
+    return (reply.isValid() && reply.value()) || activeXWaylandWindowIsFullscreen();
 }
 
 void IdleMonitor::setTimeout(int milliseconds) {

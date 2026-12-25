@@ -5,6 +5,7 @@
 #include <QString>
 #include <QDebug>
 #include <windows.h>
+#include <shellapi.h>
 
 IdleMonitor::IdleMonitor(QObject *parent)
     : QObject(parent)
@@ -50,6 +51,15 @@ IdleMonitor::~IdleMonitor() = default;
 bool IdleMonitor::available() const
 {
     return true;
+}
+
+bool IdleMonitor::activationInhibited() const
+{
+    QUERY_USER_NOTIFICATION_STATE state;
+    if (FAILED(SHQueryUserNotificationState(&state)))
+        return false;
+    return state == QUNS_BUSY || state == QUNS_RUNNING_D3D_FULL_SCREEN ||
+           state == QUNS_PRESENTATION_MODE;
 }
 
 void IdleMonitor::setTimeout(int milliseconds)
