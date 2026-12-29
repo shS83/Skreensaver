@@ -1,3 +1,4 @@
+.idea
 release
 .venv
 env
@@ -8,3 +9,4 @@ dist
 dist-windows
 dist-linux
 /local-r4/
+/local-r5/

@@ -1,0 +1,63 @@
+Symbols: 38 imports, 4 exports
+PASS setOrtho
+PASS setOrtho
+PASS synthetic call/store/branch
+PASS synthetic global member store
+PASS synthetic indirect read
+PASS synthetic comparisons
+PASS synthetic caller pointer
+PASS failed assertion rejected
+PASS overlapping block copy/read
+PASS integer division
+PASS greater comparison
+PASS heap bounds and free
+PASS random API ranges
+EXPERIMENTAL malloc words=4
+PASS malloc/free API
+PASS startup global initialization
+PASS original shader strings
+STUB shaderLoad #1 vSimple.glsl / fTexColor.glsl
+STUB shaderLoad #2 vSimple.glsl / fTexColorToAlpha.glsl
+STUB shaderLoad #3 vSimple.glsl / fSimple.glsl
+STUB shaderLoad #4 vSimple.glsl / fBlur.glsl
+STUB xmlString BgTexture = 
+STUB xmlString BgTexture2 = 
+STUB xmlString FgTexture = 
+STUB xmlString BgType = 
+STUB xmlString MidType = 
+STUB xmlString FgType = 
+STUB vbCreate #5 type=3 count=4
+CAPTURE captures/vb_0005.obj / .csv
+init probe stopped: word PC 716 opcode 34: unsupported cleanup convention
+PC 5226 OP 12 ARG -1 stack=2 depth=3
+PC 5228 OP 114 ARG 12 stack=3 depth=3
+PC 5230 OP 37 ARG 0 stack=3 depth=3
+PC 5232 OP 17 ARG -1 stack=4 depth=3
+PC 5234 OP 12 ARG -1 stack=2 depth=3
+PC 5236 OP 40 ARG 666 stack=3 depth=3
+PC 666 OP 32 ARG 6 stack=3 depth=4
+PC 668 OP 11 ARG 3 stack=3 depth=4
+PC 670 OP 41 ARG 5184 stack=4 depth=4
+PC 672 OP 37 ARG 1056964608 stack=5 depth=4
+PC 674 OP 121 ARG -1 stack=6 depth=4
+PC 676 OP 37 ARG 1073741824 stack=5 depth=4
+PC 678 OP 122 ARG -1 stack=6 depth=4
+PC 680 OP 17 ARG -1 stack=5 depth=4
+PC 682 OP 11 ARG 4 stack=3 depth=4
+PC 684 OP 41 ARG 5184 stack=4 depth=4
+PC 686 OP 37 ARG 1056964608 stack=5 depth=4
+PC 688 OP 121 ARG -1 stack=6 depth=4
+PC 690 OP 37 ARG 1073741824 stack=5 depth=4
+PC 692 OP 122 ARG -1 stack=6 depth=4
+PC 694 OP 17 ARG -1 stack=5 depth=4
+PC 696 OP 11 ARG 5 stack=3 depth=4
+PC 698 OP 41 ARG 5184 stack=4 depth=4
+PC 700 OP 37 ARG 1056964608 stack=5 depth=4
+PC 702 OP 121 ARG -1 stack=6 depth=4
+PC 704 OP 37 ARG 1073741824 stack=5 depth=4
+PC 706 OP 122 ARG -1 stack=6 depth=4
+PC 708 OP 17 ARG -1 stack=5 depth=4
+PC 710 OP 11 ARG 0 stack=3 depth=4
+PC 712 OP 11 ARG 3 stack=4 depth=4
+PC 714 OP 19 ARG 3 stack=5 depth=4
+PC 716 OP 34 ARG 3 stack=3 depth=4
