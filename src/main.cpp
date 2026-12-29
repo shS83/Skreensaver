@@ -23,18 +23,24 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QCloseEvent>
 #include <QDebug>
 #include <QKeyEvent>
+#include <QLineEdit>
 #include <QOpenGLContext>
 #include <QLabel>
 #include <QMenu>
 #include <QMessageBox>
 #include <QOpenGLWidget>
 #include <QPaintEvent>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QPushButton>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QScreen>
 #include <QSettings>
@@ -43,6 +49,7 @@
 #include <QStyle>
 #include <QSurfaceFormat>
 #include <QSystemTrayIcon>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWindow>
@@ -63,7 +70,55 @@ constexpr auto lockService = "org.freedesktop.ScreenSaver";
 constexpr auto lockPath = "/ScreenSaver";
 
 constexpr int Random = -1;
+constexpr int legacyR4Preset = -2;
 constexpr int Crawler = 11;
+enum VisualizerSource { BuiltInSource, MilkDropSource, R4Source };
+constexpr auto noMilkFavorites =
+    "Favorites only requires a favorite in this folder. Clear the checkbox and press F on a preset in Preview.";
+
+QString defaultR4Executable() {
+    const QDir application(QCoreApplication::applicationDirPath());
+    const auto local = QDir::cleanPath(application.filePath("../local-r4/R4.exe"));
+    return QFileInfo(local).isFile() ? local : QString();
+}
+
+QString r4ConfigurationError(const QString &executable) {
+    if (!QFileInfo(executable).isFile())
+        return "Choose R4.exe from the extracted R4 installation folder.";
+#ifndef Q_OS_WIN
+    if (QStandardPaths::findExecutable("wine").isEmpty())
+        return "R4 requires Wine on Linux.";
+    if (qEnvironmentVariableIsEmpty("DISPLAY"))
+        return "R4 requires an X11 or XWayland display on Linux.";
+#endif
+    return {};
+}
+
+bool validR4SceneId(const QString &id) {
+    static const QRegularExpression specialCharacters(QStringLiteral(R"([\[\]\\/\x00-\x1f])"));
+    return !id.isEmpty() && !id.contains(specialCharacters)
+        && QString::fromLatin1(id.toLatin1()) == id;
+}
+
+bool saveR4Preferences(const QString &path, const QByteArrayList &lines) {
+    const QByteArray contents = lines.join('\n');
+    QSaveFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(contents) == contents.size() && file.commit();
+}
+
+QByteArray readR4SceneHeader(const QString &path) {
+    QFile input(path);
+    return input.open(QIODevice::ReadOnly) ? input.read(1024).trimmed() : QByteArray();
+}
+
+bool isR4ScenePreference(const QByteArray &line) {
+    constexpr auto prefix = "sys/scene/";
+    if (!line.startsWith(prefix))
+        return false;
+    const auto key = line.sliced(int(sizeof("sys/scene/") - 1)).split('\t').front();
+    return key == "count" || (!key.isEmpty() && std::all_of(key.begin(), key.end(),
+        [](char c) { return c >= '0' && c <= '9'; }));
+}
 
 struct Preferences {
     bool enabled = false;
@@ -73,23 +128,38 @@ struct Preferences {
     int switchSeconds = 60;
     bool rotate = false;
     bool detectGamepad = true;
-    bool useMilk = false;
+    VisualizerSource source = BuiltInSource;
     QString milkFolder = Milk::defaultFolder();
     QString milkPreset;
+    bool milkFavoritesOnly = false;
+    QString r4Executable;
+    QString r4Scene;
 
     static Preferences load() {
         QSettings settings;
+        const int preset = settings.value("effectIndex",
+            QList<int>{Crawler, 13, Random}.value(settings.value("preset", 0).toInt(), Crawler)).toInt();
+        VisualizerSource source = BuiltInSource;
+#ifdef SKREENSAVER_PROJECTM
+        if (settings.value("milk/enabled", false).toBool())
+            source = MilkDropSource;
+#endif
+        if (settings.value("r4/enabled", source == BuiltInSource && preset == legacyR4Preset).toBool())
+            source = R4Source;
         return {
             settings.value("enabled", false).toBool(),
             std::clamp(settings.value("timeoutSeconds", 300).toInt(), 5, 3600),
-            settings.value("effectIndex", QList<int>{Crawler, 13, Random}.value(settings.value("preset", 0).toInt(), Crawler)).toInt(),
+            preset == legacyR4Preset ? Crawler : preset,
             settings.value("reactToAudio", false).toBool(),
             std::clamp(settings.value("switchSeconds", 60).toInt(), 1, 3600),
             settings.value("rotate", false).toBool(),
             settings.value("detectGamepad", true).toBool(),
-            settings.value("milk/enabled", false).toBool(),
+            source,
             Milk::existingFolder(settings.value("milk/folder").toString()),
-            settings.value("milk/preset").toString()
+            settings.value("milk/preset").toString(),
+            settings.value("milk/favoritesOnly", false).toBool(),
+            settings.value("r4/executable", defaultR4Executable()).toString(),
+            settings.value("r4/scene").toString()
         };
     }
 
@@ -102,10 +172,14 @@ struct Preferences {
         settings.setValue("rotate", rotate);
         settings.setValue("detectGamepad", detectGamepad);
         settings.setValue("reactToAudio", reactToAudio);
+        settings.setValue("r4/enabled", source == R4Source);
+        settings.setValue("r4/executable", r4Executable);
+        settings.setValue("r4/scene", r4Scene);
 #ifdef SKREENSAVER_PROJECTM
-        settings.setValue("milk/enabled",useMilk);
+        settings.setValue("milk/enabled", source == MilkDropSource);
         settings.setValue("milk/folder",milkFolder);
         settings.setValue("milk/preset",milkPreset);
+        settings.setValue("milk/favoritesOnly", milkFavoritesOnly);
 #endif
         settings.sync();
         return settings.status() == QSettings::NoError;
@@ -238,14 +312,38 @@ public:
         });
         connect(qApp, &QGuiApplication::screenRemoved, this, [this] { stop(); });
         connect(qApp, &QGuiApplication::screenAdded, this, [this] { stop(); });
+        connect(qApp, &QCoreApplication::aboutToQuit, this, &Saver::stop);
+        r4Process_.setProcessChannelMode(QProcess::ForwardedChannels);
+        connect(&r4Process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+            if (r4Running_ && error == QProcess::FailedToStart)
+                finishR4(r4Process_.errorString());
+        });
+        connect(&r4Process_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+            if (!r4Running_)
+                return;
+            finishR4(status == QProcess::CrashExit || code != 0
+                ? QString("R4 stopped with exit code %1.").arg(code) : QString());
+        });
         connect(&rotation_, &QTimer::timeout, this, [this] {
 #ifdef SKREENSAVER_PROJECTM
+            if (milkHold_)
+                return;
             if (!playlist_.isEmpty()) {
-                const int next=milkOrder_.next();
+                if (playablePresets_.isEmpty())
+                    return;
+                int next = milkOrder_.next();
+                if (milkFavoritesOnly_) {
+                    while (!playablePresets_.contains(playlist_.at(next)) ||
+                           (playablePresets_.size() > 1 && builtinCount_ + next == currentEffect_))
+                        next = milkOrder_.next();
+                    next += builtinCount_;
+                    if (next == currentEffect_)
+                        return;
+                }
                 if (next<builtinCount_ && !windows_.empty()) {
                     for (auto &window:windows_) window->setEffect(next);
                 } else if (next>=builtinCount_ && !milkWindows_.empty()) {
-                    for (auto &window:milkWindows_) window->load(playlist_.at(next-builtinCount_));
+                    loadMilkPreset(next);
                 } else {
                     // Switch GL surface types without interrupting capture or timers.
                     openWindows(activeScreens_,next,preview_);
@@ -305,10 +403,44 @@ public slots:
             auto *form = new QFormLayout;
             enabled_ = new QCheckBox("Enable automatic screensaver");
             enabled_->setChecked(preferences_.enabled);
+            source_ = new QComboBox;
+            source_->addItem("Built-in", int(BuiltInSource));
+#ifdef SKREENSAVER_PROJECTM
+            source_->addItem("MilkDrop", int(MilkDropSource));
+#endif
+            source_->addItem("R4", int(R4Source));
+            source_->setCurrentIndex(source_->findData(int(preferences_.source)));
             preset_ = new QComboBox;
-            preset_->addItems(Visual::names());
-            preset_->addItem("Random");
-            preset_->setCurrentIndex(preferences_.preset == Random ? preset_->count()-1 : preferences_.preset);
+            const auto names = Visual::names();
+            for (int i = 0; i < names.size(); ++i)
+                preset_->addItem(names.at(i), i);
+            preset_->addItem("Random", Random);
+            preset_->setCurrentIndex(preset_->findData(preferences_.preset));
+            auto *r4Picker = new QWidget;
+            auto *r4Layout = new QHBoxLayout(r4Picker);
+            r4Layout->setContentsMargins(0, 0, 0, 0);
+            r4Executable_ = new QLineEdit(preferences_.r4Executable);
+            r4Executable_->setPlaceholderText("Path to R4.exe");
+            r4Scene_ = new QComboBox;
+            r4Scene_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+            r4Scene_->setMinimumContentsLength(24);
+            updateR4Scenes(preferences_.r4Scene);
+            connect(r4Executable_, &QLineEdit::editingFinished, this, [this] {
+                updateR4Scenes(r4Scene_->currentData().toString());
+            });
+            auto *r4Browse = new QPushButton("Browse…");
+            r4Layout->addWidget(r4Executable_);
+            r4Layout->addWidget(r4Browse);
+            connect(r4Browse, &QPushButton::clicked, this, [this] {
+                const auto current = r4Executable_->text().trimmed();
+                const auto path = QFileDialog::getOpenFileName(settings_, "Select R4 executable",
+                    current.isEmpty() ? defaultR4Executable() : current,
+                    "Windows executables (*.exe *.EXE);;All files (*)");
+                if (!path.isEmpty()) {
+                    r4Executable_->setText(path);
+                    updateR4Scenes(r4Scene_->currentData().toString());
+                }
+            });
             delay_ = new QSpinBox;
             delay_->setRange(5, 3600);
             delay_->setSuffix(" s");
@@ -318,7 +450,10 @@ public slots:
             status_ = new QLabel;
             status_->setWordWrap(true);
             form->addRow(enabled_);
+            form->addRow("Visualizer source", source_);
             form->addRow("Visualizer", preset_);
+            form->addRow("R4 executable", r4Picker);
+            form->addRow("R4 scene", r4Scene_);
             rotate_ = new QCheckBox("Switch visualizers automatically");
             rotate_->setChecked(preferences_.rotate);
             interval_ = new QSpinBox;
@@ -334,10 +469,22 @@ public slots:
             form->addRow(gamepadOption_);
             auto *columns = new QHBoxLayout;
             columns->addLayout(form);
-            milk_ = new Milk::Panel(preferences_.useMilk,preferences_.milkFolder,preferences_.milkPreset);
+            milk_ = new Milk::Panel(preferences_.milkFolder, preferences_.milkPreset,
+                                    preferences_.milkFavoritesOnly);
             columns->addWidget(milk_);
-            preset_->setDisabled(milk_->isChecked());
-            connect(milk_,&QGroupBox::toggled,preset_,&QWidget::setDisabled);
+            const auto updateSourceControls = [this, r4Picker, form] {
+                const int source = source_->currentData().toInt();
+                milk_->setVisible(source == MilkDropSource);
+                form->setRowVisible(preset_, source == BuiltInSource);
+                const bool r4Selected = source == R4Source;
+                form->setRowVisible(r4Picker, r4Selected);
+                form->setRowVisible(r4Scene_, r4Selected);
+                rotate_->setDisabled(r4Selected);
+                interval_->setDisabled(r4Selected);
+                playback_->setDisabled(r4Selected);
+            };
+            connect(source_, &QComboBox::currentIndexChanged, this, updateSourceControls);
+            updateSourceControls();
             layout->addLayout(columns);
             layout->addWidget(status_);
             auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Close);
@@ -404,16 +551,57 @@ private:
 
     Preferences draft() const {
         return {enabled_->isChecked(), delay_->value(),
-                preset_->currentIndex() == preset_->count()-1 ? Random : preset_->currentIndex(),
+                preset_->currentData().isValid() ? preset_->currentData().toInt() : Crawler,
                 playback_->isChecked(), interval_->value(), rotate_->isChecked(),
-                gamepadOption_->isChecked(),milk_->isChecked(),milk_->folder(),milk_->preset()};
+                gamepadOption_->isChecked(), VisualizerSource(source_->currentData().toInt()), milk_->folder(),
+                milk_->preset(), milk_->favoritesOnly(), r4Executable_->text().trimmed(),
+                r4Scene_->currentData().toString()};
+    }
+
+    void updateR4Scenes(const QString &selected) {
+        r4Scene_->clear();
+        r4Scene_->addItem("Random", QString());
+        const QFileInfo executable(r4Executable_->text().trimmed());
+        if (!executable.isFile())
+            return;
+        const QDir folder(executable.dir().filePath("data/predefine"));
+        static const QRegularExpression sceneHeader(
+            QStringLiteral(R"(^\s*scene\s*\()"), QRegularExpression::CaseInsensitiveOption);
+        static const QRegularExpression displayName(
+            QStringLiteral("\"name\"\\s*=\\s*\"([^\"]+)\""), QRegularExpression::CaseInsensitiveOption);
+        for (const auto &file : folder.entryInfoList({"*.r4"}, QDir::Files | QDir::Readable,
+                                                      QDir::Name | QDir::IgnoreCase)) {
+            const auto id = file.completeBaseName();
+            if (!validR4SceneId(id))
+                continue;
+            const auto header = QString::fromLatin1(readR4SceneHeader(file.absoluteFilePath()));
+            if (!sceneHeader.match(header).hasMatch())
+                continue;
+            const auto name = displayName.match(header).captured(1);
+            r4Scene_->addItem(name.isEmpty() ? id : name, id);
+        }
+        r4Scene_->setCurrentIndex(qMax(0, r4Scene_->findData(selected)));
     }
 
     void apply() {
         const auto next = draft();
-        if (next.useMilk && milk_->catalog().isEmpty()) {
+        if (next.source == R4Source) {
+            const auto error = r4ConfigurationError(next.r4Executable);
+            if (!error.isEmpty()) {
+                QMessageBox::information(settings_, "R4", error);
+                return;
+            }
+        }
+        if (next.source == MilkDropSource && milk_->catalog().isEmpty()) {
             QMessageBox::information(settings_, "MilkDrop", "Select a folder containing .milk presets.");
             return;
+        }
+        if (next.source == MilkDropSource && next.milkFavoritesOnly) {
+            auto files = milk_->catalog();
+            if (Milk::favoritesFirst(files) == 0) {
+                QMessageBox::information(settings_, "MilkDrop", noMilkFavorites);
+                return;
+            }
         }
         if (!configureAutostart(next.enabled)) {
             QMessageBox::warning(settings_, "Skreensaver", "Could not save the autostart settings.");
@@ -477,6 +665,8 @@ private:
     }
 
     bool running() const {
+        if (r4Running_)
+            return true;
 #ifdef SKREENSAVER_PROJECTM
         if (!milkWindows_.empty()) return true;
 #endif
@@ -485,6 +675,10 @@ private:
 
     void start(const Preferences &options, bool preview) {
         if (running()) stop();
+        if (options.source == R4Source) {
+            startR4(options.r4Executable, options.r4Scene, preview);
+            return;
+        }
         auto screens = QGuiApplication::screens();
         if (preview) {
             auto *screen = settings_ && settings_->isVisible()
@@ -498,17 +692,27 @@ private:
         if (screens.isEmpty())
             return;
 #ifdef SKREENSAVER_PROJECTM
-        if (options.useMilk) {
+        if (options.source == MilkDropSource) {
             playlist_ = milk_ && milk_->folder()==options.milkFolder
                 ? milk_->catalog() : Milk::scan(options.milkFolder);
+            milkFavoritesOnly_ = options.milkFavoritesOnly;
+            if (milkFavoritesOnly_) {
+                const auto favoriteCount = Milk::favoritesFirst(playlist_);
+                playlist_.resize(favoriteCount);
+                if (playlist_.isEmpty()) {
+                    if (preview)
+                        QMessageBox::information(settings_, "MilkDrop", noMilkFavorites);
+                    return;
+                }
+            }
             if (playlist_.isEmpty() && preview) {
                 QMessageBox::information(settings_,"MilkDrop","Select a folder containing .milk presets and click Refresh.");
                 return;
             }
-            activeFolder_=options.milkFolder;
-            browseList_=preview && milk_ && milk_->folder()==activeFolder_
-                ? milk_->visiblePresets() : playlist_;
-            if (browseList_.isEmpty()) browseList_=playlist_;
+            activeFolder_ = options.milkFolder;
+            milkSearch_ = preview && milk_ && milk_->folder() == activeFolder_
+                ? milk_->searchText() : QString();
+            updateMilkPresetLists();
         }
 #endif
         preview_ = preview;
@@ -521,7 +725,9 @@ private:
             // Built-ins occupy [0, builtinCount_); files follow in catalog order.
             const int selected=int(playlist_.indexOf(options.milkPreset));
             const int n=int(playlist_.size());
-            if (options.rotate)
+            if (options.rotate && milkFavoritesOnly_)
+                preset = builtinCount_ + milkOrder_.start(n, selected);
+            else if (options.rotate)
                 preset=milkOrder_.start(builtinCount_+n,selected<0?-1:builtinCount_+selected);
             else
                 preset=builtinCount_+(selected<0?QRandomGenerator::global()->bounded(n):selected);
@@ -537,10 +743,188 @@ private:
         animation_.start(10);
     }
 
+    void startR4(const QString &executable, const QString &scene, bool preview) {
+        preview_ = preview;
+        const auto error = r4ConfigurationError(executable);
+        if (!error.isEmpty()) {
+            finishR4(error);
+            return;
+        }
+        const QFileInfo file(executable);
+        if (!scene.isEmpty() && !configureR4StartupScene(file.dir(), scene)) {
+            finishR4("Could not set the selected R4 scene. Check that the scene exists and the R4 folder is writable.");
+            return;
+        }
+        r4Process_.setWorkingDirectory(file.absolutePath());
+#ifdef Q_OS_WIN
+        r4Process_.setProgram(file.absoluteFilePath());
+        r4Process_.setArguments({});
+#else
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.remove("WAYLAND_DISPLAY");
+        environment.remove("WAYLAND_SOCKET");
+        environment.insert("__GLX_VENDOR_LIBRARY_NAME", "mesa");
+        environment.insert("LIBGL_ALWAYS_SOFTWARE", "1");
+        r4Process_.setProcessEnvironment(environment);
+        r4Process_.setProgram(QStandardPaths::findExecutable("wine"));
+        r4Process_.setArguments({file.absoluteFilePath()});
+#endif
+        r4Running_ = true;
+        r4Process_.start();
+    }
+
+    bool configureR4StartupScene(const QDir &folder, const QString &scene) {
+        if (!validR4SceneId(scene))
+            return false;
+        const QDir catalog(folder.filePath("data/predefine"));
+        const auto selected = catalog.filePath(scene + ".r4");
+        if (!QFileInfo(selected).isFile())
+            return false;
+        auto sceneFolder = std::make_unique<QTemporaryDir>(catalog.filePath("skreensaver-XXXXXX"));
+        if (!sceneFolder->isValid() || !QFile::copy(selected, sceneFolder->filePath(scene + ".r4")))
+            return false;
+        for (const auto &file : catalog.entryInfoList({"*.r4"}, QDir::Files | QDir::Readable)) {
+            const auto header = readR4SceneHeader(file.absoluteFilePath()).left(8).toLower();
+            if ((header.startsWith("fade") || header.startsWith("overlay")) &&
+                !QFile::copy(file.absoluteFilePath(), sceneFolder->filePath(file.fileName())))
+                return false;
+        }
+        const auto path = folder.filePath("data/prefs.txt");
+        QFile input(path);
+        QByteArrayList lines;
+        if (input.exists()) {
+            if (!input.open(QIODevice::ReadOnly))
+                return false;
+            lines = input.readAll().split('\n');
+            input.close();
+        }
+        QByteArrayList previous;
+        for (const auto &line : std::as_const(lines))
+            if (isR4ScenePreference(line))
+                previous.append(line);
+        lines.removeIf(isR4ScenePreference);
+        if (!lines.isEmpty() && lines.back().isEmpty())
+            lines.removeLast();
+        const auto directory = QFileInfo(sceneFolder->path()).fileName().toLatin1();
+        const auto setting = "sys/scene/0\t" + directory + "\\\t\r";
+        lines.append("sys/scene/count\t1\t\r");
+        lines.append(setting);
+        lines.append(QByteArray());
+        if (!saveR4Preferences(path, lines))
+            return false;
+        r4SceneFolder_ = std::move(sceneFolder);
+        r4StartupPath_ = path;
+        r4StartupSetting_ = setting;
+        r4PreviousSceneSettings_ = previous;
+        return true;
+    }
+
+    void restoreR4StartupScene() {
+        if (r4StartupPath_.isEmpty())
+            return;
+        QFile input(r4StartupPath_);
+        if (input.open(QIODevice::ReadOnly)) {
+            auto lines = input.readAll().split('\n');
+            input.close();
+            const auto setting = std::find_if(lines.begin(), lines.end(), [this](const QByteArray &line) {
+                return line.trimmed() == r4StartupSetting_.trimmed();
+            });
+            if (setting != lines.end()) {
+                lines.removeIf(isR4ScenePreference);
+                for (auto it = r4PreviousSceneSettings_.crbegin(); it != r4PreviousSceneSettings_.crend(); ++it)
+                    lines.prepend(*it);
+                if (!saveR4Preferences(r4StartupPath_, lines)) {
+                    qWarning() << "Could not restore the R4 startup scene in" << r4StartupPath_;
+                    return;
+                }
+            }
+        }
+        r4StartupPath_.clear();
+        r4SceneFolder_.reset();
+    }
+
+    void finishR4(const QString &error) {
+        const bool notify = preview_;
+        r4Running_ = false;
+        restoreR4StartupScene();
+        preview_ = false;
+        if (error.isEmpty())
+            return;
+        qWarning().noquote() << error;
+        if (notify)
+            QMessageBox::warning(settings_, "R4", error);
+    }
+
+#ifdef SKREENSAVER_PROJECTM
+    void updateMilkPresetLists() {
+        playablePresets_ = playlist_;
+        const auto favoriteCount = Milk::favoritesFirst(playablePresets_);
+        if (milkFavoritesOnly_)
+            playablePresets_.resize(favoriteCount);
+        browseList_ = playablePresets_;
+        if (!milkSearch_.isEmpty()) {
+            const QDir folder(activeFolder_);
+            browseList_.removeIf([&](const QString &file) {
+                return !folder.relativeFilePath(file).contains(milkSearch_, Qt::CaseInsensitive);
+            });
+            if (browseList_.isEmpty())
+                browseList_ = playablePresets_;
+        }
+    }
+
+    void setMilkFavorite(bool favorite) {
+        QSettings settings;
+        const auto path = playlist_.at(currentEffect_ - builtinCount_);
+        auto favorites = settings.value("milk/favorites").toStringList();
+        if (favorites.contains(path) == favorite)
+            return;
+        if (favorite)
+            favorites.append(path);
+        else
+            favorites.removeAll(path);
+        settings.setValue("milk/favorites", favorites);
+        settings.sync();
+        if (settings.status() != QSettings::NoError)
+            qWarning() << "Could not update MilkDrop favorites:" << path;
+
+        if (milk_)
+            milk_->refreshPresetOrder();
+        updateMilkPresetLists();
+        if (milkFavoritesOnly_ && !favorite)
+            std::erase(milkHistory_, currentEffect_);
+    }
+
+    void toggleMilkHold() {
+        milkHold_ = !milkHold_;
+        if (!milkHold_ && rotation_.isActive())
+            rotation_.start();
+        for (auto &window : milkWindows_)
+            window->showHoldNotice(milkHold_);
+    }
+
+    void rememberMilkPreset(int preset) {
+        if (milkHistory_.empty() || milkHistory_.back() != preset)
+            milkHistory_.push_back(preset);
+    }
+
+    void loadMilkPreset(int preset, bool manual = false) {
+        if (preview_)
+            rememberMilkPreset(preset);
+        currentEffect_ = preset;
+        const auto &path = playlist_.at(preset - builtinCount_);
+        for (auto &window : milkWindows_)
+            window->load(path);
+        if (manual && rotation_.isActive())
+            rotation_.start();
+    }
+#endif
+
     void openWindows(const QList<QScreen*> &screens, int preset, bool preview) {
         windows_.clear();
 #ifdef SKREENSAVER_PROJECTM
         milkWindows_.clear();
+        if (preview && !playlist_.isEmpty() && preset >= builtinCount_)
+            rememberMilkPreset(preset);
 #endif
         for (auto *screen : screens) {
 #ifdef SKREENSAVER_PROJECTM
@@ -549,20 +933,41 @@ private:
                 auto *source=window.get();
                 const QPointer<Milk::Window> guard(source);
                 window->setNameVisible(showMilkName_);
+                connect(source, &Milk::Window::setFavorite, this, &Saver::setMilkFavorite);
+                connect(source, &Milk::Window::toggleHold, this, &Saver::toggleMilkHold);
                 connect(source,&Milk::Window::toggleName,this,[this]{
                     showMilkName_=!showMilkName_;
                     for (auto &w:milkWindows_) w->setNameVisible(showMilkName_);
                 });
                 connect(source,&Milk::Window::browse,this,[this](int delta){
-                    if (browseList_.isEmpty()) return;
+                    if (milkHold_ || browseList_.isEmpty()) return;
                     const int index=currentEffect_-builtinCount_;
                     const int at=int(browseList_.indexOf(playlist_.value(index)));
                     const int n=int(browseList_.size());
                     const int next=at<0 ? (delta>0?0:n-1) : (at+delta+n)%n;
-                    const QString &path=browseList_.at(next);
-                    currentEffect_=builtinCount_+int(playlist_.indexOf(path));
-                    for (auto &w:milkWindows_) w->load(path);
-                    if (rotation_.isActive()) rotation_.start();
+                    loadMilkPreset(builtinCount_ + int(playlist_.indexOf(browseList_.at(next))), true);
+                });
+                connect(source, &Milk::Window::randomPreset, this, [this] {
+                    if (milkHold_ || playablePresets_.isEmpty())
+                        return;
+                    const int current = int(playablePresets_.indexOf(playlist_.at(currentEffect_ - builtinCount_)));
+                    const int count = int(playablePresets_.size()) - (current >= 0 ? 1 : 0);
+                    if (count == 0)
+                        return;
+                    int next = QRandomGenerator::global()->bounded(count);
+                    if (current >= 0 && next >= current)
+                        ++next;
+                    loadMilkPreset(builtinCount_ + int(playlist_.indexOf(playablePresets_.at(next))), true);
+                });
+                connect(source, &Milk::Window::previousPreset, this, [this] {
+                    if (milkHold_ || milkHistory_.empty())
+                        return;
+                    if (milkHistory_.back() == currentEffect_) {
+                        if (milkHistory_.size() == 1)
+                            return;
+                        milkHistory_.pop_back();
+                    }
+                    loadMilkPreset(milkHistory_.back(), true);
                 });
                 connect(source,&Milk::Window::dismiss,this,[this,guard]{if (guard) stop();},Qt::QueuedConnection);
                 connect(source,&Milk::Window::problem,this,[this,guard](const QString &message){
@@ -599,12 +1004,22 @@ private:
     }
 
     void stop() {
+        r4Running_ = false;
+        if (r4Process_.state() != QProcess::NotRunning) {
+            r4Process_.kill();
+            r4Process_.waitForFinished(1000);
+        }
+        restoreR4StartupScene();
         rotation_.stop();
         animation_.stop();
 #ifdef SKREENSAVER_PROJECTM
         milkWindows_.clear();
         playlist_.clear();
+        playablePresets_.clear();
         browseList_.clear();
+        milkHistory_.clear();
+        milkHold_ = false;
+        milkFavoritesOnly_ = false;
         activeScreens_.clear();
 #endif
         windows_.clear();
@@ -627,14 +1042,23 @@ private:
     QSpinBox *interval_ = nullptr;
     bool preview_ = false;
     bool renderProblem_ = false;
+    QProcess r4Process_;
+    QString r4StartupPath_;
+    QByteArray r4StartupSetting_;
+    QByteArrayList r4PreviousSceneSettings_;
+    std::unique_ptr<QTemporaryDir> r4SceneFolder_;
+    bool r4Running_ = false;
     Milk::Panel *milk_ = nullptr;
 #ifdef SKREENSAVER_PROJECTM
     std::vector<std::unique_ptr<Milk::Window>> milkWindows_;
-    QStringList playlist_,browseList_;
+    std::vector<int> milkHistory_;
+    QStringList playlist_, playablePresets_, browseList_;
     bool showMilkName_=false;
+    bool milkHold_ = false;
+    bool milkFavoritesOnly_ = false;
     const int builtinCount_=int(Visual::names().size());
     QList<QScreen*> activeScreens_;
-    QString activeFolder_;
+    QString activeFolder_, milkSearch_;
     Milk::Order milkOrder_;
 #endif
     std::vector<std::unique_ptr<SaverWindow>> windows_;
@@ -643,7 +1067,10 @@ private:
     QCheckBox *enabled_ = nullptr;
     QCheckBox *playback_ = nullptr;
     QCheckBox *gamepadOption_ = nullptr;
+    QComboBox *source_ = nullptr;
     QComboBox *preset_ = nullptr;
+    QLineEdit *r4Executable_ = nullptr;
+    QComboBox *r4Scene_ = nullptr;
     QSpinBox *delay_ = nullptr;
     QLabel *status_ = nullptr;
 };

@@ -7,3 +7,4 @@ build-milkdrop
 dist
 dist-windows
 dist-linux
+/local-r4/

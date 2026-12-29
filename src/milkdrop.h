@@ -5,6 +5,7 @@
 #include <QCloseEvent>
 #include <QVector>
 #include <utility>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDirIterator>
 #include <QFileDialog>
@@ -13,8 +14,11 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSet>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QVBoxLayout>
+#include <algorithm>
 
 namespace Milk {
 inline QString defaultFolder() {
@@ -39,23 +43,47 @@ inline QStringList scan(const QString &folder) {
     return result;
 }
 
+inline qsizetype favoritesFirst(QStringList &paths) {
+    const auto saved = QSettings().value("milk/favorites").toStringList();
+    const QSet<QString> favorites(saved.cbegin(), saved.cend());
+    const auto end = std::stable_partition(paths.begin(), paths.end(),
+        [&favorites](const QString &path) { return favorites.contains(path); });
+    return end - paths.begin();
+}
+
 class Panel final : public QGroupBox {
     QLabel *count = new QLabel;
     QLineEdit *filter = new QLineEdit;
     QComboBox *presets = new QComboBox;
+    QCheckBox *onlyFavorites = new QCheckBox("Favorites only");
     QStringList files;
     QString root;
     void populate(QString selected) {
         presets->clear();
-        presets->addItem("Random", QString());
         const QDir base(root);
-        for (const auto &path : files) {
+        auto ordered = files;
+        const auto favoriteCount = favoritesFirst(ordered);
+        if (favoritesOnly())
+            ordered.resize(favoriteCount);
+        int visibleFavorites = 0;
+        for (qsizetype i = 0; i < ordered.size(); ++i) {
+            const auto &path = ordered.at(i);
             const QString label = base.relativeFilePath(path);
-            if (label.contains(filter->text(), Qt::CaseInsensitive))
-                presets->addItem(label.left(label.size()-5), path);
+            if (!label.contains(filter->text(), Qt::CaseInsensitive))
+                continue;
+            if (i < favoriteCount) {
+                presets->addItem(QStringLiteral("★ ") + label.chopped(5), path);
+                ++visibleFavorites;
+            } else {
+                presets->addItem(label.chopped(5), path);
+            }
         }
-        presets->setCurrentIndex(qMax(0, presets->findData(selected)));
-        count->setText(QString("%1 / %2 presets").arg(presets->count()-1).arg(files.size()));
+        presets->insertItem(visibleFavorites, "Random", QString());
+        const int selectedIndex = presets->findData(selected);
+        presets->setCurrentIndex(selectedIndex < 0 ? visibleFavorites : selectedIndex);
+        count->setText(favoritesOnly() && ordered.isEmpty()
+            ? QStringLiteral("No favorites in this folder")
+            : QString("%1 / %2 presets").arg(presets->count()-1).arg(ordered.size()));
         count->setToolTip(root);
         presets->setEnabled(presets->count()>1);
     }
@@ -64,10 +92,9 @@ class Panel final : public QGroupBox {
         populate(selected);
     }
 public:
-    Panel(bool enabled, const QString &folder, const QString &selected)
-        : QGroupBox("Enable MilkDrop visualizers"), root(folder) {
-        setCheckable(true);
-        setChecked(enabled);
+    Panel(const QString &folder, const QString &selected, bool favoritesOnly)
+        : QGroupBox("MilkDrop presets"), root(folder) {
+        onlyFavorites->setChecked(favoritesOnly);
         auto *layout = new QVBoxLayout(this);
         filter->setPlaceholderText("Search presets or folders");
         filter->setClearButtonEnabled(true);
@@ -79,6 +106,7 @@ public:
         auto *refresh = new QPushButton("Refresh");
         buttons->addWidget(browse);
         buttons->addWidget(refresh);
+        layout->addWidget(onlyFavorites);
         layout->addWidget(filter);
         layout->addWidget(presets);
         layout->addWidget(count);
@@ -95,26 +123,25 @@ public:
         });
         connect(refresh,&QPushButton::clicked,this,[this]{ reload(preset()); });
         connect(filter,&QLineEdit::textChanged,this,[this]{ populate(preset()); });
+        connect(onlyFavorites, &QCheckBox::toggled, this, [this] { populate(preset()); });
 #else
         presets->addItem("Unavailable",selected);
         count->setText("Rebuild with projectM 4 installed.");
-        setChecked(false);
         setEnabled(false);
 #endif
     }
     QString folder() const { return root; }
     QString preset() const { return presets->currentData().toString(); }
-    QStringList visiblePresets() const {
-        QStringList result;
-        for (int i=1;i<presets->count();++i) result.append(presets->itemData(i).toString());
-        return result;
-    }
+    bool favoritesOnly() const { return onlyFavorites->isChecked(); }
+    QString searchText() const { return filter->text(); }
+    void refreshPresetOrder() { populate(preset()); }
     const QStringList &catalog() const { return files; }
 };
 }
 
 #ifdef SKREENSAVER_PROJECTM
 #include <QFile>
+#include <QElapsedTimer>
 #include "milk_compat.h"
 #include <QOpenGLWindow>
 #include <QOpenGLPaintDevice>
@@ -125,7 +152,6 @@ public:
 #include <QOpenGLFunctions>
 #include <QDebug>
 #include <cmath>
-#include <algorithm>
 #include <QKeyEvent>
 #include <QTimer>
 #include <projectM-4/projectM.h>
@@ -142,6 +168,8 @@ class Window final : public QOpenGLWindow {
     float peak=0;
     bool preview;
     bool showName=false;
+    bool hold=false;
+    QElapsedTimer holdNotice, shortcutNotice;
     QSize pixels;
     QVector<float> pcm;
     QTimer repaintTimer;
@@ -171,12 +199,21 @@ public:
         }
     }
     void setNameVisible(bool on) { showName=on; update(); }
+    void showHoldNotice(bool on) {
+        hold = on;
+        holdNotice.start();
+        update();
+    }
     void load(const QString &path) { nextPreset=path; update(); }
     void audio(const QVector<float> &samples) { pcm=samples; }
 signals:
     void dismiss();
     void browse(int delta);
+    void randomPreset();
+    void previousPreset();
     void toggleName();
+    void setFavorite(bool favorite);
+    void toggleHold();
     void problem(QString message);
 protected:
     void initializeGL() override {
@@ -249,7 +286,15 @@ protected:
         // Keep preset blending intact. Only the presented frame must be opaque.
         gl->glBindFramebuffer(GL_FRAMEBUFFER,output);
         gl->glViewport(0,0,pixels.width(),pixels.height());
-        if (showName || (preview && !loadError.isEmpty())) {
+        const auto noticeOpacity = [](const QElapsedTimer &timer, int duration, int fade) {
+            if (!timer.isValid())
+                return 0.0;
+            return std::clamp(double(duration - timer.elapsed()) / fade, 0.0, 1.0);
+        };
+        const auto holdOpacity = noticeOpacity(holdNotice, 2200, 700);
+        const auto shortcutOpacity = noticeOpacity(shortcutNotice, 6500, 1000);
+        const bool showPresetLabel = showName || (preview && !loadError.isEmpty());
+        if (showPresetLabel || holdOpacity > 0 || shortcutOpacity > 0) {
             QOpenGLPaintDevice device(pixels);
             device.setDevicePixelRatio(ratio);
             QPainter painter(&device);
@@ -257,17 +302,52 @@ protected:
             font.setPixelSize(18);
             font.setBold(true);
             painter.setFont(font);
-            const auto label=painter.fontMetrics().elidedText(
-                (loadError.isEmpty() ? QString() : QStringLiteral("Load failed • ")) +
-                QDir(folder).relativeFilePath(activePreset).chopped(5),
-                Qt::ElideMiddle,qMax(1,width()-64));
-            const int w=painter.fontMetrics().horizontalAdvance(label)+32;
-            const QRect box((width()-w)/2,16,w,painter.fontMetrics().height()+16);
-            painter.setPen(Qt::NoPen);
-            painter.setBrush(QColor(0,0,0,185));
-            painter.drawRoundedRect(box,8,8);
-            painter.setPen(Qt::white);
-            painter.drawText(box,Qt::AlignCenter,label);
+            const int labelHeight = painter.fontMetrics().height() + 16;
+            int y = 16;
+            const auto drawLabels = [&](const QStringList &lines, double opacity) {
+                const auto metrics = painter.fontMetrics();
+                QStringList labels;
+                int textWidth = 0;
+                for (const auto &line : lines) {
+                    labels.append(metrics.elidedText(line, Qt::ElideMiddle, qMax(1, width() - 64)));
+                    textWidth = qMax(textWidth, metrics.horizontalAdvance(labels.back()));
+                }
+                const int w = textWidth + 32;
+                const QRect box((width() - w) / 2, y, w,
+                                labelHeight + int(labels.size() - 1) * metrics.lineSpacing());
+                painter.setOpacity(opacity);
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(QColor(0, 0, 0, 185));
+                painter.drawRoundedRect(box, 8, 8);
+                painter.setPen(Qt::white);
+                auto lineBox = QRect(box.x(), y + 8, box.width(), metrics.height());
+                for (const auto &label : labels) {
+                    painter.drawText(lineBox, Qt::AlignCenter, label);
+                    lineBox.translate(0, metrics.lineSpacing());
+                }
+                y += box.height() + 8;
+            };
+            if (showPresetLabel) {
+                drawLabels({(loadError.isEmpty() ? QString() : QStringLiteral("Load failed • ")) +
+                            QDir(folder).relativeFilePath(activePreset).chopped(5)}, 1.0);
+            }
+            if (holdOpacity > 0)
+                drawLabels({hold ? QStringLiteral("HOLD: On") : QStringLiteral("HOLD: Off")}, holdOpacity);
+            if (shortcutOpacity > 0) {
+                static const QStringList shortcuts{
+                    QStringLiteral("← / →   Browse presets"),
+                    QStringLiteral("↑   Random preset"),
+                    QStringLiteral("↓   Previous preset"),
+                    QStringLiteral("F   Add favorite"),
+                    QStringLiteral("R   Remove favorite"),
+                    QStringLiteral("H   Toggle Hold"),
+                    QStringLiteral("N   Show or hide preset name"),
+                    QStringLiteral("F1   Show shortcuts"),
+                    QStringLiteral("F11   Toggle fullscreen"),
+                    QStringLiteral("Esc   Close Preview")
+                };
+                drawLabels(shortcuts, shortcutOpacity);
+            }
         }
         gl->glBindFramebuffer(GL_FRAMEBUFFER,output);
         gl->glDisable(GL_SCISSOR_TEST);
@@ -286,7 +366,16 @@ protected:
         switch (event->key()) {
         case Qt::Key_Left: emit browse(-1); break;
         case Qt::Key_Right: emit browse(1); break;
+        case Qt::Key_Up: emit randomPreset(); break;
+        case Qt::Key_Down: emit previousPreset(); break;
         case Qt::Key_N: emit toggleName(); break;
+        case Qt::Key_F: emit setFavorite(true); break;
+        case Qt::Key_R: emit setFavorite(false); break;
+        case Qt::Key_H: emit toggleHold(); break;
+        case Qt::Key_F1:
+            shortcutNotice.start();
+            update();
+            break;
         case Qt::Key_F11:
             if (windowState()==Qt::WindowFullScreen) {
                 const QRect area=screen()->availableGeometry();

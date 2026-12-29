@@ -1,4 +1,4 @@
-# Skreensaver 1.3.1
+# Skreensaver 1.3.3
 =======
 
 Skreensaver brings 19 visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
@@ -75,9 +75,11 @@ cmake --build build --parallel
 
 Look for **MilkDrop enabled** at configure time. On Windows, point CMake at the projectM 4 development package with CMAKE_PREFIX_PATH and include its runtime DLLs alongside the executable. Use -DSKREENSAVER_MILKDROP=OFF for a build without projectM.
 
-Choose **Enable MilkDrop visualizers** on the right, then **Preset folder…** and select the folder containing your .milk files. Subfolders are included. Put optional external textures under textures/ in that folder. Use **Refresh** after adding files. Presets and textures are separate downloads. Compatibility depends on projectM. MilkDrop3 double presets are unsupported.
+Choose **MilkDrop** under **Visualizer source**, then **Preset folder…** and select the folder containing your .milk files. Subfolders are included. Put optional external textures under textures/ in that folder. Use **Refresh** after adding files. Presets and textures are separate downloads. Compatibility depends on projectM. MilkDrop3 double presets are unsupported.
 
-Search by name or subfolder. Choose an initial preset or Random. The search narrows the dropdown only. **Switch visualizers automatically** shuffles all built-in visualizers (including Arcstorm) and all presets together, once per cycle. A selected .milk preset starts the cycle. Random can start with either kind. With switching off, the MilkDrop dropdown controls playback exclusively. **React to system audio** feeds the captured waveform to projectM. Use Preview and Esc to test, then Apply to save. Uncheck MilkDrop to return to the built-in visualizers.
+Search by name or subfolder. Choose an initial preset or Random. The search narrows the dropdown only. **Switch visualizers automatically** shuffles all built-in visualizers (including Arcstorm) and all presets together, once per cycle. A selected .milk preset starts the cycle. Random can start with either kind. With switching off, the MilkDrop dropdown controls playback exclusively. **React to system audio** feeds the captured waveform to projectM. Use Preview and Esc to test, then Apply to save. Choose **Built-in** to return to the built-in visualizers.
+
+Enable **Favorites only** to limit the dropdown, Random, and automatic switching to favorites in the selected folder. Use F and R in Preview to edit favorites.
 
 Run the standalone shuffle test with:
 ```bash
@@ -87,10 +89,22 @@ g++ -std=c++20 tests/milk_order.cpp -o /tmp/skreensaver-order-test && /tmp/skree
 ### MilkDrop preview keys
 
 - Left and Right step through the preset dropdown in order, wrapping at either end. A search limits manual browsing to matching entries. A manual step restarts the switch timer without reshuffling the automatic cycle.
+- Up picks a different random MilkDrop preset. With Favorites only enabled, it picks from favorites.
+- Down goes back through the MilkDrop presets already shown in this preview.
+- F saves the current preset as a favorite. Favorites appear with a star at the top of the preset dropdown and are saved immediately.
+- R removes the current preset from favorites.
+- H toggles Hold. The current preset stays on screen until Hold is off, and the switch interval starts again if automatic switching is enabled. A brief “HOLD: On” or “HOLD: Off” message fades away after each press.
 - N toggles the preset name at the top. The choice lasts until you toggle it again or quit Skreensaver.
+- F1 shows the keyboard shortcuts briefly, then the list fades away.
 - F11 toggles between fullscreen and a smaller window. Esc closes Preview.
 
 These shortcuts apply while a MilkDrop preset is on screen in Preview. In an idle session, a key still dismisses the screensaver.
+
+## R4 visualizations (optional)
+
+Choose **R4** under **Visualizer source** and point it to your local `R4.exe`. Keep the scenes in `data/predefine` and the accompanying files in the original R4 directory layout. A build in `build/` picks up `local-r4/R4.exe` automatically. Select **Random** or a specific **R4 scene** before opening Preview. A specific selection limits R4 to that scene for the session and requires a writable R4 directory.
+
+On Linux, Skreensaver starts R4 through Wine on X11 or XWayland with Mesa software rendering. R4 handles its own window and audio input. On a 4K desktop, R4 may draw only part of the screen in fullscreen mode. A 1024 × 768 window gives R4 a smaller drawing area.
 
 ## Release packages with projectM
 
@@ -107,8 +121,8 @@ For Windows users, distribute the x64-setup.exe in dist-windows. The installer
 and portable ZIP include the engine and the Skreensaver Aurora starter preset.
 The optional download task in Setup fetches Cream of the Crop and the MilkDrop
 texture pack directly from pinned projectM repositories on GitHub. Leave the
-task unchecked for offline installation. In Settings, check Enable MilkDrop
-visualizers, then Preview or Apply. An existing preset folder preference wins.
+task unchecked for offline installation. In Settings, choose MilkDrop under Visualizer
+source, then Preview or Apply. An existing preset folder preference wins.
 The installer uses estimated disk space for the two optional downloads.
 
 On Linux, run ./dist-linux.sh. The Arch package depends on libprojectm.
