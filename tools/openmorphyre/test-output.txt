@@ -14,6 +14,22 @@ PASS heap bounds and free
 PASS random API ranges
 EXPERIMENTAL malloc words=4
 PASS malloc/free API
+PASS nested structured return
+PASS original randomVector return
+PASS OP74 identity matrix
+PASS OP74 local identity matrix
+PASS OP35 DUP
+PASS OP36 SWAP
+PASS DUP/SWAP underflow
+PASS original word 1832 string copy (empty, single, multiple)
+PASS original word 1942 decimal suffixes
+PASS OP114 integer indices
+PASS OP16 retained address
+PASS OP16 invalid operands
+PASS original word 23440 chained assignment
+STUB texLoad #0 []
+STUB texLoad #1 [X]
+PASS texLoad stub empty and named paths
 PASS startup global initialization
 PASS original shader strings
 STUB shaderLoad #1 vSimple.glsl / fTexColor.glsl
@@ -28,36 +44,53 @@ STUB xmlString MidType =
 STUB xmlString FgType = 
 STUB vbCreate #5 type=3 count=4
 CAPTURE captures/vb_0005.obj / .csv
-init probe stopped: word PC 716 opcode 34: unsupported cleanup convention
-PC 5226 OP 12 ARG -1 stack=2 depth=3
-PC 5228 OP 114 ARG 12 stack=3 depth=3
-PC 5230 OP 37 ARG 0 stack=3 depth=3
-PC 5232 OP 17 ARG -1 stack=4 depth=3
-PC 5234 OP 12 ARG -1 stack=2 depth=3
-PC 5236 OP 40 ARG 666 stack=3 depth=3
-PC 666 OP 32 ARG 6 stack=3 depth=4
-PC 668 OP 11 ARG 3 stack=3 depth=4
-PC 670 OP 41 ARG 5184 stack=4 depth=4
-PC 672 OP 37 ARG 1056964608 stack=5 depth=4
-PC 674 OP 121 ARG -1 stack=6 depth=4
-PC 676 OP 37 ARG 1073741824 stack=5 depth=4
-PC 678 OP 122 ARG -1 stack=6 depth=4
-PC 680 OP 17 ARG -1 stack=5 depth=4
-PC 682 OP 11 ARG 4 stack=3 depth=4
-PC 684 OP 41 ARG 5184 stack=4 depth=4
-PC 686 OP 37 ARG 1056964608 stack=5 depth=4
-PC 688 OP 121 ARG -1 stack=6 depth=4
-PC 690 OP 37 ARG 1073741824 stack=5 depth=4
-PC 692 OP 122 ARG -1 stack=6 depth=4
-PC 694 OP 17 ARG -1 stack=5 depth=4
-PC 696 OP 11 ARG 5 stack=3 depth=4
-PC 698 OP 41 ARG 5184 stack=4 depth=4
-PC 700 OP 37 ARG 1056964608 stack=5 depth=4
-PC 702 OP 121 ARG -1 stack=6 depth=4
-PC 704 OP 37 ARG 1073741824 stack=5 depth=4
-PC 706 OP 122 ARG -1 stack=6 depth=4
-PC 708 OP 17 ARG -1 stack=5 depth=4
-PC 710 OP 11 ARG 0 stack=3 depth=4
-PC 712 OP 11 ARG 3 stack=4 depth=4
-PC 714 OP 19 ARG 3 stack=5 depth=4
-PC 716 OP 34 ARG 3 stack=3 depth=4
+STUB vbCreate #6 type=3 count=4
+CAPTURE captures/vb_0006.obj / .csv
+STUB vbCreate #7 type=3 count=4
+CAPTURE captures/vb_0007.obj / .csv
+STUB shaderLoad #8 vSimple.glsl / fTexColor.glsl
+STUB vbCreate #9 type=0 count=512
+STUB shaderLoad #10 vEnvMap.glsl / fTexColorNoAlpha.glsl
+STUB texLoad #0 []
+PASS original init (stub APIs, balanced stack, 6 shaders, 4 buffers)
+PASS OP64 dot product and OP111 bitwise AND
+PASS OP84 linear and OP85 experimental Catmull-Rom
+PASS OP75 in-place lookAt
+PASS OP26 signed int to float
+STUB vbCreate #11 type=2 count=4088
+CAPTURE captures/oscilloscope.obj / .csv
+PASS 512 sample positions from synthetic input
+PASS N3V3 geometry (4088 vertices, 1022 quads)
+CAPTURE captures/oscilloscope.obj / .csv
+PASS 512 sample positions from synthetic input
+PASS N3V3 geometry (4088 vertices, 1022 quads)
+BEGIN -2 -2
+CLEAR 1 0 0 0 0
+DRAW 11 mode=4 count=4088 shader=3 tex=0 target=12 color=4294967295 blend=100,101
+END 12
+BEGIN -1 -1
+CLEAR 1 0.996094 0.996094 0.996094 0.996094
+END 13
+DRAW 5 mode=4 count=4 shader=1 tex=13 target=0 color=4294967295 blend=1,0
+DRAW 5 mode=4 count=4 shader=2 tex=12 target=0 color=4294967295 blend=100,101
+CLEAR 2 0 0 0 0
+DRAW 11 mode=4 count=4088 shader=10 tex=0 target=0 color=4294967295 blend=100,101
+PASS original render 1 (balanced, two targets, 4 draws)
+CAPTURE captures/oscilloscope.obj / .csv
+PASS 512 sample positions from synthetic input
+PASS N3V3 geometry (4088 vertices, 1022 quads)
+BEGIN -2 -2
+DRAW 5 mode=4 count=4 shader=4 tex=12 target=14 color=4293322470 blend=1,0
+FREE 12
+DRAW 11 mode=4 count=4088 shader=3 tex=0 target=14 color=4294967295 blend=100,101
+END 14
+FREE 13
+BEGIN -1 -1
+CLEAR 1 0.996094 0.996094 0.996094 0.996094
+END 15
+DRAW 5 mode=4 count=4 shader=1 tex=15 target=0 color=4294967295 blend=1,0
+DRAW 5 mode=4 count=4 shader=2 tex=14 target=0 color=4294967295 blend=100,101
+CLEAR 2 0 0 0 0
+DRAW 11 mode=4 count=4088 shader=10 tex=0 target=0 color=4294967295 blend=100,101
+PASS original render 2 (balanced, two targets, 5 draws)
+PASS original step x3 (background, camera, changing waveform, balanced stacks)

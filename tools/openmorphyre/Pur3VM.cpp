@@ -1,3 +1,4 @@
+#include <utility>
 #include <random>
 #include <filesystem>
 #include <iomanip>
@@ -14,18 +15,54 @@
 #include <cmath>
 #include <string>
 using Word=uint32_t;
+#ifdef PUR3_GL
+#include "PreviewGL.hpp"
+#endif
 struct VM {
- struct Frame {size_t base,ret; std::vector<Word> locals;};
+#ifdef PUR3_GL
+ preview::Renderer gl;
+#endif
+ unsigned draws=0,passes=0;
+ struct Frame {size_t base,ret; std::vector<Word> locals; bool cleaned=false;};
  std::vector<Word> code,stack;
  std::vector<Frame> frames;
- std::array<float,16> matrix{};
+ std::array<float,16> matrix{},modelView{};
  bool captured=false, trace=false, startup=false;
  size_t registration=0;
  std::mt19937 rng{0x50555233u};
+ std::map<Word,std::string> textures;
+ std::array<float,4096> samples{};
  Word nextHandle=1;
  struct Buffer {Word type,count,address=0; bool locked=false;};
  std::map<Word,Buffer> buffers;
  void capture(Word h,const Buffer& b){
+  if(b.type==2){
+   if(b.count%4)throw std::runtime_error("expected N3V3 quads");
+   std::filesystem::create_directories("captures");
+   std::ofstream obj("captures/oscilloscope.obj"),csv("captures/oscilloscope.csv");
+   obj<<"# Isolated PUR3 oscilloscope geometry, synthetic input\n"<<std::setprecision(9);
+   csv<<"vertex,nx,ny,nz,x,y,z\n"<<std::setprecision(9);
+   for(Word i=0;i<b.count;++i){
+    float v[6];
+    csv<<i;
+    for(Word j=0;j<6;++j){
+     v[j]=std::bit_cast<float>(deref(b.address+6*i+j));
+     if(!std::isfinite(v[j]))throw std::runtime_error("nonfinite N3V3");
+     csv<<','<<v[j];
+    }
+    csv<<'\n';
+    obj<<"v "<<v[3]<<' '<<v[4]<<' '<<v[5]<<"\nvn "<<v[0]<<' '<<v[1]<<' '<<v[2]<<'\n';
+   }
+   for(Word i=1;i<=b.count;i+=4){
+    obj<<"f";
+    for(Word j=i;j<i+4;++j)obj<<' '<<j<<"//"<<j;
+    obj<<'\n';
+   }
+   obj.close();csv.close();
+   if(!obj||!csv)throw std::runtime_error("N3V3 export failed");
+   std::cout<<"CAPTURE captures/oscilloscope.obj / .csv\n";
+   return;
+  }
   if(b.type!=3)throw std::runtime_error("unknown vertex layout");
   std::filesystem::create_directories("captures");
   std::ostringstream name;name<<"captures/vb_"<<std::setw(4)<<std::setfill('0')<<h;
@@ -65,18 +102,196 @@ struct VM {
  Word pop(){if(stack.empty())throw std::runtime_error("stack underflow");auto v=stack.back();stack.pop_back();return v;}
  Word& slot(int32_t a){auto& f=frames.back();if(a>=0)return f.locals.at(a);auto i=int64_t(f.base)+a;if(i<0||size_t(i)>=stack.size())throw std::runtime_error("argument index");return stack.at(i);}
  size_t target(int32_t a){if(a<0||a%2||size_t(a)>=code.size())throw std::runtime_error("invalid target");return a;}
+ bool renderCall(const std::string& n){
+  if(n=="V texRenderBegin(I,I)"){
+   int h=int32_t(pop()),w=int32_t(pop());
+   std::cout<<"BEGIN "<<w<<" "<<h<<"\n";
+   ++passes;targets.push_back(nextHandle++);
+#ifdef PUR3_GL
+   gl.begin(targets.back(),w,h);
+#endif
+
+  }else if(n=="I texRenderEnd()"){
+   if(targets.empty())throw std::runtime_error("unbalanced render target");
+   Word h=targets.back();targets.pop_back();textures[h]="target";
+#ifdef PUR3_GL
+   gl.select(targets.empty()?0:targets.back());
+#endif
+
+   stack.push_back(h);std::cout<<"END "<<h<<"\n";
+  }else if(n=="V texRenderFinished(I)"){
+   auto h=pop();if(!textures.erase(h))throw std::runtime_error("unknown target");
+#ifdef PUR3_GL
+   gl.release(h);
+#endif
+
+   for(auto& unit:bound)if(unit==h)unit=0;
+   std::cout<<"FREE "<<h<<"\n";
+  }else if(n=="V glClear(F,F,F,F,I)"){
+   auto mask=pop();float c[4];
+   for(int i=3;i>=0;--i)c[i]=std::bit_cast<float>(pop());
+#ifdef PUR3_GL
+   gl.clear(mask,c);
+#endif
+
+   std::cout<<"CLEAR "<<mask<<" "<<c[0]<<" "<<c[1]<<" "<<c[2]<<" "<<c[3]<<"\n";
+  }else if(n=="V glSetInt(I,I)"){
+   auto val=pop(),key=pop();state[key]=val;
+  }else if(n=="I glGetInt(I)"){
+   stack.push_back(state.at(pop()));
+  }else if(n=="V shaderBind(I)"){
+   shader=pop();if(shader&&!shaders.contains(shader))throw std::runtime_error("shader handle");
+  }else if(n=="V texBind(I,I)"){
+   Word tex=pop(),unit=pop();
+   if(tex&&!textures.contains(tex))throw std::runtime_error("texture handle");
+   bound.at(unit)=tex;
+  }else if(n=="V getMatrix(I,*F[16])"){
+   auto dst=pop(),kind=pop();
+   if(kind>1)throw std::runtime_error("matrix slot");
+   for(int i=0;i<16;++i)deref(dst+i)=std::bit_cast<Word>((kind?matrix:modelView)[i]);
+  }else if(n=="V vbRender(I,I,I,I)"){
+   Word count=pop(),first=pop(),mode=pop(),id=pop();
+   auto& b=buffers.at(id);
+   if(!count||mode!=4||count%4||!shader||b.locked||!b.address||first>b.count||count>b.count-first)throw std::runtime_error("draw range");
+#ifdef PUR3_GL
+   gl.draw(*this,id,first,count);
+#endif
+
+   ++draws;
+   std::cout<<"DRAW "<<id<<" mode="<<mode<<" count="<<count<<" shader="<<shader<<" tex="<<bound[0]<<" target="<<(targets.empty()?0:targets.back())<<" color="<<state[205]<<" blend="<<state[203]<<","<<state[204]<<"\n";
+  }else return false;
+  return true;
+ }
+ Word shader=0;
+ std::vector<Word> targets;
+ std::map<Word,Word> state{{209,1280},{210,720}};
+ std::array<Word,8> bound{};
  void run(size_t pc,std::vector<Word> args={}){
   stack=std::move(args);frames={{stack.size(),0,{}}};captured=false;history.clear();
-  for(int steps=0;steps<100000;++steps){if(startup&&pc==registration){if(!stack.empty())throw std::runtime_error("startup stack not empty");return;}size_t at=pc;auto op=code.at(pc++);auto a=std::bit_cast<int32_t>(code.at(pc++));
+  for(int steps=0;steps<1000000;++steps){if(startup&&pc==registration){if(!stack.empty())throw std::runtime_error("startup stack not empty");return;}size_t at=pc;auto op=code.at(pc++);auto a=std::bit_cast<int32_t>(code.at(pc++));
    if(trace){std::ostringstream o;o<<"PC "<<at<<" OP "<<op<<" ARG "<<a<<" stack="<<stack.size()<<" depth="<<frames.size();history.push_back(o.str());if(history.size()>32)history.pop_front();}
    try{switch(op){
+   case 64:{
+    float b[3],v=0;
+    for(int i=2;i>=0;--i)b[i]=std::bit_cast<float>(pop());
+    for(int i=2;i>=0;--i)v+=std::bit_cast<float>(pop())*b[i];
+    stack.push_back(std::bit_cast<Word>(v));
+    break;
+   }
+   case 84:case 85:{
+    // VECTOR3_INTERP2 / INTERP4. Uniform Catmull-Rom is provisional.
+    const float t=std::bit_cast<float>(pop());
+    std::array<std::array<float,3>,4> p{};
+    for(int i=op==85?3:2;i>=(op==85?0:1);--i)
+     for(int j=2;j>=0;--j)p[i][j]=std::bit_cast<float>(pop());
+    for(int j=0;j<3;++j){
+     float a=p[0][j],b=p[1][j],c=p[2][j],d=p[3][j];
+     float v=op==84?b+(c-b)*t:
+      b+0.5f*t*((c-a)+t*((2*a-5*b+4*c-d)+t*(3*(b-c)+d-a)));
+     stack.push_back(std::bit_cast<Word>(v));
+    }
+    break;
+   }
+   case 75:{
+    // MATLOOKAT: destination, input matrix, eye, target, up.
+    using V=std::array<float,3>;
+    auto read=[&](){
+     Word addr=pop();
+     V v{};
+     for(int i=0;i<3;++i)v[i]=std::bit_cast<float>(deref(addr+i));
+     return v;
+    };
+    auto cross=[](V a,V b)->V{return {a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]};};
+    auto norm=[](V v){
+     float n=std::hypot(v[0],v[1],v[2]);
+     if(!(n>0)||!std::isfinite(n))throw std::runtime_error("invalid camera basis");
+     for(auto& x:v)x/=n;
+     return v;
+    };
+    auto up=read(),targetPos=read(),eye=read();
+    Word src=pop(),dst=pop();
+    V z=eye;
+    for(int i=0;i<3;++i)z[i]-=targetPos[i];
+    z=norm(z);
+    V x=norm(cross(up,z)),y=cross(z,x);
+    float m[16]{},view[16]{};
+    for(int i=0;i<16;++i){
+     m[i]=std::bit_cast<float>(deref(src+i));
+     deref(dst+i);
+    }
+    int row=0;
+    for(auto axis:{x,y,z}){
+     for(int j=0;j<3;++j){
+      view[row+4*j]=axis[j];
+      view[row+12]-=axis[j]*eye[j];
+     }
+     ++row;
+    }
+    view[15]=1;
+    for(int i=0;i<16;++i){
+     float v=0;
+     for(int k=0;k<4;++k)v+=m[i%4+4*k]*view[4*(i/4)+k];
+     deref(dst+i)=std::bit_cast<Word>(v);
+    }
+    break;
+   }
+   case 74:{auto dst=pop();for(int i=0;i<16;++i)deref(dst+i);for(int i=0;i<16;++i)deref(dst+i)=std::bit_cast<Word>(i%5==0?1.0f:0.0f);break;}
    case 115:{auto index=int32_t(pop());auto base=pop();if(index<0||a<=0||uint64_t(index)*uint32_t(a)>0xfffff)throw std::runtime_error("indexed address range");auto dst=base+Word(index)*Word(a);deref(base);deref(dst);stack.push_back(dst);break;}
-   case 114:{auto base=pop();if(!(base&globalTag)||a<0||uint64_t(base&~globalTag)+uint32_t(a)>=globals.size())throw std::runtime_error("experimental global member address range");stack.push_back(base+Word(a));break;}
+   // ADD immediate. PC 23428 uses an integer loop index, other sites
+   // use addresses. As for OP100, validate pointers on dereference.
+   case 114:{auto value=pop();stack.push_back(value+Word(a));break;}
+   case 101:{auto b=pop(),x=pop();stack.push_back(x-b);break;}
+   case 102:{auto b=pop(),x=pop();stack.push_back(x*b);break;}
+   case 106:{auto b=int32_t(pop()),x=int32_t(pop());stack.push_back(x<=b);break;}
    case 10:if(a<0||size_t(a)>=globals.size())throw std::runtime_error("global address range");stack.push_back(globalTag|Word(a));break;
+   case 60:case 61:case 62:case 63:case 66:{
+    using Vec=std::array<float,3>;
+    auto readVec=[&](){
+     Vec v{};
+     for(int i=2;i>=0;--i)v[i]=std::bit_cast<float>(pop());
+     return v;
+    };
+    Vec v{};
+    if(op==62 || op==66){
+     float k=op==62?std::bit_cast<float>(pop()):1.f;
+     v=readVec();
+     if(op==66){
+      float length=std::hypot(v[0],v[1],v[2]);
+      k=length==0?0:1/length;
+     }
+     for(auto& x:v)x*=k;
+    }else{
+     auto b=readVec(),x=readVec();
+     for(int i=0;i<3;++i){
+      int j=(i+1)%3,k=(i+2)%3;
+      v[i]=op==60?x[i]+b[i]:op==61?x[i]-b[i]:x[j]*b[k]-x[k]*b[j];
+     }
+    }
+    for(float x:v)stack.push_back(std::bit_cast<Word>(x));
+    break;
+   }
+   case 26:stack.push_back(std::bit_cast<Word>(float(std::bit_cast<int32_t>(pop()))));break;
+   case 105:{auto b=int32_t(pop()),x=int32_t(pop());stack.push_back(x>=b);break;}
+   case 112:{auto b=pop(),x=pop();stack.push_back(x|b);break;}
+   case 20:case 22:{
+    auto b=pop(),x=pop();if(b>=32)throw std::runtime_error("shift range");
+    stack.push_back(op==20?x>>b:x<<b);break;
+   }
+   case 25:{
+    float x=std::bit_cast<float>(pop());
+    if(!(x>=-2147483648.f && x<2147483648.f))throw std::runtime_error("float conversion range");
+    stack.push_back(Word(int32_t(x)));break;
+   }
+   case 111:{auto b=pop(),x=pop();stack.push_back(x & b);break;}
+   case 126:case 127:case 128:{
+    auto b=std::bit_cast<float>(pop()),x=std::bit_cast<float>(pop());
+    stack.push_back(op==126?x<=b:op==127?x>b:x<b);
+    break;
+   }
    case 32:if(a<0||a>100000)throw std::runtime_error("frame size");frames.back().locals.resize(a);break;
    case 11:slot(a);stack.push_back(localTag|Word((frames.size()-1)<<20)|Word(a+524288));break;
    case 12:{auto v=slot(a);stack.push_back(v);break;}
-   case 103:{auto b=int32_t(pop()),x=int32_t(pop());if(!b||(x==INT32_MIN&&b==-1))throw std::runtime_error("integer division range");stack.push_back(Word(x/b));break;}
+   case 104:case 103:{auto b=int32_t(pop()),x=int32_t(pop());if(!b||(x==INT32_MIN&&b==-1))throw std::runtime_error("integer division range");stack.push_back(Word(op==104?x%b:x/b));break;}
    case 100:{auto b=pop(),x=pop();stack.push_back(x+b);break;}
    case 107:{auto b=int32_t(pop()),x=int32_t(pop());stack.push_back(x>b);break;}
    case 108:{auto b=int32_t(pop()),x=int32_t(pop());stack.push_back(x<b);break;}
@@ -85,6 +300,14 @@ struct VM {
    case 109:{auto b=pop(),x=pop();stack.push_back(x==b);break;}
    case 14:{auto base=pop();if(a<0||!(base&globalTag)||uint64_t(base&~globalTag)+uint32_t(a)>=globals.size())throw std::runtime_error("member read range");stack.push_back(deref(base+Word(a)));break;}
    case 13:{auto address=pop();stack.push_back(deref(address));break;}
+   case 16:{
+    if(stack.size()<2)throw std::runtime_error("store stack underflow");
+    // Like OP18, leave the destination for chained assignment.
+    const Word dst=stack[stack.size()-2];
+    deref(dst)=stack.back();
+    stack.pop_back();
+    break;
+   }
    case 17:{auto v=pop();auto address=pop();deref(address)=v;break;}
    case 31:if(!startup)throw std::runtime_error("packed string outside startup not implemented");for(int k=3;k>=0;--k)stack.push_back((Word(a)>>(8*k))&255);break;
    case 30:case 37:stack.push_back(a);break;
@@ -92,11 +315,61 @@ struct VM {
    case 15:{if(a<0||a>65536)throw std::runtime_error("block read size");auto src=pop();std::vector<Word> tmp;for(int i=0;i<a;++i)tmp.push_back(deref(src+i));stack.insert(stack.end(),tmp.begin(),tmp.end());break;}
    case 19:{if(a<0||a>65536)throw std::runtime_error("copy size");auto src=pop();if(stack.empty())throw std::runtime_error("copy destination missing");auto dst=pop();std::vector<Word> tmp;for(int i=0;i<a;++i)tmp.push_back(deref(src+i));for(int i=0;i<a;++i)deref(dst+i);for(int i=0;i<a;++i)deref(dst+i)=tmp[i];break;}
    case 18:{if(a<0||a>100000)throw std::runtime_error("array size");std::vector<Word> v(a);for(int i=a;i-->0;)v[i]=pop();if(stack.empty())throw std::runtime_error("array address missing");auto base=stack.back();for(int i=0;i<a;++i)deref(base+i)=v[i];break;}
-   case 33:pop();break;
+   // Word 1838: DUP, load, SWAP, increment preserves the old pointer.
+   case 35:{
+    if(stack.empty())throw std::runtime_error("DUP stack underflow");
+    const Word value=stack.back();
+    stack.push_back(value);
+    break;
+   }
+   case 36:{
+    if(stack.size()<2)throw std::runtime_error("SWAP stack underflow");
+    std::swap(stack.back(),stack[stack.size()-2]);
+    break;
+   }
+   case 33:{
+    auto& f=frames.back();
+    if(stack.size()==f.base&&!f.locals.empty())f.locals.pop_back();
+    else pop();
+    break;
+   }
    case 40:if(frames.size()>=256)throw std::runtime_error("call depth");frames.push_back({stack.size(),pc,{}});pc=target(a);break;
-   case 41:{if(imports.contains(a)){auto name=imports.at(a);if(name=="F rand()"){float v=float(rng()>>8)*0x1p-24f;stack.push_back(std::bit_cast<Word>(v));break;}if(name=="I randint(I,I)"){auto hi=int32_t(pop()),lo=int32_t(pop());if(lo>hi)throw std::runtime_error("randint range");std::uniform_int_distribution<int32_t> dist(lo,hi);stack.push_back(Word(dist(rng)));break;}if(name=="*V malloc(I)"){auto n=pop();if(!n||n>1048576)throw std::runtime_error("malloc range");auto ptr=allocate(n);std::cout<<"EXPERIMENTAL malloc words="<<n<<"\n";stack.push_back(ptr);break;}if(name=="V free(*V)"){auto ptr=pop();if(ptr)release(ptr);break;}if(name=="I vbCreate(I,I)"){auto count=pop(),type=pop();if(!count||count>1048576)throw std::runtime_error("vbCreate count range");auto h=nextHandle++;buffers.emplace(h,Buffer{type,count});std::cout<<"STUB vbCreate #"<<h<<" type="<<type<<" count="<<count<<"\n";stack.push_back(h);break;}if(name=="*F vbLock(I)"){auto& b=buffers.at(pop());if(b.locked)throw std::runtime_error("already locked");if(!b.address){if(b.type!=3||b.count>131072)throw std::runtime_error("vertex layout not verified");b.address=allocate(b.count*8);}b.locked=true;stack.push_back(b.address);break;}if(name=="V vbUnLock(I)"){auto h=pop();auto& b=buffers.at(h);if(!b.locked)throw std::runtime_error("not locked");b.locked=false;capture(h,b);break;}if(name=="V vbDestroy(I)"){auto h=pop();auto b=buffers.at(h);if(b.locked)throw std::runtime_error("destroy locked buffer");if(b.address)release(b.address);buffers.erase(h);break;}if(name=="V assert(I)"){if(!pop())throw std::runtime_error("PUR3 assertion failed");break;}if(name=="V xmlString(*I,I,*I,*I)"){auto fallback=stringAt(pop());auto key=stringAt(pop());auto n=pop();auto dst=pop();if(!n||n>4096)throw std::runtime_error("xmlString capacity");for(size_t i=0;i<n;++i)deref(dst+i)=i<fallback.size()&&i+1<n?Word((unsigned char)fallback[i]):0;std::cout<<"STUB xmlString "<<key<<" = "<<fallback<<"\n";break;}if(name=="I shaderLoad(*I,*I)"){auto fragment=stringAt(pop()),vertex=stringAt(pop());if(!vertex.ends_with(".glsl")||!fragment.ends_with(".glsl"))throw std::runtime_error("invalid shader names: "+vertex+" / "+fragment);auto h=nextHandle++;shaders.emplace(h,std::pair{vertex,fragment});std::cout<<"STUB shaderLoad #"<<h<<" "<<vertex<<" / "<<fragment<<"\n";stack.push_back(h);break;}if(name=="F sin(F)"||name=="F cos(F)"||name=="F tan(F)"){float x=std::bit_cast<float>(pop());stack.push_back(std::bit_cast<Word>(name=="F sin(F)"?std::sin(x):name=="F cos(F)"?std::cos(x):std::tan(x)));break;}if(name=="F atan2(F,F)"||name=="F pow(F,F)"){float y=std::bit_cast<float>(pop()),x=std::bit_cast<float>(pop());stack.push_back(std::bit_cast<Word>(name=="F pow(F,F)"?std::pow(x,y):std::atan2(x,y)));break;}if(name=="I xmlInt(*I,I)"||name=="F xmlFloat(*I,F)"){auto fallback=pop();pop();stack.push_back(fallback);break;}}if(!imports.contains(a)||imports.at(a)!="V setMatrix(I,*F[16])")throw std::runtime_error("unsupported external "+std::to_string(a)+(imports.contains(a)?" "+imports.at(a):""));auto base=pop();if(pop()!=1)throw std::runtime_error("matrix type");for(int i=0;i<16;++i)matrix[i]=std::bit_cast<float>(deref(base+i));captured=true;break;}
-   case 34:{auto& f=frames.back();if(a<0||size_t(a)<f.locals.size()||stack.size()!=f.base)throw std::runtime_error("unsupported cleanup convention");auto n=size_t(a)-f.locals.size();if(n>stack.size())throw std::runtime_error("cleanup underflow");stack.resize(stack.size()-n);break;}
-   case 42:{auto ret=frames.back().ret;frames.pop_back();if(frames.empty())return;pc=ret;break;}
+   case 41:{if(imports.contains(a)){auto name=imports.at(a);if(renderCall(name))break;if(name=="V visGetFloatv(I,*F)"){
+    auto dst=pop();
+    if(pop()!=107)throw std::runtime_error("unknown vector input");
+    for(size_t i=0;i<samples.size();++i)deref(dst+i)=std::bit_cast<Word>(samples[i]);
+    break;
+   }
+   if(name=="F visGetFloat(I)"){
+    auto id=pop();
+    // Deterministic test settings, no live host.
+    float v=0;
+    switch(id){
+     case 51:v=1.0f/165;break;
+     case 101:case 102:case 318:break;
+     case 321:case 113:v=1;break;
+     default:throw std::runtime_error("unknown scalar input "+std::to_string(id));
+    }
+    stack.push_back(std::bit_cast<Word>(v));
+    break;
+   }
+   if(name=="I texLoad(*I)"){
+    const auto path=stringAt(pop());
+    // Diagnostic handles only. No filesystem access or GPU allocation.
+    const Word h=path.empty()?0:nextHandle++;
+    if(h)textures.emplace(h,path);
+    std::cout<<"STUB texLoad #"<<h<<" ["<<path<<"]\n";
+    stack.push_back(h);
+    break;
+   }
+   if(name=="F rand()"){float v=float(rng()>>8)*0x1p-24f;stack.push_back(std::bit_cast<Word>(v));break;}if(name=="I randint(I,I)"){auto hi=int32_t(pop()),lo=int32_t(pop());if(lo>hi)throw std::runtime_error("randint range");std::uniform_int_distribution<int32_t> dist(lo,hi);stack.push_back(Word(dist(rng)));break;}if(name=="*V malloc(I)"){auto n=pop();if(!n||n>1048576)throw std::runtime_error("malloc range");auto ptr=allocate(n);std::cout<<"EXPERIMENTAL malloc words="<<n<<"\n";stack.push_back(ptr);break;}if(name=="V free(*V)"){auto ptr=pop();if(ptr)release(ptr);break;}if(name=="I vbCreate(I,I)"){auto count=pop(),type=pop();if(!count||count>1048576)throw std::runtime_error("vbCreate count range");auto h=nextHandle++;buffers.emplace(h,Buffer{type,count});std::cout<<"STUB vbCreate #"<<h<<" type="<<type<<" count="<<count<<"\n";stack.push_back(h);break;}if(name=="*F vbLock(I)"){auto& b=buffers.at(pop());if(b.locked)throw std::runtime_error("already locked");if(!b.address){if((b.type!=3 && b.type!=2)||b.count>131072)throw std::runtime_error("vertex layout not verified");b.address=allocate(b.count*(b.type==2?6:8));}b.locked=true;stack.push_back(b.address);break;}if(name=="V vbUnLock(I)"){auto h=pop();auto& b=buffers.at(h);if(!b.locked)throw std::runtime_error("not locked");b.locked=false;capture(h,b);break;}if(name=="V vbDestroy(I)"){auto h=pop();auto b=buffers.at(h);if(b.locked)throw std::runtime_error("destroy locked buffer");if(b.address)release(b.address);buffers.erase(h);break;}if(name=="V assert(I)"){if(!pop())throw std::runtime_error("PUR3 assertion failed");break;}if(name=="V xmlString(*I,I,*I,*I)"){auto fallback=stringAt(pop());auto key=stringAt(pop());auto n=pop();auto dst=pop();if(!n||n>4096)throw std::runtime_error("xmlString capacity");for(size_t i=0;i<n;++i)deref(dst+i)=i<fallback.size()&&i+1<n?Word((unsigned char)fallback[i]):0;std::cout<<"STUB xmlString "<<key<<" = "<<fallback<<"\n";break;}if(name=="I shaderLoad(*I,*I)"){auto fragment=stringAt(pop()),vertex=stringAt(pop());if(!vertex.ends_with(".glsl")||!fragment.ends_with(".glsl"))throw std::runtime_error("invalid shader names: "+vertex+" / "+fragment);auto h=nextHandle++;shaders.emplace(h,std::pair{vertex,fragment});std::cout<<"STUB shaderLoad #"<<h<<" "<<vertex<<" / "<<fragment<<"\n";stack.push_back(h);break;}if(name=="F sin(F)"||name=="F cos(F)"||name=="F tan(F)"){float x=std::bit_cast<float>(pop());stack.push_back(std::bit_cast<Word>(name=="F sin(F)"?std::sin(x):name=="F cos(F)"?std::cos(x):std::tan(x)));break;}if(name=="F atan2(F,F)"||name=="F pow(F,F)"){float y=std::bit_cast<float>(pop()),x=std::bit_cast<float>(pop());stack.push_back(std::bit_cast<Word>(name=="F pow(F,F)"?std::pow(x,y):std::atan2(x,y)));break;}if(name=="I xmlInt(*I,I)"||name=="F xmlFloat(*I,F)"){auto fallback=pop();pop();stack.push_back(fallback);break;}}if(!imports.contains(a)||imports.at(a)!="V setMatrix(I,*F[16])")throw std::runtime_error("unsupported external "+std::to_string(a)+(imports.contains(a)?" "+imports.at(a):""));auto base=pop(),kind=pop();if(kind>1)throw std::runtime_error("matrix type");auto& dest=kind?matrix:modelView;for(int i=0;i<16;++i)dest[i]=std::bit_cast<float>(deref(base+i));if(kind)captured=true;break;}
+   case 34:{auto& f=frames.back();f.cleaned=true;if(a<0||stack.size()!=f.base)throw std::runtime_error("unsupported cleanup convention");if(size_t(a)<f.locals.size()){auto n=f.locals.size()-size_t(a);stack.insert(stack.end(),f.locals.begin(),f.locals.begin()+n);break;}auto n=size_t(a)-f.locals.size();if(n>stack.size())throw std::runtime_error("cleanup underflow");stack.resize(stack.size()-n);break;}
+   case 42:{
+    auto& frame=frames.back();
+    if(!frame.cleaned && !frame.locals.empty() && stack.size()==frame.base){
+     stack.insert(stack.end(),frame.locals.begin(),frame.locals.end());
+    }
+    auto ret=frames.back().ret;frames.pop_back();if(frames.empty())return;pc=ret;break;}
    case 43:pc=target(a);break;
    case 44:if(pop()==0)pc=target(a);break;
    case 45:if(pop()!=0)pc=target(a);break;
@@ -105,6 +378,161 @@ struct VM {
   }throw std::runtime_error("step limit");
  }
 };
+static void testStackOps(const VM& scene){
+ VM t;
+ t.code={35,Word(-1),42,0};
+ t.run(0,{7,0xffffffffu});
+ if(t.stack!=std::vector<Word>{7,0xffffffffu,0xffffffffu})throw std::runtime_error("DUP mismatch");
+ std::cout<<"PASS OP35 DUP\n";
+ t.code[0]=36;
+ t.run(0,{7,9,11});
+ if(t.stack!=std::vector<Word>{7,11,9})throw std::runtime_error("SWAP mismatch");
+ std::cout<<"PASS OP36 SWAP\n";
+ for(Word op:{35u,36u}){
+  t.code[0]=op;
+  for(Word n=0;n<op-34;++n){
+   const std::vector<Word> args(n,42);
+   try{t.run(0,args);}
+   catch(const std::runtime_error& e){
+    if(std::string(e.what()).ends_with("stack underflow") && t.stack==args)continue;
+    throw;
+   }
+   throw std::runtime_error("underflow accepted");
+  }
+ }
+ std::cout<<"PASS DUP/SWAP underflow\n";
+ // Run the scene's copy function in isolation, including the empty branch.
+ t.code=scene.code;
+ const Word src=VM::globalTag+100,dst=VM::globalTag+120;
+ for(std::string input:{"","A","R4!"}){
+  t.deref(dst-1)=123;
+  for(size_t i=0;i<=input.size();++i){
+   t.deref(src+i)=Word(input[i]);
+   t.deref(dst+i)=99;
+  }
+  t.deref(dst+input.size()+1)=456;
+  t.run(1832,{dst,src});
+  if(!t.stack.empty()||t.deref(dst-1)!=123||t.deref(dst+input.size()+1)!=456)
+   throw std::runtime_error("copy bounds or stack mismatch");
+  for(size_t i=0;i<=input.size();++i)
+   if(t.deref(src+i)!=Word(input[i])||t.deref(dst+i)!=Word(input[i]))
+    throw std::runtime_error("copy content mismatch");
+ }
+ std::cout<<"PASS original word 1832 string copy (empty, single, multiple)\n";
+ // Decimal suffixes at powers of ten distinguish <= from < at PC 2002.
+ for(int n:{0,1,2,9,10,11,100,-42}){
+  t.deref(dst)='X';
+  t.deref(dst+1)=0;
+  t.run(1942,{dst,Word(n)});
+  if(!t.stack.empty()||t.stringAt(dst)!="X"+std::to_string(n))
+   throw std::runtime_error("decimal suffix mismatch for "+std::to_string(n));
+ }
+ std::cout<<"PASS original word 1942 decimal suffixes\n";
+ t.code={30,0,114,1,30,3,114,1,42,0};
+ t.run(0);
+ if(t.stack!=std::vector<Word>{1,4})throw std::runtime_error("index addition");
+ std::cout<<"PASS OP114 integer indices\n";
+
+}
+static void testStoreAndTexture(const VM& scene){
+ VM t;
+ const Word base=VM::globalTag+100;
+ t.code={16,Word(-1),42,0};
+ t.run(0,{7,base,99});
+ if(t.stack!=std::vector<Word>{7,base}||t.deref(base)!=99)
+  throw std::runtime_error("OP16 destination mismatch");
+ std::cout<<"PASS OP16 retained address\n";
+ for(auto args:{std::vector<Word>{},std::vector<Word>{base},std::vector<Word>{0,42}}){
+  try{t.run(0,args);}
+  catch(const std::runtime_error&){
+   if(t.stack==args && t.deref(base)==99)continue;
+   throw;
+  }
+  throw std::runtime_error("OP16 invalid store accepted");
+ }
+ std::cout<<"PASS OP16 invalid operands\n";
+ // Execute the exact chained assignment, stopping before XML calls.
+ t.code=scene.code;
+ t.code.at(23456)=42;
+ t.run(23440,{base,0,0});
+ if(t.stack!=std::vector<Word>{base,0,0}||t.deref(base+12)!=Word(-1)
+    ||t.deref(base+13)!=Word(-1))throw std::runtime_error("chained assignment");
+ std::cout<<"PASS original word 23440 chained assignment\n";
+ t.code={41,5188,42,0};
+ t.imports=scene.imports;
+ t.run(0,{base+30});
+ if(t.stack!=std::vector<Word>{0}||!t.textures.empty())throw std::runtime_error("empty texture");
+ t.deref(base+30)='X';
+ t.run(0,{base+30});
+ if(t.stack!=std::vector<Word>{1}||t.textures.at(1)!="X")throw std::runtime_error("texture handle");
+ std::cout<<"PASS texLoad stub empty and named paths\n";
+}
+
+static void testCameraOps(){
+ VM t;
+ auto f=[](float v){return std::bit_cast<Word>(v);};
+ t.code={64,Word(-1),42,0};
+ t.run(0,{f(1),f(2),f(-3),f(2),f(1),f(4)});
+ if(t.stack!=std::vector<Word>{f(-8)})throw std::runtime_error("dot product");
+ t.code[0]=111;
+ t.run(0,{6,3});
+ if(t.stack!=std::vector<Word>{2})throw std::runtime_error("INTAND");
+ std::cout<<"PASS OP64 dot product and OP111 bitwise AND\n";
+ t.code[0]=84;
+ t.run(0,{f(0),f(2),f(4),f(4),f(6),f(8),f(.25)});
+ if(t.stack!=std::vector<Word>{f(1),f(3),f(5)})throw std::runtime_error("interp2");
+ t.code[0]=85;
+ for(float x:{0.f,.5f,1.f}){
+  t.run(0,{f(-1),f(2),f(0), f(0),f(1),f(1), f(1),f(0),f(1), f(2),f(-1),f(0), f(x)});
+  if(t.stack!=std::vector<Word>{f(x),f(1-x),f(1+.5f*x*(1-x))})
+   throw std::runtime_error("interp4");
+ }
+ std::cout<<"PASS OP84 linear and OP85 experimental Catmull-Rom\n";
+ t.code={10,0,74,Word(-1),10,0,10,0,10,20,10,23,10,26,75,Word(-1),42,0};
+ t.globals[22]=f(3);t.globals[27]=f(1);
+ t.run(0);
+ for(int i=0;i<16;++i)
+  if(std::bit_cast<float>(t.globals[i])!=(i==14?-3.f:i%5==0?1.f:0.f))
+   throw std::runtime_error("lookAt translation");
+ std::cout<<"PASS OP75 in-place lookAt\n";
+ VM cast;
+ cast.code={26,Word(-1),42,0};
+ for(int n:{-12,0,1022}){
+  cast.run(0,{Word(n)});
+  if(cast.stack!=std::vector<Word>{std::bit_cast<Word>(float(n))})
+   throw std::runtime_error("OP26 conversion");
+ }
+ std::cout<<"PASS OP26 signed int to float\n";
+}
+static void testGeometry(VM& t,const std::array<Word,512>& y,int frame){
+ float peak=0;
+ for(int i=0;i<512;++i){
+  auto p=3638+3*i;
+  if(std::bit_cast<float>(t.globals[p])!=i/256.f-1 || t.globals[p+1]!=y[i] || t.globals[p+2]!=0)
+   throw std::runtime_error("sample position mismatch");
+  peak=std::max(peak,std::abs(std::bit_cast<float>(y[i])));
+ }
+ if(!std::isfinite(peak)||(frame && peak<0.01f))throw std::runtime_error("flat waveform");
+ std::cout<<"PASS 512 sample positions from synthetic input\n";
+ auto b=t.buffers.at(t.globals.at(3547+2));
+ if(b.type!=2||b.count!=4088||b.locked)throw std::runtime_error("N3V3 buffer");
+ for(Word i=0;i<511;++i){
+  auto at=[&](Word vertex,Word component){return t.deref(b.address+i*48+vertex*6+component);};
+  float dx=1.f/256,dy=std::bit_cast<float>(y[i+1])-std::bit_cast<float>(y[i]);
+  float k=0.02f/std::hypot(dx,dy);
+  const float side[3]={dy*k,-dx*k,0};
+  for(Word j=0;j<3;++j){
+   float center=std::bit_cast<float>(t.globals[3638+3*(i+1)+j]);
+   if(std::abs(std::bit_cast<float>(at(1,3+j))-(center-side[j]))>1e-6f ||
+      std::abs(std::bit_cast<float>(at(6,3+j))-(center+side[j]))>1e-6f)
+    throw std::runtime_error("ribbon width mismatch");
+   if(at(2,3+j)!=t.globals[3638+3*(i+1)+j]||at(3,3+j)!=t.globals[3638+3*i+j])
+    throw std::runtime_error("quad center mismatch");
+  }
+ }
+ std::cout<<"PASS N3V3 geometry (4088 vertices, 1022 quads)\n";
+}
+
 int main(int argc,char**argv){try{
  if(argc!=2)throw std::runtime_error("usage: pur3-test oscilloscope.pur3s");
  std::ifstream f(argv[1],std::ios::binary);if(!f)throw std::runtime_error("open failed");VM vm;unsigned char b[4];while(f.read(reinterpret_cast<char*>(b),4))vm.code.push_back(Word(b[0])|(Word(b[1])<<8)|(Word(b[2])<<16)|(Word(b[3])<<24));if(f.gcount()!=0||vm.code.size()%2)throw std::runtime_error("unaligned file");
@@ -126,5 +554,71 @@ int main(int argc,char**argv){try{
  // Probe original init until an unsupported instruction is reached.
  VM random;random.imports={{1,"F rand()"},{2,"I randint(I,I)"}};random.code={41,1,30,Word(-3),30,3,41,2,42,0};for(int i=0;i<1000;++i){random.run(0);auto f=std::bit_cast<float>(random.stack.at(0));auto n=int32_t(random.stack.at(1));if(!(f>=0&&f<1)||n< -3||n>3)throw std::runtime_error("random range");}std::cout<<"PASS random API ranges\n";
  VM alloc;alloc.imports={{1,"*V malloc(I)"},{2,"V free(*V)"}};alloc.code={30,4,41,1,42,0};alloc.run(0);auto ptr2=alloc.stack.at(0);alloc.deref(ptr2+3)=42;alloc.code={30,ptr2,41,2,42,0};alloc.run(0);if(!alloc.heap.empty()||!alloc.stack.empty())throw std::runtime_error("malloc/free API");std::cout<<"PASS malloc/free API\n";
- vm.trace=true;vm.initialize();std::cout<<"PASS startup global initialization\n";if(vm.stringAt(VM::globalTag|2513)!="vSimple.glsl"||vm.stringAt(VM::globalTag|2526)!="fTexColor.glsl")throw std::runtime_error("shader string regression");std::cout<<"PASS original shader strings\n";try{vm.run(vm.exports.at("V init()"));std::cout<<"init returned (experimental)\n";}catch(const std::exception&e){std::cout<<"init probe stopped: "<<e.what()<<'\n';for(auto& line:vm.history)std::cout<<line<<'\n';}
+ // Original randomVector return pattern, with a nested caller and a preserved stack prefix.
+ VM ret;ret.code={30,99,40,8,42,0,42,0,40,16,42,0,42,0,42,0,32,6,11,3,30,11,30,22,30,33,18,3,33,0,11,0,11,3,19,3,34,3,42,0};ret.run(0);if(ret.stack!=std::vector<Word>{99,11,22,33})throw std::runtime_error("structured return mismatch");std::cout<<"PASS nested structured return\n";
+ VM real;real.code=vm.code;real.imports=vm.imports;real.run(666);if(real.stack.size()!=3)throw std::runtime_error("original vector return size");for(auto w:real.stack){auto x=std::bit_cast<float>(w);if(!std::isfinite(x)||x< -1||x>=1)throw std::runtime_error("original vector range");}std::cout<<"PASS original randomVector return\n";
+ VM identity;identity.code={10,100,74,Word(-1),10,100,15,16,42,0};identity.run(0);if(identity.stack.size()!=16)throw std::runtime_error("identity size");for(int i=0;i<16;++i)if(identity.stack[i]!=std::bit_cast<Word>(i%5==0?1.0f:0.0f))throw std::runtime_error("identity matrix mismatch");std::cout<<"PASS OP74 identity matrix\n";
+ VM identityLocal;identityLocal.code={32,16,11,0,74,Word(-1),11,0,15,16,42,0};identityLocal.run(0);if(identityLocal.stack!=identity.stack)throw std::runtime_error("local identity mismatch");std::cout<<"PASS OP74 local identity matrix\n";
+ testStackOps(vm);
+ testStoreAndTexture(vm);
+ vm.trace=true;vm.initialize();std::cout<<"PASS startup global initialization\n";if(vm.stringAt(VM::globalTag|2513)!="vSimple.glsl"||vm.stringAt(VM::globalTag|2526)!="fTexColor.glsl")throw std::runtime_error("shader string regression");std::cout<<"PASS original shader strings\n";
+ try{vm.run(vm.exports.at("V init()"));}
+ catch(...){for(auto& line:vm.history)std::cerr<<line<<'\n';throw;}
+ if(!vm.stack.empty()||!vm.frames.empty())throw std::runtime_error("init stack imbalance");
+ unsigned quads=0,waves=0;
+ for(const auto& item:vm.buffers){
+  const auto& b=item.second;
+  if(b.locked)throw std::runtime_error("buffer still locked");
+  if(b.type==3 && b.count==4 && b.address)++quads;
+  if(b.type==0 && b.count==512)++waves;
+ }
+ if(quads!=3||waves!=1||vm.shaders.size()!=6)throw std::runtime_error("init resources mismatch");
+ std::cout<<"PASS original init (stub APIs, balanced stack, 6 shaders, 4 buffers)\n";
+ testCameraOps();
+ vm.trace=false;
+ std::array<Word,512> previous{};
+ std::array<Word,16> camera{};
+#ifdef PUR3_GL
+ vm.gl.init();
+#endif
+ for(int frame=0;frame<3;++frame){
+  for(size_t i=0;i<vm.samples.size();++i)
+   vm.samples[i]=0.5f*std::sin(float(i)*(0.065f+frame*.009f));
+  std::array<Word,512> y{};
+  for(int i=0;i<512;++i)y[i]=vm.globals.at(2863+i);
+  vm.run(vm.exports.at("V step()"));
+  if(!vm.stack.empty()||!vm.frames.empty())throw std::runtime_error("step stack imbalance");
+  if(frame && previous==y)throw std::runtime_error("unchanged waveform");
+  previous=y;
+  std::array<Word,16> current{};
+  for(int i=0;i<16;++i){
+   current[i]=vm.globals.at(3552+i);
+   if(!std::isfinite(std::bit_cast<float>(current[i])))throw std::runtime_error("camera nonfinite");
+  }
+  if(current[15]!=std::bit_cast<Word>(1.f) || current==camera)
+   throw std::runtime_error("camera state mismatch");
+  camera=current;
+  for(int i=0;i<3;++i)for(int j=0;j<3;++j){
+   float dot=0;
+   for(int k=0;k<3;++k)dot+=std::bit_cast<float>(camera[i+4*k])*std::bit_cast<float>(camera[j+4*k]);
+   if(std::abs(dot-float(i==j))>1e-5f)throw std::runtime_error("camera basis");
+  }
+  testGeometry(vm,y,frame);
+  if(!frame)continue; // Filter warmup.
+  const int i=frame-1;
+  vm.trace=true;
+  vm.draws=vm.passes=0;
+  try{vm.run(vm.exports.at("V render()"));}
+  catch(...){for(auto& line:vm.history)std::cerr<<line<<'\n';throw;}
+  vm.trace=false;
+  if(!vm.stack.empty()||!vm.frames.empty()||!vm.targets.empty()||vm.passes!=2||
+     vm.draws!=unsigned(4+i)||vm.textures.size()!=2)
+   throw std::runtime_error("render lifecycle mismatch");
+  std::cout<<"PASS original render "<<i+1<<" (balanced, two targets, "<<vm.draws<<" draws)\n";
+ }
+ std::cout<<"PASS original step x3 (background, camera, changing waveform, balanced stacks)\n";
+#ifdef PUR3_GL
+ vm.gl.save();
+#endif
+
  }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}
