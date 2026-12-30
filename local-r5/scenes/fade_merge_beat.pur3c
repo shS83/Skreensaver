@@ -1,0 +1,74 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+float time;
+CVertexBuffer vbSquare;
+int shader;
+float beatAverage;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shader = shaderLoad("vSimple.glsl", "fCombine.glsl");
+
+  time = 0;
+   beatAverage = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shader);
+}
+
+export void step() {
+  float timepass = visGetFloat(VIS_TIME_DIFF);
+  if (timepass<0) timepass = 0;
+  time += timepass*0.33; // 3 seconds
+  if (time>=1) time=1;
+
+  float hl = halfLife(timepass, 0.1);
+  beatAverage = beatAverage*hl + visGetFloat(VIS_SOUND_MID)*(1-hl)*2;
+}
+
+export void render() {
+ int i,j;
+
+ Matrix identity;
+ matIdentity(&identity);
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, &identity);
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+ visRenderChildToTexture(1, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneBTex = visGetRenderedTexture();
+ float alpha = (1-cos(time * PI)) * 0.5;
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ glSetInt(GL_DEPTH_MASK, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+
+ shaderBind(shader);
+ glSetInt(GL_COLOR, rgba(1,1,1,alpha + beatAverage*sin(time*PI)));
+ texBind(0, sceneATex);
+ texBind(1, sceneBTex);
+ vbSquare.render(VB_QUADS);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+ glSetInt(GL_DEPTH_MASK, 1);
+
+ // we're done with these two textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

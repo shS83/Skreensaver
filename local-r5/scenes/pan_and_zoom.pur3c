@@ -1,0 +1,127 @@
+#include "ForegroundLayers.pur3h"
+#include "Square.pur3h"
+
+CForeground foreground;
+
+float time, pos;
+Vector3 positions[2]; // X,Y and Z=size
+bool autoRestart;
+Vector3 position;
+
+int tex;
+int shader, shaderFlat;
+CSquare square;
+float alphaFadeOut;
+
+
+export void init() {
+  foreground.create();
+  square.create();
+  tex = texLoad("xml://Texture");
+/*<Option id="Texture" area="bg" sortorder="1" type="texture" name="Texture" />*/
+  shader = shaderLoad("vSimple.glsl", "fTexture.glsl");
+  shaderFlat = shaderLoad("vSimple.glsl", "fSimple.glsl");
+
+  time = xmlFloat("Time", 10);
+/*<Option id="Time" area="bg" sortorder="0" type="float" min="1" max="120" default="10" name="Time"/>*/
+  pos = 0;
+  positions[0] = Vector3(xmlFloat("Pan1X",0), xmlFloat("Pan1Y",0), xmlFloat("Pan1Size",1));
+  positions[1] = Vector3(xmlFloat("Pan2X",0), xmlFloat("Pan2Y",0), xmlFloat("Pan2Size",1));
+
+/*<Option id="Pan1X" area="bg" sortorder="11" type="float" min="-1" max="1" default="0" name="Pan From X"/>*/
+/*<Option id="Pan1Y" area="bg" sortorder="12" type="float" min="-1" max="1" default="0" name="Pan From Y"/>*/
+/*<Option id="Pan1Size" area="bg" sortorder="13" type="float" min="0.01" max="2" default="0.5" name="Pan From Size"/>*/
+/*<Option id="Pan2X" area="bg" sortorder="21" type="float" min="-1" max="1" default="0" name="Pan To X"/>*/
+/*<Option id="Pan2Y" area="bg" sortorder="22" type="float" min="-1" max="1" default="0" name="Pan To Y"/>*/
+/*<Option id="Pan2Size" area="bg" sortorder="23" type="float" min="0.01" max="2" default="0.5" name="Pan To Size"/>*/
+
+  autoRestart = xmlInt("AutoRestart", false);
+}
+
+export void kill() {
+  foreground.destroy();
+  square.destroy();
+  texDestroy(tex);
+  shaderDestroy(shader);
+  shaderDestroy(shaderFlat);
+}
+
+export void step() {
+  time = xmlFloat("Time", 10); // this may have been updated!
+  //print("time",time);
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  pos += timePass/time;
+  if (pos<0) pos=0;
+  if (pos>1) {
+    if (autoRestart) pos=0; else pos=1;
+  }
+
+  alphaFadeOut = 0;
+  if (autoRestart) {
+    float s = 0.25/time;
+    if (pos<s) alphaFadeOut = 1.0 - (pos/s);
+    if (pos>1-s) alphaFadeOut = 1.0 - ((1-pos)/s);
+  }
+  
+  foreground.step(timePass);
+}
+
+
+export void render() {
+  glClear(0,0,0,0,GL_DEPTH_BUFFER_BIT|GL_COLOR_BUFFER_BIT);
+
+
+  texBind(0, tex);
+  float texWidth = glGetInt(GL_TEX_WIDTH);
+  float texHeight = glGetInt(GL_TEX_HEIGHT);
+  float texAspect = texWidth / texHeight;
+  float screenAspect = visGetFloat(VIS_ASPECT);
+  float texScaleX,texScaleY;
+  if (screenAspect < texAspect) {
+        texScaleX = screenAspect / texAspect;
+        texScaleY = 1;
+  } else {
+        texScaleX = 1;
+        texScaleY = texAspect / screenAspect;
+
+  }
+  /*print("TX",texWidth);
+  print("TY",texHeight);
+  print("T",texAspect);
+  print("S",screenAspect);
+  print("X",texScaleX);
+  print("Y",texScaleY);*/
+
+  shaderBind(shader);  
+  glSetInt(GL_COLOR, rgba(1,1,1,1));
+
+  Vector3 cs[2];
+  Vector3 cp[2];
+  for (int i=0;i<2;i++) {  
+          cs[i] = Vector3(positions[i].z*texScaleX/2, positions[i].z*texScaleY/2, 0);
+          cp[i] = Vector3((positions[i].x)*(0.5-cs[i].x)+0.5, 
+                          (positions[i].y)*(0.5-cs[i].y)+0.5, 0);
+  }
+
+  Vector3 s = vInterp(cs[0], cs[1], pos);
+  Vector3 p = vInterp(cp[0], cp[1], pos);
+
+  pushOrtho();  
+  square.renderAt(-1,-1,1,1,  
+                  p.x-s.x, p.y+s.y, 
+                  p.x+s.x, p.y-s.y);
+  popOrtho();
+
+  // ---------------------------------------------- foreground
+  foreground.render(1);
+
+  // black overlay
+    if (alphaFadeOut > 0) {
+      pushOrtho(0,1,1,0);
+      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+      shaderBind(shaderFlat);
+      glSetInt(GL_COLOR, rgba(0,0,0,alphaFadeOut));
+      foreground.data.square.render();
+      popOrtho();
+    } 
+}

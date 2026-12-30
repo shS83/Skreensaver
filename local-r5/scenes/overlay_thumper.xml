@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Thumper">
+    <Filename>bin/overlay_thumper.pur3s</Filename>
+    <Data>
+      <Name>Thumper</Name>
+      <SceneId>overlay_thumper</SceneId>
+      <SchemeId>__TEXTURETEMPLATE</SchemeId>
+      <Texture>morphyreBg.png</Texture>
+      <Type>overlay</Type>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>        
+</SceneList>

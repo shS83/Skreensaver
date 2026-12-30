@@ -1,0 +1,78 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+#include "textureUtils.pur3h"
+
+CVertexBuffer vbSquare;
+int shaderNormal;
+int tex;
+int overlayMode;
+float alpha;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  overlayMode = xmlInt("Mode", 0);
+  shaderNormal = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+  tex = texLoad("xml://Texture");  
+  alpha = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shaderNormal);
+  texDestroy(tex);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+
+  if (xmlInt("FadeOut", 0)) {
+    alpha -= timePass;
+    if (alpha<=0) {
+      alpha=0;
+      visSetInt(VIS_FINISHED,1); // this will force the overlay to be removed
+    }  
+  } else {
+    alpha += timePass;
+    if (alpha>1) alpha=1;
+  }
+}
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ visRenderChildToScreen(0, timePass);
+ 
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ if (overlayMode==0) {
+   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+   glSetInt(GL_COLOR, rgba(1,1,1,alpha));
+ } else if (overlayMode==1) {
+   glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+   glSetInt(GL_COLOR, rgba(1,1,1,alpha));
+ } else if (overlayMode==2) {
+   glBlendFunc(GL_SRC_COLOR, GL_ONE_MINUS_SRC_COLOR);
+   glSetInt(GL_COLOR, rgba(alpha,alpha,alpha,1));
+ } else {
+   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+   glSetInt(GL_COLOR, rgba(1,1,1,0.5*alpha));
+ }
+ setOrtho(-1,1,1,-1);
+ setIdentity(MAT_MODEL);
+
+ shaderBind(shaderNormal); 
+ texBind(0, tex);
+
+ vbSquare.render(VB_QUADS);
+
+ texUnBind(0);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+}

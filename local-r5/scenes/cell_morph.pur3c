@@ -1,0 +1,126 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "OrientedMorph.pur3h"
+#include "ColourParticles.pur3h"
+#include "Background.pur3h"
+#include "OutlineShadow.pur3h"
+
+CKicker kicker;
+COrientedMorph morph;
+CBackground background;
+
+float time, bassTime, bassAverage;
+CColourParticles particles;
+int texCell;
+int shader;
+COutlineShadow shadow;
+float cell_size;
+
+export void init() {
+  background.create();
+  particles.create();
+
+  texCell = texLoad("xml://Particle");
+  /*<Option id="Particle" area="fg" type="texture" name="Particle Texture"/>*/
+  cell_size = xmlFloat("Size", 1);
+
+  shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+  bassTime = 0;
+  bassAverage = 0;
+  time = 0;
+
+  kicker.create();
+  morph.create(256);
+
+  int t = xmlInt("MorphColourScheme", 0); if (t>0) morph.colour_scheme = t-2;
+  /*<Enum id="MorphColourScheme" name="Random" value="" />*/
+  /*<Enum id="MorphColourScheme" name="White" value="1" />*/
+  /*<Enum id="MorphColourScheme" name="Rainbow" value="2" />*/
+  /*<Enum id="MorphColourScheme" name="Black and White" value="3" />*/
+  /*<Enum id="MorphColourScheme" name="Red to Yellow" value="4" />*/
+  /*<Enum id="MorphColourScheme" name="Blue to Red" value="5" />*/
+  /*<Enum id="MorphColourScheme" name="Green to Purple" value="6" />*/
+  /*<Enum id="MorphColourScheme" name="Orange to Green" value="7" />*/
+  /*<Option id="MorphColourScheme" area="fg" type="enum" name="Morph Colour Scheme"/>*/
+
+  shadow.createWhite();
+}
+
+export void kill() {
+  texDestroy(texCell);
+  morph.destroy();
+  particles.destroy();
+  shaderDestroy(shader);
+  shadow.destroy();
+  background.destroy();
+}
+
+export void step() {
+  float timepass = visGetFloat(VIS_TIME_DIFF);
+  time += timepass;
+  bassTime += timepass * (0.5 + visGetFloat(VIS_SOUND_BASS));
+
+  float beatVal = visGetFloat(VIS_SOUND_MID);
+  float bassVal = visGetFloat(VIS_SOUND_TREBLE);
+  float hl = halfLife(timepass, 0.1);
+  if (bassVal > bassAverage)
+      hl = halfLife(timepass, 0.05);
+  bassAverage = bassAverage*hl + bassVal*(1-hl);
+
+  kicker.step(timepass, beatVal*0.1);
+
+  background.step();
+  morph.step();//(beatVal+0.5)*timepass);
+}
+
+export void render() {
+    int i,j;
+
+    Matrix newModel, MatIdentity, mat;
+    matIdentity(&MatIdentity);
+    matTranslate(&newModel, &MatIdentity, 0, 0, -4+bassAverage);
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 20);
+    matMul(&mat, &newModel, &kicker.matrix);
+    setMatrix(MAT_MODEL, &mat);
+
+    morph.sort(getZVec(&mat));
+
+    float size = getSizeMultiplier();
+
+    // render background
+    if (background.feedbackStart(morph.points)) {
+       for (i=morph.points-1;i>=0;i--)
+          background.feedbackPoint(morph.current.data[i].pos, size*0.3);
+      background.feedbackEnd();
+    }
+
+    // draw shadow behind
+    if (background.maskStart()) {
+      shadow.start(morph.points);
+       for (i=morph.points-1;i>=0;i--)
+          shadow.add(morph.current.data[i].pos, size*0.3);
+      shadow.end();
+      background.maskEnd()
+    }
+
+
+    background.mainStart();
+    // render actual visible stuff
+    texBind(0, texCell);
+    shaderBind(shader);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+
+    particles.start(getZVec(&mat), morph.points);
+    for (i=morph.points-1;i>=0;i--) {
+        COrientedMorphPoint *pt = &morph.current.data[morph.sortIndices[i]];
+        particles.add(pt->pos, pt->up, 0.25*cell_size*size, pt->col);
+    }
+    particles.end();
+
+    glSetInt(GL_DEPTH_MASK, 0);
+    particles.render();
+    glSetInt(GL_DEPTH_MASK, 1);
+    background.mainEnd();
+}

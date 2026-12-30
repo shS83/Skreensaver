@@ -1,0 +1,58 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+#include "textureUtils.pur3h"
+
+CVertexBuffer vbSquare;
+int shaderNormal;
+int tex;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shaderNormal = shaderLoad("vSimple.glsl", "fTexMultiply.glsl");
+
+  tex = texCreateVignette();
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shaderNormal);
+  texDestroy(tex);
+}
+
+export void step() {
+}
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, -1, -1);
+ int sceneATex = visGetRenderedTexture();
+
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+
+ shaderBind(shaderNormal); 
+ texBind(0, sceneATex);
+ texBind(1, tex);
+
+ vbSquare.render(VB_QUADS);
+
+ texUnBind(1);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+
+ // we're done with this texture
+ texRenderFinished(sceneATex);
+}

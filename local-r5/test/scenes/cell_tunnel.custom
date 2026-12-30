@@ -1,0 +1,7 @@
+<Customizer sourcefile="cell_tunnel.pur3c">
+<Option id="Particle" area="fg" type="texture" name="Particle Texture"/>
+<Option id="ColourWall" area="fg" type="colour" name="Wall Colour"/>
+<Option id="Colour1" area="fg" type="colour" name="Colour 1"/>
+<Option id="Colour2" area="fg" type="colour" name="Colour 2"/>
+<Option id="Colour3" area="fg" type="colour" name="Colour 3"/>
+</Customizer>

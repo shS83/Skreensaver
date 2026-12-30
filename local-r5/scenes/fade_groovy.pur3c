@@ -1,0 +1,89 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+float time;
+CVertexBuffer vbSquare;
+int shaderPixel, shaderMix;
+int texFade;
+
+export void init() {
+  int i,j;
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shaderPixel = shaderLoad("vSimple.glsl", "fTexColorNoAlpha.glsl");
+  shaderMix = shaderLoad("vSimple.glsl", "fMix.glsl");
+
+
+  texFade = texLoad("groovy.png");
+
+  time = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shaderPixel);
+  shaderDestroy(shaderMix);
+  texDestroy(texFade);
+}
+
+export void step() {
+ float timepass = visGetFloat(VIS_TIME_DIFF);
+ if (timepass<0) timepass = 0;
+ time += timepass;
+ if (time>=1) time=1;
+}
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+ visRenderChildToTexture(1, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneBTex = visGetRenderedTexture();
+
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render the swirl
+ texRenderBegin(256,256);
+ setOrtho(-1,1,-1,1);
+ Matrix mId,mRot,mScl;
+ matIdentity(&mId);
+ matRotate(&mRot, &mId, time*PI*2, 0,0,1);
+ matScale(&mScl, &mRot, 1.5, 1.5, 1);
+ setMatrix(MAT_MODEL, &mScl);
+
+ float a = clip(time*2-1,0,1);
+ float b = clip(time*2,0,1);
+ glClear(a,a,a,1,GL_COLOR_BUFFER_BIT);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+ shaderBind(shaderPixel);
+ texBind(0, texFade);
+
+ glSetInt(GL_COLOR, rgba(b,b,b,1));
+ vbSquare.render(VB_QUADS);
+
+ int swirlTexture = texRenderEnd();
+
+ // render actual visible stuff
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ shaderBind(shaderMix);
+ setIdentity(MAT_MODEL);
+
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ texBind(0, sceneATex);
+ texBind(1, sceneBTex);
+ texBind(2, swirlTexture);
+ vbSquare.render(VB_QUADS);
+
+ texRenderFinished(swirlTexture);
+
+ // we're done with the two scene textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

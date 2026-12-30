@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Stereo Interlace">
+    <Filename>bin/overlay_interlace.pur3s</Filename>
+    <Data>
+      <Type>overlay</Type>
+      <SceneId>overlay_interlace</SceneId>
+    </Data>
+  </Scene>     
+</SceneList>

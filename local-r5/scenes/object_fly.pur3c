@@ -1,0 +1,84 @@
+#include "mathutils.pur3h"
+#include "RandomShape.pur3h"
+#include "SpaceObjects.pur3h"
+#include "Background.pur3h"
+#include "Kicker.pur3h"
+#include "RandomRenderSolid.pur3h"
+
+CRandomShape shape;
+CBackground background;
+CRandomRenderSolid solidRender;
+CSpaceObjects space;
+CKicker kicker;
+
+export void init() {
+  background.create();
+
+  shape.create();  
+  int objects = getTrisPerFrame() / shape.buffer.used;
+  // it takes more calculation to avoid objects here, so ensure we don't do as many objects
+  if (objects>getObjectsPerFrame()/3) objects = getObjectsPerFrame()/3;  
+  objects = randintsqr(64, objects);
+  print("OBJECTS",objects);
+  space.create(objects);
+  float s = (rand()+1)*5.0 / sqrt(objects);
+  shape.buffer.scale(s,s,s);
+  shape.buffer.rotate(PI, 0,1,0); // we were on the wrong side of it, so rotate by 180!
+
+  space.setStretched(xmlInt("ObjectStretched",1)!=0);
+  /*<Option id="ObjectStretched" area="fg" type="bool" default="1" name="Stretch Objects"/>*/
+
+
+  solidRender.create();
+
+  kicker.create();
+}
+
+export void kill() {
+    // free what we allocatd
+    solidRender.destroy();
+    space.destroy();
+    shape.destroy();
+    kicker.destroy();
+    background.destroy();
+}
+
+export void step() {
+  space.step(visGetFloat(VIS_TIME_DIFF), /*(3+visGetFloat(VIS_SOUND_MID))*5*/10);
+  kicker.step(visGetFloat(VIS_TIME_DIFF), visGetFloat(VIS_SOUND_BASS)*0.05);
+  background.step();
+}
+
+export void render() {
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 100);
+
+    Matrix mIdentity, mat;
+    matIdentity(&mIdentity);
+
+    Vector3 vEye = space.viewerPos;
+    Vector3 vObj = vAdd(vEye, space.viewerDir);
+
+    Vector3 vUp = Vector3(0,1,0);
+    matLookAt(&mat, &mIdentity, &vEye, &vObj, &vUp );
+    Matrix matKick;
+    matMul(&matKick, &kicker.matrix, &mat);
+    setMatrix(MAT_MODEL, &matKick);
+
+    // do background
+    if (background.feedbackStart(space.count)) {
+      for (int i=0;i<space.count;i++)
+          background.feedbackPoint(space.objects[i].pos, 0.2 + space.objects[i].amount * vMag(space.objects[i].size) * 0.5);
+      background.feedbackEnd();
+    }
+
+    if (background.maskStart()) {
+      space.render(&shape.buffer);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    space.render(&shape.buffer);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

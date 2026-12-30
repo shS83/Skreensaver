@@ -1,0 +1,1 @@
+v0.0.31.1: rotation skips failed scenes; stops after a full consecutive failure cycle. texFromFloatArray remains unsupported.

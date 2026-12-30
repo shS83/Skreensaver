@@ -1,0 +1,112 @@
+#include "mathutils.pur3h"
+#include "string.pur3h"
+#include "Square.pur3h"
+#include "ColourParticles.pur3h"
+#include "FontSpacing.pur3h"
+
+// renderSceneInsert("Announce Simple", -1);renderSceneSet(renderScenes()-1, "Text", "Hello World!!!!!!");
+// printRenderList();
+//renderSceneInsert("Announce Simple", -1);renderSceneSet(1, "Text", "Hello World!!!!!!");
+int shaderTex;
+int texFont;
+CColourParticles font_particles;
+
+float time;
+float alpha;
+
+int text[1024];
+int text_length;
+float text_reallength;
+
+float HSIZE,VSIZE;
+
+export void init() {
+  int i,j;
+
+  font_particles.create();
+  shaderTex = shaderLoad("vSimple.glsl", "fTexMono.glsl");
+  texFont = texLoad("pro/font.png");
+
+  text_length = 0;
+  text_reallength = 0;
+  time = 0;
+  alpha = 0;
+  
+  float size = xmlFloat("Size",1);
+  HSIZE = size*0.2;
+  VSIZE = size*0.2;
+
+}
+
+export void kill() {
+  font_particles.destroy();
+  shaderDestroy(shaderTex);
+  texDestroy(texFont);
+}
+
+export void step() {
+ /* grab text - we can't do this on reset as the text won't have been set */
+ xmlString(&text, sizeof(text), "Text", "");
+ text_length = strlen(&text);
+ text_reallength = 0;
+ for (int i=0;i<text_length;i++)
+   text_reallength += HSIZE * FONT_CHAR_SPACING[text[i]]; 
+
+  float finalTime = xmlFloat("Time", 10);
+  float timepass = visGetFloat(VIS_TIME_DIFF);
+  if (timepass<0) timepass = 0;
+  time += timepass;
+
+  alpha = min(min(time, finalTime-time), 1);
+  visSetInt(VIS_FINISHED, time>=finalTime);
+}
+
+export void render() {
+
+ Matrix identity;
+ matIdentity(&identity);
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ visRenderChildToScreen(0, timePass);
+
+ // render actual visible stuff
+ glClear(0,0,0,1,GL_DEPTH_BUFFER_BIT);
+
+ glBlendFunc(GL_ONE, GL_ZERO);
+ glSetInt(GL_COLOR, rgba(1,1,1,alpha));
+
+ float a = visGetFloat(VIS_ASPECT);
+ setMatrix(MAT_MODEL, &identity);
+ setOrtho(-a,a,-1,1);
+
+ Colour4 col = Colour4(1,1,1,alpha);
+ Vector3 normal = Vector3(0,0,1);
+ Vector3 rect[4];
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ shaderBind(shaderTex);
+ texBind(0, texFont);
+
+ float finalTime = xmlFloat("Time", 10);
+ float offset = a - (text_reallength+a*3)*time/finalTime;
+ if (text_length > 0) {
+   font_particles.start(text_length);
+   for (int i=0;i<text_length;i++) {
+     float hsize = HSIZE * FONT_CHAR_SPACING[text[i]];
+     offset += hsize/2;
+     if (text[i]!=32) {
+       rect[0] = Vector3(offset-HSIZE*0.5, VSIZE, 0);
+       rect[1] = Vector3(offset+HSIZE*0.5, VSIZE, 0);
+       rect[2] = Vector3(offset+HSIZE*0.5, -VSIZE, 0);
+       rect[3] = Vector3(offset-HSIZE*0.5, -VSIZE, 0);
+       font_particles.addCharacter(text[i], &rect, normal, col);
+     }
+     offset += hsize/2;
+   }
+
+   font_particles.end();
+   font_particles.render();
+ }
+ glSetInt(GL_DEPTH_TEST, 1);
+}

@@ -1,0 +1,29 @@
+#include "Background.pur3h"
+
+CBackground background;
+
+export void init() {
+    background.create();
+}
+
+export void kill() {
+  background.destroy();
+}
+
+export void step() {
+    background.step();
+}
+
+
+export void render() {
+    setPerspective(90, visGetFloat(VIS_ASPECT), 2, 16);
+    setIdentity(MAT_MODEL);
+
+    // ---------------------------------------------- 3D
+    if (background.maskStart()) {
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    background.mainEnd();
+}

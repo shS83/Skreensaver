@@ -1,0 +1,10752 @@
+!This program cannot be run in DOS mode.
+Rich
+.text
+`.rdata
+@.data
+.rsrc
+Pj(V
+l$,;
+L$ Q
+S9t$,t
+QhLlQ
+T$0R
+T$0R
+9\$$
+|$,;
+L$,Q
+RhLlQ
+T$ R
+T$ R
+9\$(u
++t$,
+hk{M
+SUVW
+p$F3
+D$,9o,
+l$$;
+(;D$
+Y_^][
+t\SVW
+Pj(W
+_^[3
+T$\RP
+T$\RP
+T$(R
+T$(R
+T$$R
+T$4RWj
+L$ Qj
+D$$RP
+G;|$
+_^[3
+)RPQ
+o0^]_
+PSUVW
+l$$3
+Y_^][
+2;1u
+h\>Q
+hLAQ
+h\>Q
+ hLAQ
+SUVW
+Y_^][
+%h3N
+D$$3
+D$HVj?P
+L$@3
+L$D^3
+L$$^3
+h4>N
+RhL>N
+h;|M
+PQVW
+D$ P
+<6Wj
+5P3N
+_^][
+h\>N
+hn|M
+SUVW
+T$ R
+T$ R
+Rh\>Q
+Rh\>Q
+T$0R
+T$HRP
+9l$L
+T$(R
+T$4Rj
+T$@RUUUh
+L$8h<TQ
+tIj4
+L$,QR
+t&9l$,| 
+RWhp>N
+G;|$
+D$ ;
+Y_^][
+uH8\$
+PQVW
+L1(WR
+Y_^[
+h`}M
+hSVW
+D$xd
+}AVhdBN
+L$xd
+Y_^[
+T$(R
+}AVh4BN
+L$xd
+Y_^[
+9\$$u
+ShtAN
+T$@R
+T$$Rj
+T$@R
+T$$Rj
+RhLlQ
+h`AN
+hPAN
+h4AN
+hh@N
+T$0RP
+T$ Rj
+uPhH@N
+QRPh
+T$,Rj
+$RPQh
+T$,Rj
+h|?N
+T$4Rh
+$QRPhX?N
+$QRPh ?N
+L$8QR
+L$xd
+Y_^[
+SVWP
+QPVhXCN
+Rh,fQ
+Rh<fQ
+h4CN
+|nh(CN
+QWVP
+Qh\>Q
+Qhl>Q
+Y_^[
+PSVW
+Y_^[
+PQVW
+L$ QV
+h)~M
+D$ P
+hi~M
+L$$Q
+f;D$
+SUVW
+D$dh
+T$8R
+T$$RUP
+T$(Rh
+L$hh
+T$XRh
+L$DQ
+T$TR
+D$HP
+L$DQ
+T$DR
+t$$;
+< t'<_t#<-t
+T$$R
+D$@h
+L$,Q
+T$DR
+L$dVQ
+L$TQ
+L$dh
+L$8Q
+L$$QUP
+D$dh
+Y_^][
+\$8U
+l$8VW
+|$L3
+|$H+|$L
+QRPQ
+D$<SUVW
+D$Td
+D$4P
+D$8s
+D$8P
+L$Td
+Y_^][
+L$<3
+;G v
+9w w
+9w v
+<0/t
+F9w w
+^]_2
+9~ v1S
+V49~ w
+hxDN
+_^[3
+hLDN
+uDVP
+u2VP
+u VP
+h DN
+D$TSUVW
+D$ld
+l$t;
+L$LQP
+9l$ds
+D$PP
+;^0t 9o
+WhTFN
+D$P9l$ds
+N0QP
+V,BR
+F,PRW
+9x r
+hPFN
+Vh FN
+N(UQS
+V,BR
+F,SPj
+9n,v
+;F,r
+hxEN
+hTEN
+QPRh
+V0URW
+;F8t
+L$ld
+Y_^][
+L$T3
+D$Hd
+L$$Q
+PQVW
+|$ W
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+QRQW
+QRQV
+QRQV
+QRQW
+QRQW
+T$ 3
+F4+F0W
+N4+N0
+V4+V0G
+_^]3
+F4+F0
+F0^][
+~,+~(
+F,+F(
+VD+V@3
+FD+F@
+ND+N@G
+[_^]
+VD+V@
+F@_^]
+F,+F(W
+N,+N(
+N,+N(G
+_^]3
+V,+V(
+_^][
+PQRVWS
+tPSW
+_[^]
+QRQV
+QRQV
+|$ 2
+PQRWVS
+QRQW
+QRQW
+@0_^Y
+_^[Y
+]_^3
+]_^3
+]_^[Y
+PQRVWS
+QRQW
+QRQV
+QRQV
+|$ 2
+PQRWVS
+Y_^[
+QRQW
+SVWP
+Y_^[
+QRQW
+Y_^[
+|$ 2
+PQRWVS
+Y_^[
+Y_^[
+QRQW
+QRQW
+QWQR
+L$ PQR
+QRQW
+QRQW
+PRPQ
+SUWP
+D$ P
+_^][
+QPVW
+QPVW
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+SVWP
+ QWP
+Y_^[
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+_^][
+\$$+
+L$ Rj
+L$$+
+D$ Qj
+\$$+
+L$ Rj
+F,+F(W
+N,+N(
+N,+N(G
+][_^
+V,+V(
+n(;n,v
+PQPW
+F,9~(w
+][_^
+SUWP
+D$ P
+_^][
+QPRS
+Y_^[
+SUVW
+L$ R
+_^][
+_^][
+RPWS
+Y_^[
+SVWP
+ QWP
+E@P+
+Y_^[
+F4+F0W
+vlSU
+N4+N0
+V4+V0
+V4+V0G
+][_^
+F4+F03
+N4+N0
+V4+V0
+N4+N0
+N4+N0C
+_]^[
+SUVW
+D$ d
+SUVP
+D$(P
+N,+N(
+RUSP
+D$(P
+L$ d
+Y_^][
+FD+F@W
+vfS3
+ND+N@
+VD+V@
+VD+V@G
+F,+F(3
+N,+N(
+N,+N(G
+D$(d
+D$<P
+L$(d
+|$$+
+L$ Rj
+4SUVW
+D$Hd
+L$Hd
+Y_^][
+D$(+D$$
+D$(+D$$3
+L$@+L$<
+L$<W
+D$(+D$$F
+T$0R
+|$@;
+t$<V
+D$0P
+L$Hd
+Y_^][
+XSUVW
+D$ld
+Ph,HN
+?hPFN
+L$$j
+T$,j
+PUR3t'
+hPUR3QPh
+|$$1.01t'
+T$ j
+\$|W
+ufWUS
+D$ @
+D$ ;D$
+PhdGN
+PQh,GN
+L$ld
+Y_^][
+h\HN
+hDHN
+XSUVW
+D$ld
+AD+A@
+L$,Q
+D$|PQ
+L$ld
+Y_^][
+SUVW
+L$<Q
+D$(3
+D$0w
+T$XR
+t$,PV
+t$ V
+Y_^][
+PQSUVW
+\$(S
+ShpHN
+|$ ;
+F,+F(
+Y_^][
+$SUVW
+D$8d
+F,+F(
+SUWP
+L$(Q
+L$<+L$8
+|$,W
+D$ P
+L$8d
+Y_^][
+8SUVW
+D$Ld
+<(/t
+h\HN
+hDHN
+h^IN
+D$4P
+hXIN
+L$4Q
+hPIN
+T$4R
+hDIN
+D$4P
+h8IN
+L$4Q
+h,IN
+T$4R
+h IN
+D$4P
+D$\	
+L$4Q
+T$4R
+D$4P
+L$4Q
+T$4R
+D$4P
+L$4Q
+l$\h
+L$(+L$$
+L$(+L$$
+T$4R
+l$$U
+L$Ld
+Y_^][
+h\HN
+hDHN
+hDHN
+-$4N
+L$$j
+RPQj
+PQh`IN
+QRPhA
+_^][
+hDHN
+F,QRP
+hLKN
+h`JN
+hDJN
+Ph JN
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+QRQW
+QRQW
+QRQV
+QRQV
+QRQW
+QRQW
+A$+A 
+Vjoh
+F$+F W
+N$+N 
+_^]3
+V$+V 
+_^][
+F,Ph
+_^][
+QRQV
+QRQV
+QRQW
+QRQW
+QRQW
+QRQW
+QRQV
+QRQV
+QRQW
+QRQW
+QRQW
+QRQW
+QWQR
+QWQR
+QRQW
+QRQW
+PQSUVW
+\$03
+hDHN
+SUhtKN
+Y_^][
+PRPQ
+SUWP
+D$ P
+_^][
+PRPQ
+SUWP
+D$ P
+_^][
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+SUVW
+D$ d
+E$+E 
+QWSP
+T$$R
+L$ d
+Y_^][
+F$+F W
+N$+N 
+N$+N 
+PQRh
+F$+F 
+^ ;^$v
+PQPS
+F$9^ w
+V$+V G
+][_^
+ SUVW
+D$4d
+T$DSR
+F$+F 
+PQPV
+L$4d
+Y_^][
+\$ V
+L$,Q
+WQRP
+L$(Q
+]_^[
+\$$+
+L$ Rj
+\$$+
+L$ Rj
+SUVW
+E,+E(
+RWSP
+D$$P
+Y_^][
+Vj|h
+Q,+Q(
+P,+P(
+C,+C(W
+{,+{(
+SUVW
+U$+U 
+D$08B
+L$0QSU
+L$0QWP
+T$ R
+Y_^][
+SUVW
+D$ d
+\$4;
+L$0QWP
+T$$R
+L$ d
+Y_^][
+D$ P
+t$$W
+T$ S
+t$0W
+_^][
+T$<S
+\$\UV
+t$LW
+D$@P
+D$PP
+L$0Q
+0SVW
+D$ P
+D$0P
+L$LQ
+T$\SUV
+t$LW
+D$@P
+L$0Q
+h^IN
+h^IN
+D$ P
+t1Cj
+QEUj
+_^][3
+SVh^IN
+h^IN
+tsh^IN
+h|MN
+hTMN
+h^IN
+hHMN
+h^IN
+h^IN
+h^IN
+htLN
+h^IN
+hdLN
+|$ t
+j@WSUQj
+_^][
+PQSVW
+Y_^[
+D$PSUVW
+D$hd
+T$ +T$
+d$lRPj
+D$ +D$
+h^IN
+hxNN
+KhtNN
+DhpNN
+=hlNN
+6hhNN
+/hdNN
+(h`NN
+!h\NN
+hXNN
+hTNN
+hPNN
+hLNN
+d$lQ
+Uh8NN
+PUVW
+L$hd
+Y_^][
+L$P3
+h0NN
+T$|RW
+D$(#
+D$,@
+D$48^:t
+D$Lh
+D$LPj j j
+T$ R
+PhXPN
+D$LSP
+T$LR
+tBj4h
+QRPh
+RQPh
+L$$+
+T$Hh
+hxON
+hTON
+h0ON
+8^9t
+PQSR
+d$Lh^IN
+h0NN
+h^IN
+D$(SUVW
+D$@d
+l$Pj
+h^IN
+h^IN
+D$(P
+h^IN
+D$ "
+L$@d
+Y_^][
+L$(3
+L$ Q
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+PQVW
+|$ W
+PQPR
+PQPV
+PQPR
+F,+F(WP
++F(t&
+N,+N(;
+N,+N(G;
+_^][
+F,+F(WPj
+_^][
+A,+A(
+F,W3
++F(t4U
+N,+N(;
+F,+F(G;
+L1(R
+Y_^[
+PQPV
+t%SW
+_[^]
+|$ 2
+PQRWVS
+PQPR
+F,+F(
+N,+N(;
+L$ Q
+V,+V(G
+Y_^[
+SUVW
+<9~W<a|
+<z~O<A|
+<Z~G<.tC<_t?< u
+L$$j%Q
+D$$P
+Y_^][
+PQPR
+PQPV
+PQPR
+Y_^[
+PQVW
+Y_^[
+PQPR
+|$ ;
+PQPR
+PWPQ
+SUWP
+D$ P
+_^][
+QPVW
+n,9n(
+UQSP
+T$ R
+SUVW
+WQUP
+T$,R
+L$DQ
+T$DR
+-L1N
+L$DQ
+T$Dh
+D$@h
+T$Hh
+D$Hh
+L$(Q
+-L1N
+T$@hLQN
+D$$P
+L$Hh8QN
+T$@h
+D$$P
+L$DQ
+T$@h
+D$@h
+L$$Q
+Y_^][
+SUVW
+T$PR
+D$(P
+WUSP
+L$0Q
+Y_^][
+PQPS
+QRQP
+L$(P
+L$ Q+
+D$ P+
+[_^]
+T$,R
+[_^]
+PQVW
+\$ V
+L$,Q
+WQRP
+L$(Q
+]_^[
+EpSVWP
+ QWP
+U8R+
+Y_^[
+L$$+
+D$ Qj
+SUVW
+D$ :
+D$ :
+L$,Q
+Ph~f
+t8=3'
+PhhRN
+hLRN
+Ph RN
+D$PQ@P
+T$@RP
+~,+~(
+Y_^][
+SUVW
+L$ R
+_^][
+_^][
+D$td
+h$SN
+L$$Q
+L$td
+D$\SUVW
+D$td
+hDSN
+Vh,SN
+Vh,SN
+D$\P
+D$ /
+D$h;2u
+L$$Q
+T$@R
+SUWP
+L$td
+Y_^][
+L$\3
+@PQU
+SVWP
+Wh(TN
+SSSh TN
+h CA
+hlSN
+=p3N
+WhLSN
+Y_^[
+SVWP
+tW9]
+Y_^[
+htTN
+hlTN
+D$0P
+T$TR
+uyhdTN
+D$hP
+D$8S
+\$DSj
+D$0j
+L$83
+L$4UV
+t$=W
+D$6<
+L$4j
+\$$t
+L$ ;L$
+T$(Rj
+|$0 
+D$ ;D$
+|$,S
+L$83
+D$ P
+L$H_^][3
+E`SVWP
+]<8^
+u@htTN
+h TN
+MHPh
+UHSR
+MHRPQ
+EHRP
+UHWR
+MHPQ
+ h|TN
+M$VQj
+Y_^[
+\$ @;
+D$,+
+L$$3
+\$03
+|0;L$,}*
+u\UV
+tVUV
+9FHt
+9FLt	W
+_^][
+_^][
+l$@8E
+T$L3
+l$H3
+)\$4
+)\$8
+)\$<
+)D$@
+l$HK
+l$HC
+L$(A;M
+T$L9E
+l$ 3
+)T$4
+)T$8
+)T$<
+)D$@
+T$LK
+T$@C
+t$ A
+L$0Q
+_^][
+D$@d
+D$$P
+T$XPR
+L$@d
+D$\d
+D$@P
+L$(Q
+D$|P
+L$\d
+L$xQ
+T$(RP
+D$xd
+L$(QR
+L$xd
+D$ d
+L$0j
+L$DPQ
+L$ d
+D$xP
+D$DP
+D$hP
+D$4P
+L$XPQ
+SUVW
+D$d3
+L$dQ
+Y_^][
+lSVW
+h$VN
+Wh`]A
+Wh`^A
+WhpfA
+hpUN
+Wh hA
+h`UN
+Wh0hA
+hLUN
+h0UN
+h UN
+<0;t/h
+Y_^[
+D$HSU
+l$XVW
+T$8h
+L$X_^
+D$(d
+L$(d
+L$(d
+hDHN
+uUjD
+VWj0
+<SUVW
+D$Pd
+\$X;
+L$@Q
+L$PQ
+L$`Q
+N WUQ
+V$USR
+N(SWQ
+L$Pd
+Y_^][
+@@SU3
+L$DQ
+L$TQ
+L$dQ
+D$XP
+_^][
+t$8W
+,.+.+|$8+
+D$ 3
+QSUW
+RUWV
+T$dR
+PUWP
+L$dQ
+PVUP
+T$dR
+D$,SPUWVU
+L$dQ
+L$ RQ
+RPWV
+T$dR
+T$,R
+QPWQ
+T$dR
+T$$R
+QVPQ
+D$dP
+T$$QR
+PWVP
+D$dP
+L$ QS
+RWVUWV
+T$dR
+PUWP
+L$dQ
+T$ R
+QUPQ
+T$dR
+T$,QR
+PVUPV
+L$dQ
+D$d9D$4wp
+t$hG;
+T$`E;
+_^][
+^]_[
+L$$I;
+t$D;
+9t$@}
+t$@;
+L$H+
+L$D|
+T$L+
+L$P+
+L$L|
+L$D9L$
+9T$@|
+T$L;
++T$@
++T$8;
++L$4
+;l$@
++L$0
+D$@+
+\$4u
+_^][
+l$(V
+t$8+
+D$(S
+D$$W
+\$8+
+|$@|
+D$4|
+\$ ;
+D$0+
+L$,+
+D$,|
+T$,S
+l$(+
+D$(W
+t$<;
+l$0}>
+|$0|
+9T$8
+t$<|
+;t$ 
+SVWR
+_^[Y
+D$LVW
+D$\d
+L$0f
+D$0P
+L$LQR
+L$\d
+L$L3
+>%uC
+^[_]
+h^IN
+=p3N
+D$pSUVW
+D$hP
+D$pP
+D$lP
+D$l9
+D$lP
+L$lPQ
+Y_^][
+L$p3
+SUVW
+D$<P
+L$<j
+T$ R
+h^IN
+D$ P
+L$tUQ
+T$XR
+D$(P
+L$XQ
+T$XR
+Y_^][
+SUVW
+L$ Q
+T$@R
+-L1N
+L$<Q
+T$\R
+D$(P
+L$XQ
+Y_^][
+SUVW
+h^IN
+D$8P
+L$ Q
+=h3N
+L$\Q
+D$Xf
+T$\R
+D$XV
+T$dP
+L$TQh(
+T$TR
+D$TPh
+L$TQ
+T$TRh
+L$dQh0
+Y_^][
+SUVW
+D$0d
+L$0d
+Y_^][
+D$$R@P
+;3t9
+SUVW
+D$0R@P
+SSPM
+t9j$
+Y_^][
+D$xd
+D$$P
+D$\P
+L$DQ
+L$xd
+D$@d
+D$(PQ
+L$@d
+|$\P
+L$`Qj
+5L4N
+|$\P
+L$`Qj
+5L4N
+D$(W
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+PQVW
+|$$W
+|$ 2
+PQRWVS
+|$ 2
+PQRWVS
+|$ 2
+PQRWVS
+t7VW
+Y_^[
+v5SW
+Y_^[
+_^][
+QPVW
+L$$Qh
+KH+KD
+|$TR
+D$XP
+5L4N
+D$ WP
+L$DQ
+_^][
+SVWP
+ QWP
+Y_^[
+L$$+
+D$ Qj
+D$4d
+D$DP
+L$4d
+hPFN
+QWShx
+%02N
+$Ph~f
+SUVW
+D$<W
+L$TQP
+-82N
+T$xR
+L$TQW
+Y_^][
+Y_^[
+D$ 9F
+T$ RQPW
+^][Y
+SUWP
+D$ P
+_^][
+QRSP
+SUVW
+\$<Ph
+GQFE
+5H2N
+|$(;
+D$<Q
+QRVU
+9t$$
+hPIN
+hDIN
+L$\Q
+D$$P
+hPIN
+fhPIN
+D$`P
+hDIN
+L$`Q
+h^IN
+D$`P
+9VhP
+D$`P
+D$D3
+t$ ;
+9t$(
+D$ PWj
+UVPh(
+UVPh
+T$`R
+F;t$(
+Y_^][
+t	Vj
+-(4N
+~(;~
+t	Wj
+_^][Y
+hDHN
+8SUVW
+D$Ld
+|$\P
+~ ht
+uMht
+T$4R
+L$Ld
+Y_^][
+u 9F
+u 9F
+u 9C
+UVWQ
+-\4N
+hDHN
+_^]2
+_^]2
+hDHN
+QSUVW
+_^][Y
+_^][Y
+_^][Y
+hDHN
+_^][Y
+D$@d
+h^IN
+D$PP
+L$$Q
+L$@d
+t$`W
+D$XVh
+D$\QRP
+|$(S
+\$<3
+\$ ;
+|$`3
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+QRQW
+QRQV
+QRQW
+[]_^
+][_^
+L$4f
+T$ A;K
+T$ A;K
+][_^
+-(4N
+5L4N
+_^][
+_^][
+tLSVWP
+u	Whr
+QRQV
+_^][
+QRQW
+QRQW
+QRQV
+QRQW
+DSUVW
+D$Xd
+L$4Q
+t$pj
+RPVP
+];1u
+L$Xd
+Y_^][
+QRQW
+u*SVj
+T$ R
+D$ _^
+HSUVW
+D$\d
+L$8Q
+L$\d
+Y_^][
+|$ 9\$$ub
+|$ 9\$,uE
+;|$(t
+\$$;\$,t
+QRQW
+[_^]
+[_^]
+SUVW
+D$$Q
+_^][
+_^][
+PQRQ
+QPVW
+QWQR
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+^][_
+PQRQ
+SUWP
+D$ P
+_^][
+\$$+
+L$ Rj
+SVWP
+L$ Q
+(SVW
+ QRP
+Y_^[
+Y_^[
+Y_^[
+-h3N
+T$0;
+L$0Qh0
+T$0R
+Y_^]
+uTShh
+_^][3
+D$,d
+|$<Wh
+u'Wh
+L$,d
+Y_^[
+L$@QWV
+L$,d
+Y_^[
+SUVW
+uKh,
+L$ Qj
+D$ PhX
+Y_^][
+4SUVW
+D$Hd
+D$,P
+L$(i
+9F@r
+N,9F$r
+QPhH
+L$(Q
+L$Hd
+Y_^][
+T$0Q
+L$0RQ
+Y_^[
+D$ P
+Y_^[
+} WVh|
+SUVW
+D$(d
+T$8QR
+L$(d
+Y_^][
+L$ Q
+RPQh
+L$(d
+Y_^][
+SUVW
+_^][
+_^][
+L$$+
+D$ Qj
+SVWQ
+T$ R
+VPhh
+VPhP
+SVWQ
+T$ R
+SUVW
+L$ R
+_^][
+_^][
+D$(d
+L$(d
+_^][
+\$ ;
+PQRh
+QSVWh
+VWQh
+VWQh
+L$ Qh
+VWPj
+l$(~
+D$ Sh
+L$ Ph
+QSVWh
+VWQho
+QVWR
+D$DSUVW
+D$\d
+L$@Q
+T$<h^IN
+D$<P
+T$ Rh
+L$ P
+L$ Q
+L$\d
+Y_^][
+L$D3
+D$<VW
+D$Ld
+h^IN
+L$4Q
+D$0s
+D$0P
+L$Ld
+L$<3
+D$8VW
+D$Hd
+h^IN
+L$0Q
+D$,s
+D$,P
+L$Hd
+L$83
+D$|SUVW
+h^IN
+L$ Q
+T$@R
+D$|P
+D$ ,
+L$`Q
+T$Xh 
+D$\s
+L$lQj
+D$ ,
+Y_^][
+L$|3
+D$xSVW
+h^IN
+D$ P
+L$PQP
+T$<R
+T$ R
+T$<R
+T$lR
+D$lP
+L$lQ
+T$lR
+D$lP
+Y_^[
+L$x3
+D$pUVW
+L$03
+D$,P
+T$lR
+-<1N
+D$dhh
+L$dh`
+T$dhT
+D$LP
+Y_^]
+L$p3
+t2hx
+FXQRhx
+NXPh
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+QRQW
+QRQV
+QRQW
+QRQV
+QRQW
+QRQW
+QRQV
+QRQW
+QRQW
+QWQR
+QRQW
+ SUVW
+D$4d
+D$LP
+L$PR
+hDHN
+hDHN
+D$LP
+L$ Q
+L$4d
+Y_^][
+PRPQ
+SUWP
+D$ P
+_^][
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+SUVW
+Ot+Op
+SQUP
+T$ R
+RSUP
+D$ P
+QSUP
+T$ R
+_^][
+_^][
+_^][
+_^][
+\$$+
+L$ Rj
+QPhX
+NXWQ
+UQPh
+[]_^
+8F`t
+@SVW
+5L4N
+D$$Pj
+PQSV
+8^`t
+UWhl
+D$(SUVW
+D$@d
+D$ UP
+D$$P
+L$@d
+Y_^][
+L$(3
+D$$d
+L$$d
+D$8P
+L$$d
+D$$d
+L$$d
+D$8P
+L$$d
+0SVW
+h^IN
+Y_^[
+Y_^[
+Y_^[
+D$(d
+L$(d
+L$ j Q
+D$ P
+tHSU
+_][^
+D$Hd
+L$$Q
+D$$d
+h^IN
+h`!N
+L$$d
+D$8P
+L$$d
+j6h4
+hDHN
+D$ V
+D$,d
+t$<hD
+jZh4
+hDHN
+d$$h^IN
+L$,d
+L$ 3
+D$<V
+D$Hd
+t$Xu
+jdh4
+hDHN
+L$(Q
+T$HRP
+L$Hd
+L$<3
+jkh4
+hDHN
+D$(d
+t$8u
+hDHN
+L$(d
+D$(d
+t$8u
+hDHN
+L$(d
+D$(d
+t$8u
+hDHN
+L$(d
+hDHN
+D$(d
+t$8u
+hDHN
+L$(d
+D$(d
+t$8u
+hDHN
+L$(d
+hDHN
+hDHN
+hDHN
+d$ P
+D$ V
+D$,d
+t$<u
+hDHN
+d$$P
+L$,d
+L$ 3
+D$8VW
+D$Hd
+t$Xu
+hDHN
+T$,R
+L$Hd
+L$83
+D$ VW
+D$0d
+t$@u
+hDHN
+T$,RQ
+L$0d
+L$ 3
+D$(d
+t$8u
+hDHN
+L$(d
+D$(d
+t$8u
+hDHN
+9t$ s
+9t$ s
+L$(d
+hDHN
+=\3N
+D$,h
+L$4Q
+T$,h
+D$4P
+L$(Q
+D$\d
+D$lhD
+hDHN
+D$ P
+htTN
+T$PR
+L$ Q
+T$<R
+L$\d
+L$T3
+hDHN
+hDHN
+hDHN
+hDHN
+hDHN
+D$8VW
+D$Hd
+t$Xu
+hDHN
+L$,Q
+T$(R
+L$Hd
+L$83
+hDHN
+hDHN
+lSUVW
+9l$$
+9l$(
+t2h^IN
+T$LR
+L$ Q
+T$LR
+L$$Q
+T$LR
+L$(Q
+T$hR
+Y_^][
+QSUV
+R,QUSW
+_^][Y
+D$HV
+D$Td
+t$dh
+L$4Q
+L$Td
+L$H3
+D$(d
+t$8h
+D$ PQ
+L$(d
+D$$UVW
+D$8d
+l$Hh
+9|$0s
+9|$0s
+t`9|$0s
+9|$0s
+tEVP
+d$0V
+u9|$0s
+9|$0s
+L$8d
+Y_^]
+L$$3
+=L1N
+T$8R
+D$<UVW
+D$Pd
+t$`h
+j=h4
+hDHN
+-<1N
+D$0h
+d$,W
+L$0h
+WcRV
+D$0h
+d$,P
+\h^IN
+d$,P
+T$PRQ
+d$,h^IN
+L$Pd
+Y_^]
+L$<3
+SUVW
+jJh4
+hDHN
+t6h^IN
+L$ Q
+tohp
+h^IN
+T$<R
+L$ Q
+h^IN
+T$ R
+L$<Q
+h^IN
+T$ R
+L$<Q
+Y_^][
+D$4V
+D$@d
+t$Pu
+jph4
+hDHN
+D$ P
+L$@d
+L$43
+SUVW
+jyh4
+hDHN
+D$|P
+L$|Q
+hPIN
+D$HP
+L$hQ
+D$$+D$ 
+T$DR
+D$$+D$ F
+L$,Q
+|$<;
+t$8V
+T$,R
+Y_^][
+SUVW
+hDHN
+D$|P
+hPIN
+T$HR
+D$hP
+D$$+D$ 
+L$DQ
+D$$+D$ F
+D$,P
+|$<;
+t$8V
+L$,Q
+Y_^][
+ SVW
+D$0d
+D$@3
+D$D	
+D$D 
+D$D!
+D$D"
+D$D#
+D$D$
+D$D%
+D$D&
+D$D'
+D$D(
+D$D)
+D$D*
+D$D+
+L$0d
+Y_^[
+D$$d
+L$$d
+D$8VW
+D$Hd
+D$Xh
+D$0P
+9t$@s
+D$,P
+D$,9t$@s
+D$,Phx
+9t$@s
+D$,P
+L$,9t$@s
+L$,PQ
+L$Hd
+L$83
+D$$d
+D$4P
+T$8RP
+L$$d
+D$$d
+D$4P
+L$$d
+D$$d
+D$4P
+T$8RP
+L$$d
+SUVW
+D$4P
+T$PR
+L$0P
+L$4Q
+T$lR
+Y_^][
+D$@d
+T$$R
+L$@d
+D$@d
+T$$R
+L$@d
+D$XSUVW
+D$pd
+D$4P
+u?F;
+T$TR
+L$pd
+Y_^][
+L$X3
+ SVW
+D$0d
+\$DS
+t$HVS
+L$0d
+Y_^[
+T$Dh
+d$$h^IN
+D$`P
+L$Dh
+D$(P
+SUVW
+D$PP
+h^IN
+h^IN
+=L1N
+D$4P
+T$tUR
+Y_^][
+D$0P
+D$LhX
+-@1N
+=L1N
+T$Th8
+D$Lh,
+Y_^]
+=<3N
+PQSVW
+|$$hPFN
+Y_^[
+j SP
+SUVW
+T$(R
+D$,f
+L$.j
+D$8D
+L$8QP
+T$4RhT
+j UP
+Y_^][
+^][_
+hDHN
+D$@2
+D$D2
+]^[Y
+F,Ph3
+F(^[
+VW9YH
+D$ 8AX
+IT;L$$
+PVWS
+D$XSUVW
+D$pd
+9l$Ls
+D$8Ph
+h^IN
+D$ ;
+;8td
+L$ Q
+T$ R
+D$89l$Ls
+D$8P
+D$89l$Ls
+D$8Ph
+L$PQP
+FH;G
+NL;O
+VLRPW
+D$8Ph
+L$pd
+Y_^][
+L$X3
+D$Hd
+L$$Q
+QRQW
+QRQV
+QRQW
+q@+q<
+N@+N<
+N@+N<
+N@+N<
+_^]2
+_^]3
+_^][
+9X$t
+_^]3
+_^][
+_^]3
+_^][
+NHRQPh
+QRQV
+QRQW
+QRQW
+QRQV
+QRQW
+QRQW
+QWQR
+QRQW
+PRPQ
+SUWP
+D$ P
+_^][
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+D$ Q
+_^[Y
+\$$+
+L$ Rj
+ UVW
+D$0d
+D$DP
+L$DQ
+D$Hs
+D$HP
+L$0d
+Y_^]
+Y_^[
+M@+M<V
+$SUVW
+D$8d
+|$H3
+|$L9G
+8\$Tt%
+M@+M<
+u98]!u0h
+L$ Q
+D$P;F
+L$8d
+Y_^][
+(SUVW
+D$<d
+8Yet
+T$$R
+O@+O<
++W(;
+L$<d
+Y_^][
+PQPS
+L$<d
+Y_^][
+SUVW
+SUWP
+D$$P
+Y_^][
+PQSVW
+|$$W
+d$,W
+T$(R
+D$$P
+Y_^[
+PQSUVW
+l$(PSWU
+L$Dj
+D$<PSWU
+SWUPh
+T$4RWU
+D$4PSWU
+L$4QWU
+L$8WQP
+D$(P
+Y_^][
+T$ R
+SUVW
+D$,d
+l$<3
+PQhp
+L$ +
+L$ +
+L$,d
+Y_^][
+xSUVW
+L$xQ
+T$\R
+T$@R
+D$0P
+L$ R
+Y_^][
+SUVW
+D$$P
+L$xQ
+T$\R
+D$LP
+T$ h
+Y_^][
+u$;w
+^][2
+A@;A8}
+<*u)
+uGj.
+<"t=<\u$
+2<0|6<7
+=u'8
+>=u#
+<u'8
+>u88
+>=u	
+>=u	
+D$ SUVW
+D$8d
+L$LG;~8
+L$8d
+Y_^][
+L$ 3
+]VWh@
+L$ h
+D$HVPhT
+L$D^3
+h^IN
+^0_^
+h^IN
+h^IN
+h^IN
+W83V8_
+1V8^
+(SUVW
+D$<d
+t$L3
+h^IN
+=H1N
+l$4t+h
+t/h|
+t/ht
+t/hl
+t/h`
+E8 t/hX
+L$<d
+Y_^][
+D$$SUVW
+D$<d
+l$Lj
+D$$.
+ts;}
+D$$P
+D$ .
+L$<d
+Y_^][
+L$$3
+D$$d
+D$4P
+L$$d
+D$8t6
+L$$d
+L$$d
+L$$d
+8UVW
+D$Hd
+L$,Q
+L$Hd
+Y_^]
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+QRQW
+QRQW
+QRQW
+QRQV
+h^IN
+PQSV
+D$$3
+PQSVW
+|$$3
+Y_^[
+PQVW
+D$ P
+PQVW
+D$ 9H
+D$ t-9H
+u+jH
+L$Tj@3
+T$LR
+t2h^IN
+L$4Q
+D$@V
+D$Ld
+hp!N
+V(Rh
+D$4j P
+L$Ld
+L$@3
+PQSVW
+F$PV
+Y_^[
+D$<SUVW
+D$Td
+T$h9\$|s
+T$hUPQRh
+L$hQ
+T$<R
+d$4P
+L$Td
+Y_^][
+L$<3
+D$(d
+h^IN
+d$(h^IN
+L$(d
+SUVW
+_^][
+QRQW
+QRQV
+QRQW
+L$$3
+PQVW
+G;~8jD}:
+L$ WQV
+L$ RQV
+ SUVW
+D$4d
+l$DU
+uvjH
+\$<;
+t0h^IN
+D$HP
+L$4d
+Y_^][
+<SUVW
+D$Pd
+|$`j
+D$ .
+D$<P
+L$ Q
+L$Pd
+Y_^][
+PSUVW
+u+jH
+\$$S
+Y_^][
+9P$t
+D$xSVW
+L$Pj@Q
+T$HR
+D$,P
+L$HQ
+Y_^[
+L$x3
+T$DSR
+D$<@
+L$|Q
+T$4R
+D$`SP
+T$`R
+D$0h
+D$4P
+|$(t
+L$(Q
+D$`SP
+T$`R
+D$0h
+D$4P
+D{?3
+T$`SR
+L$`Q
+D$,8
+T$4R
+G83F8
+L$/Q
+8T$/
+Y_^[
+F$PV
+Y_^[
+D$<SUVW
+D$Td
+T$lR
+D$<P
+-L1N
+L$4QV
+T$ WR
+d$0P
+L$lQh0>N
+T$lR
+D$<P
+d$0R
+D$lPh0>N
+L$Td
+Y_^][
+L$<3
+QRQW
+QRQW
+QRQV
+QRQW
+L$ Q
+T$TUR
+L$DQ
+5L1N
+Y_^]
+D$$d
+D$4Pj
+L$$d
+D$DSUVW
+D$\d
+\$d;
+D$<P
+u{jH
+t+h^IN
+T$@R
+t0h^IN
+L$pPQ
+D$@P
+L$\d
+Y_^][
+L$D3
+QRQW
+QRQW
+D$$d
+L$$d
+D$dSUVW
+D$|d
+h^IN
+tgjH
+t/h^IN
+D$(P
+L$\QP
+T$DR
+L$|d
+Y_^][
+L$d3
+QWQR
+QRQW
+PQSUVW
+PUPQ
+Y_^][
+SUWP
+D$ P
+_^][
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+w&QSU
+\$$+
+L$ Rj
+(SVW
+D$8d
+t-h^IN
+t+h^IN
+t+h^IN
+D$H	
+t+h^IN
+T$ R
+L$ Q
+D$ P
+L$8d
+Y_^[
+SUVW
+D$ d
+UQSP
+T$(R
+L$ d
+Y_^][
+EdSVWP
+t-h^IN
+M<PQ
+U<QR
+S<PQ
+~0+~,
+h^IN
+tOh^IN
+)tCS
+Y_^[
+SUVW
+teh^IN
+L$|QP
+tdh^IN
+T$|RP
+h^IN
+t1h^IN
+L$`QP
+h^IN
+t/h^IN
+T$dR
+L$|QP
+t^h^IN
+T$`RP
+uhj,
+t=jH
+S$UR
+tbh^IN
+T$|RP
+t_h^IN
+T$(RP
+t,h^IN
+D$(PW
+t1h^IN
+L$,Q
+D$dP
+t,h^IN
+L$`QS
+t-h^IN
+T$,R
+t|ShT
+L$|Q
+D$dP
+t,h^IN
+T$`RU
+h^IN
+t\h^IN
+L$(QP
+t-h^IN
+T$,R
+t2h^IN
+D$`PW
+L$HQ
+t,h^IN
+D$(PW
+Y_^][
+D$lSVW
+D$8P
+8^(u
+t/h^IN
+Y_^[
+L$l3
+(SUVW
+D$<d
+D$LP
+T$LR
+K$VQ
+D$D;
+t&h^IN
+T$ RW
+L$<d
+Y_^][
+SUVW
+u	j-
+F$j-P
+t.h^IN
+L$$QW
+N$WR
+t+h^IN
+D$\PW
+t0h^IN
+L$@QR
+Y_^][
+(SUVW
+D$<d
+D$LP
+T$LR
+M$VQ
+D$D;
+t&h^IN
+T$ RW
+L$<d
+Y_^][
+lSUVW
+D$ &
+D$ |
+t$(3
+t+h^IN
+D$,PW
+t+h^IN
+L$HQS
+H$RQ
+t+h^IN
+T$dRW
+Y_^][
+[_^]
+[_^]
+W$j+R
+G$j-P
+TSUVW
+D$hd
+D$xP
+=u8j=
+l$xU
+l$xU
+h^IN
+D$0P
+h^IN
+L$4Q
+T$0R
+D$xh
+D$|P
+|$xW
+\$xu
+h^IN
+D$0P
+h^IN
+L$4Q
+T$0R
+D$xh
+D$|P
+\$x3
+T$LR
+t7h^IN
+T$xR
+L$hd
+Y_^][
+ED9C
+M\;K
+UHRQP
+M\;N
+SRQP
+=L1N
+h0>N
+Y_^[
+ElSVWP
+E89C
+U RQP
+M8;O
+SRQP
+Y_^[
+h^IN
+MPQP
+=L1N
+h0>N
+D$8d
+D$LP
+t$HP
+L$8d
+D$$d
+h^IN
+d$$h^IN
+L$$d
+D$@d
+h^IN
+D$$P
+d$$h 
+L$(Q
+L$@d
+D$(d
+L$(d
+8SVW
+D$Hd
+L$,Q
+L$Hd
+Y_^[
+D$8V
+D$Dd
+t$Th8
+9D$8v
+D$(s
+L$Dd
+L$83
+D$pV
+D$|d
+L$$Q
+D$Ds
+T$TRj
+L$|d
+L$p3
+D$TSUVW
+D$ld
+t$|h
+D$0P
+/;D$`
+h^IN
+L$ld
+Y_^][
+L$T3
+D$TSVW
+D$hd
+t$xh
+D$,P
+;|$\}
+h^IN
+L$hd
+Y_^[
+L$T3
+D$TVW
+D$dd
+t$th
+L$(Q
+D$X;
+D$Hs
+L$dd
+L$T3
+SUVW
+L$@3
+D$<P
+L$XQ
+D$xs
+t.Wj
+L$(Q
+L$(Q
+D$xs
+v>jH
+Y_^][
+D$Dd
+T$(R
+L$Dd
+D$8V
+D$Dd
+t$Th
+D$(s
+D$(j
+L$Dd
+L$83
+D$8V
+D$Dd
+t$Th
+D$(s
+L$Dd
+L$83
+d$$h^IN
+D$DP
+L$,Q
+D$8VW
+D$Hd
+|$\hd
+L$(Q
+L$Hd
+L$83
+D$dVW
+D$td
+L$TQ
+T$,R
+L$td
+L$d3
+8SUVW
+D$Ld
+L$0Q
+L$Ld
+Y_^][
+SUVW
+D$03
+D$PP
+L$PQ
+Y_^][
+`SUVW
+D$td
+D$<P
+L$XQ
+T$8+
+T$(R
+D$XP
+D$4+
+L$0;<
+D$4+
+L$03
+L$$Q
+L$td
+Y_^][
+D$Dd
+t$TVh
+D$X	
+L$0Q
+L$Dd
+PUVW
+t$$;
+L$ VQ
+D$ VP
+Y_^]
+PQSVW
+Y_^[
+PQSUVW
+\$,+
+Y_^][
+PQSUVW
+\$0+
+Y_^][
+Sh^IN
+^<^[
+A(SV
+A$SV
+-t2N
+h0>N
+_][^
+_^][
+G,_^
+_^][
+A SVW;
+QRj P
+QRj@P
+PQSUVW
++D$(PU
+Y_^][
+D$$S
+|2	#u=
+xu6M;
+L$4_^][3
+PQVW
+t09~
+t09~
+PSVW
+Y_^[
+L$$QS
+Y_^[
+Y_^[
+_^][
+h0>N
+h0>N
+_^][
+PQSV
+F<Sh^IN
+PQSUVW
+Sh^IN
+Y_^][
+PQSUVW
+VVVj
+WWWj
+T$,R
+Y_^][
+PQVW
+D$HVPhT
+L$D^3
+PSUVW
+=t2N
+h0>N
+L$(Q
+Y_^][
+PQSUVW
+Y_^][
+-t2N
+t-j	h
+_^][
+	SVW
+	SVW
+SUVW
+PQVW
+PQVW
+D$LVW
+|$PPhT
+L$H_^3
+PQVW
+PSVW
+D$ P
+hPFN
+L$$QW
+Y_^[
+Y_^[
+VWj,
+PQVW
+h^IN
+VWj8
+VWj,
+L$ 3
+9;t$
+yFG3
+F@;t$
+_^][
+h^IN
+>_uIW
+t%SP
+~	PW
+SUWt_
+u!_][
+_][2
+SUVW
+tf<<ubj
+ h^IN
+t-<>t.j
+L$ Q
+UQVj
+_^]3
+SUVW
+90v)
+G F;0r
+_^]2
+PQSUVW
+Y_^][
++|$(H
+Vj;Q
++|$(H
+D$0u+
+L$,PQS
+Y_^][
+Y_^][
+Y_^][
+Y_^][
+PQSUVW
+D$(WP
+t*j8
+t&j,
+t8j0
+h^IN
+t#j,
+_t#j,
+h^IN
+Y_^][
+SUVW
+D$,UP
+Y_^][
+<<tkj0
+D$,3
+t$$;
+h^IN
+h^IN
+T$(WQRV
+tw8D$$t
+L$(Q
+D$, 
+L$ R
+L$(WSQV
+D$+R
+D$,PV
+T$(R
+_^][
+Wh^IN
+L$ ;
+u WWWj
+[^_3
+[^_]
+WWWj
+SUVW
+D$,UP
+D$,;
+L$0;
+D$0U
+?>t;
+L$,;
+D$0UPWj
+UVGW
+D$4U
+L$,;
+UVWj	
+URPj
+L$,;
+URPj
+L$,;
+T$0URVj
+L$,;
+UPRj
+USSj
+Y_^][
+SUVW
+N h^IN
+WUSj
+_^]3
+_^][
+<"u#Wj
+h^IN
+<'t$<"t j
+L$ Q
+WRVj
+]_^3
+WUPj
+]_^3
+WUVj
+]_^3
+SUVW
+O h^IN
+u7Sj
+SUVj
+t0Sj
+L$4Q
+T$DRV
+Y_^][
+|SUVW
+D$ ;
+O,h^IN
+O0h^IN
+O4h^IN
+L$ PW
+D$ ;
+USSj
+Y_^][
+D$$d
+L$$d
+PQSV
+@SUVW
+D$Td
+l$d3
+L$Td
+Y_^][
+\$\Q
+L$dh$
+D$Hd
+L$$Q
+PQVW
+_^]3
+_^][
+|$ 2
+PQRWVS
+tVSUW
+h;t$
+_][^
+|$ 2
+PQRWVS
+|$ 2
+PQRWVS
+Y_^[
+Y_^[
+QPVW
+_^][
+SUWP
+D$ P
+_^][
+SVWP
+ QWP
+MhQ+
+Y_^[
+D$|SUVW
+|$0;
+D$ *
+l$8;*tt
+L$DQ
+L$DQ
+T$ R
+T$8;
+L$(+L$$
+L$(+L$$
+|$$+
+L$4+L$0
+|$$W
+Y_^][
+L$|3
+L$$+
+D$ Qj
+SUVW
+5L1N
+h^IN
+h^IN
+h^IN
+D$ ;
+PVQhX
+QPh0
+L$ h$
+QVPh
+L$ h
+L$<Q
+L$ h
+L$XQ
+L$tF
+D$tP
+h^IN
+h^IN
+D$ P
+PVhP
+L$ Q
+L$,Q
+T$8R
+D$(P
+9D$ r
+hPIN
+t$ ;
+D$ 9F
+QSWP
+T$0R
+D$ ;^
+WQSP
+T$0R
+Y_^][
+$UVW
+D$4d
+l$D3
+L$Ls
+<1\u
+D$Ls
+D$\F;
+D$Ls
+<0/t4j/
+D$LP
+L$ Q
+T$HR
+L$4d
+Y_^]
+D$$d
+d$ P
+L$$Q
+L$$d
+SUVW
+D$03
+Y_^][
+D$@SUVW
+D$Xd
+t$lP
+L$<9l$Ps
+<1vu
+D$<9l$Ps
+L$03
+D$ 9l$4s
+<0vu
+D$ 9l$4s
+D$<9l$Ps
+D$<P
+9l$4s
+D$ P
+L$Xd
+Y_^][
+L$@3
+SUVW
+D$4d
+5<1N
+<00|
+<09~
+L$4d
+Y_^][
+D$DSV
+D$Td
+t$dP
+t0Pj
+T$ R
+h^IN
+L$Td
+L$D3
+D$\SV
+D$ld
+D$0V3
+L$XQ
+T$`j
+D$`j
+L$`j
+T$`j
+D$`j
+L$`j
+T$`j
+D$`j
+t4h(CN
+L$ld
+L$\3
+h^IN
+Y_^[
+D$LSUVW
+D$dd
+D$|PQh
+D$XP
+5H1N
+L$DQ
+d$4h
+-t2N
+L$\QVh 
+T$@h
+D$@h
+D$\PVh 
+L$ Q
+L$dd
+Y_^][
+L$L3
+Y_^]
+L$(Q
+D$@P
+L$DQ
+h(CN
+=(4N
+=T4N
+8L$,j
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+QRQW
+QRQV
+QRQV
+QRQW
+QRQW
+EPSVWP
+h^IN
+M0Qj
+W4Rj
+9^<r
+VDRQ
+}=9^<r
+F(Ph
+Y_^[
+_^]3
+_^][
+_^]3
+_^][
+F,+F(W
+N,+N(
+N,+N(G
+][_^
+F,+F(W
+N,+N(
+V,+V(
+V,+V(G
+][_^
+F,+F(W
+N,+N(
+_^]2
+V,+V(
+_^]3
+QRQV
+QRQV
+QRQW
+QRQW
+PQSUVW
+SSSP
+Y_^][
+QRQW
+QRQV
+QRQV
+QRQW
+QRQW
+QRQW
+QRQW
+QWQR
+QRQW
+QRQW
+~4Wj
+=$4N
+Y_^[
+PRPQ
+SUWP
+D$ P
+_^][
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+SUVW
+D$ d
+QUSP
+T$$R
+F,+F(3
+N,+N(
+V,+V(
+V,+V(
+N,+N(C
+L$ d
+Y_^][
+L$$9H
+L$ Q
+][_^
+\$$+
+L$ Rj
+\$$+
+L$ Rj
+PSVW
+\$ S
+uHj`
+D$ P
+Y_^[
+SUVW
+A,+A(
+RUSh 
+L$0QWP
+T$ R
+Y_^][
+=h3N
+D$(d
+T$8j
+L$(d
+L$(d
+D$(d
+T$8j
+L$(d
+L$(d
+=H4T
+ UVW
+D$0d
+D$ Ph
+L$0d
+Y_^]
+T$$RWh
+L$0S
+0]_[
+h^IN
+D$0Pj
+|.h$
+L$4Q
+T$0R
+D$0P
+d$(R
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+PQVW
+|$ W
+D$Hd
+L$$Q
+PQVW
+|$ W
+QRQW
+QRQW
+QRQW
+QRQV
+QRQV
+QRQV
+QRQV
+QRQW
+QRQW
+QRQW
+QRQW
+PSUVW
+9|$,
+9|$,
+D$0+
+Y_^][
+D$LSUVW
+D$dd
+h^IN
+L$dd
+Y_^][
+L$L3
+_^]2
+SUVW
+tsU3
+PSUVW
+T$$R
+Y_^][
+_^][
+QRQV
+QRQV
+QRQV
+QRQV
+QRQW
+QRQW
+QRQW
+QRQW
+_^][
+SUVW
+d$4R
+D$0PWS
+Y_^][
+L$$V
+d$$P
+L$<+
+Y_^[
+QRQW
+QRQW
+QRQV
+QRQV
+QRQV
+QRQW
+QRQV
+QRQW
+QRQW
+QRQW
+QRQW
+(~w@
+D$8RUP
+0_]^[
+d$4SN
+_^][
+d$,V
+D$(VVP
+PSUVW
+Y_^][
+QRQW
+QRQW
+QRQW
+QRQW
+|$ ;
+;|$ s3WV
+;|$ r
+u,;|$ te;
+;|$ u!
+D$(SUVW
+D$@d
+L$ VQ
+8RWV
+D$ P
+T$$R
+D$ VP
+L$ Q
+;|$T
+L$@d
+Y_^][
+L$(3
+d$0V
+_^][
+DSUVW
+D$Xd
+L$4Q
+t$pj
+RPVP
+];1u
+L$Xd
+Y_^][
+QWQR
+RPQP
+Y_^[
+QWQR
+QRQW
+QRQW
+QRQW
+QRQW
+d$4V
+h^IN
+\$ UV
+;|$ u.SWj
+D$(P
+L$(Q
+LSUVW
+D$`d
+L$<Q
+8ZDu
+8ZDtc
+8ZDu
+8ZDu
+8ZDu
+8ZDu
+L$`d
+Y_^][
+l$ VU
+PRPQ
+SUWP
+D$ P
+_^][
+|$ 9\$$ub
+|$ 9\$,uE
+;|$(t
+\$$;\$,t
+PQRQ
+QWQR
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+T$ RWP
+\$$SP
+L$ Q
+D$ P+
+[_^]
+\$$S+
+L$,Q
+[_^]
+SUVW
+h^IN
+|SUVW
+D$ P
+Y_^][
+PQPW
+_^][
+_^][
+Y_^[
+PQRQ
+PQRQ
+SUWP
+D$ P
+_^][
+\$$+
+L$ Rj
+\$$+
+L$ Rj
+\$$+
+L$ Rj
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
++L$ 
+_^][
+_^][
+PQRQ
+USWP
+L$ Q
+_^][
+][_^
+][_^
+]^[_
+]^[_
+\$ V
+L$,Q
+WQRP
+L$(Q
+]_^[
+T$$R
+SUVW
+L$(Q
+L$(Q
+D$(P
+L$(Q
+tAhPIN
+T$LRU
+D$$P
+D$``
+Y_^][
+$SUVW
+D$8d
+t$H3
+L$8d
+Y_^][
+SUVW
+D$dSP
+L$d3
+hPIN
+T$0R
+L$PQ
+D$@+D$<3
+L$HQ
+D$@+D$<F
+L$(+L$$
+L$4+L$0
+L$(+L$$
+6VhP
+9|$|s
+D$hP
+|$(;
+t$$V
+T$0R
+Y_^][
+ SVW
+D$0d
+t$@;
+PL+PH
+tgj4
+\$8;
+T$HQRQ
+T$LR
+L$0d
+Y_^[
+t=h^IN
+L$HPQQ
+D$LP
+L$0d
+Y_^[
+SUVW
+D$`P
+h^IN
+h^IN
+L$|Q
+T$dR
+h^IN
+L$`Q
+L$ R
+l$$;
+D$8+D$4
+T$P+T$L
+D$8+D$4F
+h^IN
+D$L;
+D$@P
+L$(Q
+Y_^][
+D$L3
+L$@Q
+T$(R
+SUVW
+;|$$u
+;L$(
+_^][
+SUVW
+D$D9L$4u
+9D$8
+9t$@w
+9t$Lw
+T$L_
+L$L^]
+D$$d
+L$$d
+8SUVW
+D$Ld
+D$$VP
+L$(+L$$
+L$(+L$$
+T$$Q
+|$$W
+L$Ld
+Y_^][
+D$,d
+L$,d
+Y_^[
+D$(+D$
++L$,VQ
+L$ Q
+D$8P
+Y_^[
+L$0R
+PSUVW
+l$(;
+|$$;
+Y_^][
+\$H+
+_^][
+D$<P
+L$4Q
+(_^]
+L$ PQR
+QPRW
+Y_^[
+l$0VWU
+D$<P
+_^][
+PQVW
+|$ W
+RQPS
+D$,P
+_^][
+T$,P
+_^][
+T$ R
+d$,P
+_^][
+D$,d
+L$,d
+SUWP
+D$ P
+_^][
+Y_^[
+SUVW
+D$tP
+T$tR
+T$@Rh
+D$@Pj
+RUUh
+T$@R
+L$|Q
+T$tR
+L$xQ
+D$xP
+D$x9
+D$xP
+L$x9
+L$xPQ
+T$DR
+L$DQ
+L$DQ
+hXIN
+T$DR
+D$xP
+T$$R
+T$hR
+;D$tt
+T$tR
+@ugh<
+D$$P
+L$$Q
+T$(R
+T$(R
+T$(R
+T$(R
+T$(R
+D$(P
+D$(P
+URSP
+D$pP
+F$j8
+Y_^][
+SUVW
+UQSP
+T$ R
+USWP
+T$ R
+_^][
+d$8W
+PQPV
+_^][
+4SUVW
+D$Hd
+;t$@v
+D$<3
+t$,;
+D$0P
+L$(Q
+L$Hd
+Y_^][
+Y_^[
+SUVW
+|$$h4
+D$DP
+D$HP
+D$HP
+D$HP
+D$HP
+D$HP
+D$LP
+L$(Q
+T$dR
+9\$xs
+D$dPh$
+9\$\s
+D$HP
+D$dPh
+Y_^][
+QRSP
+L$,Q
+QPVW
+PQRQ
+tTSUW
+PQRQ
+D$ P
+T;t$ u
+_][^
+PQRQ
+|$ 2
+PQRWVS
+SVWP
+ QWP
+MTQ+
+Y_^[
+L$$+
+D$ Qj
+tSUVW
+\$(;
+L$0Q
+D$<P
+Y_^][
+SUVW
+D$pP
+VUSP
+L$0Q
+h^IN
+tyj4
+t$ 3
+90u)
+D$(P
+L$,Qj
+T$4Rj
+D$<Pj
+Y_^][
+SUVW
+d$8V
+d$8V
+T$(R
+d$8V
+Y_^][
+SUVW
+D$xP
+=\3N
+T$|R
+D$`P
+L$|h
+T$|h
+L$@Q
+Y_^][
+9#u)
+?tu"
+;#u:
+?lu'
+?zu>
+?xu 
+?tuw
+;%u&
+?@u]
+?%u?
+?=u'
+;suJ
+;su"
+?lu#
+?lu'
+?ru%
+?zu'
+?>u&
+?lu&
+?lu"
+;=u7
+?suY
+?zu;
+;>uM
+?<u5
+?su&
+;=uE
+9uun
+;!ux
+;ru@
+;tu=
+;su7
+?!u7
+9yuM
+9<uV
+D$Hd
+L$$Q
+D$$P
+SUVW
+N0+N,
+V0+V,
+V0+V,
+N0+N,G
+L$8Q
+L$<h
+T$<h
+~0+~,
+F0+F,
+h0>N
+D$<hH
+Y_^][
+Y_^[
+QPVW
+DSUVW
+D$Xd
+L$4Q
+t$pj
+RPVP
+];1u
+L$Xd
+Y_^][
+HSUVW
+D$\d
+L$8Q
+8Y,u
+8Z,ta
+8Y,u
+8Y,u
+8Z,u
+8Y,u
+L$\d
+Y_^][
+\$ UV
+;|$ u.SWj
+D$(P
+L$(Q
+l$ VU
+D$0d
+D$@P
+L$0d
+D$dPh 
+d$0R
+D$`P
+D$8P
+Y_^]
+L$`Q
+SUWP
+D$ P
+_^][
+ QSP
+Y_^[
+Y_^[
+Y_^[
+|$ 9\$$ub
+|$ 9\$,uE
+;|$(t
+\$$;\$,t
+\$$+
+L$ Rj
+PQRQ
+PQRQ
+PQSVW
+Y_^[
++D$ +D$$
+L$ Q
+D$ R
+T$,)P
+L$4PQR
+L$4P
+D$HQ
+L$HPQR
+D$,PR
+L$()
+L$(!
+L$(	
+L$(1
++T$<
++D$<
+09D$
+`9D$
+h9D$
+h9D$
+h9D$
+h9D$
+h9D$
+h9D$
++L$ 
+L$(;
+T$(Q
+L$,)H
+ 9D$
++D$ 
+D$(;
+T$(P
+L$,)H
+ 9D$
++D$ 
+L$ Q
++L$ 
+L$(;
+T$(Q
+L$,)H
+09D$
++L$ 
+L$(;L$
+T$(Q
+L$,)H
+09D$
++L$ 
+L$(;L$
+T$(Q
+L$,)H
+09D$
++D$ 
+D$(;
+T$(P
+L$,)H
++D$ 
+L$ Q
+T$,)P
+T$()P
+D$(;
+T$(P
+L$()H
+ 9D$
+D$(;
+T$(P
+L$()H
+ 9D$
+D$(;
+T$(P
+L$()H
+D$(;
+T$(P
+L$()H
++D$$
+ 9D$
+D$(;
+T$(P
+L$()H
++D$$
++D$$
+T$()P
++D$$
+T$()P
+L$$;
+L$()H
++D$$
+T$()P
++D$$
+T$()P
+D$(;
+L$(P
+L$()H
+L$()H
+T$()P
+T$()P
+09D$
+09D$
+D$(;
+T$(P
+L$()H
+ 9D$
+L$(;
+T$(Q
+L$()H
+L$(;L$
+T$(Q
+L$()H
+09D$
+ 9D$
+L$(;
+T$(Q
+L$()H
+T$()P
+D$(;
+T$(P
+L$()H
+09D$
+D$(;
+T$(P
+L$()H
+09D$
+D$(;
+T$(P
+L$()H
+D$(;
+T$(P
+L$()H
+T$()P
+ 9D$
+L$(;L$
+T$(Q
+L$()H
+(9D$
+D$(;
+T$(P
+L$()H
++D$$
+T$()P
++T$<
++D$<
++L$<
++D$<P
++L$<
++D$<
+9D$ 
++L$<
++D$<
+F0+F,_
+UQPR
+UPRQ
+UPQR
+E0+E,V
+SQWP
+T$ R
+G0+G,
+PQSUVW
+D$(P
+T$,3
+|$03
+Y_^][
+$SUVW
+D$8d
+F0+F,
+T$HRh@
+|-;F
+T$HRh
+L$8d
+Y_^][
+Wj(U
+)uWC@@
+[_^]
+D$Hd
+L$$Q
+D$Hd
+L$$Q
+QRQW
+QRQV
+PQVW
+|$$W
+QRQW
+SUVW
+D$4d
+\$<t`
+L$4d
+Y_^][
+QRQV
+|$ 2
+PQRWVS
+QRQW
+QRQW
+QRQV
+QRQW
+Y_^[
+Y_^[
+QRQW
+QRQW
+PRPQ
+QPVW
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+F,+F(W
+N,+N(
+;n,v
+PQPW
+F,9~(w
+\$$+
+L$ Rj
+SVWP
+ QWP
+Y_^[
+F,+F(
+N,+N(
+L$$+
+D$ Qj
+D$$V
+t$0W
+L$,_^3
+D$Hd
+L$$Q
+QRQW
+QRQV
+QRQW
+D$@V
+L$@3
+L$@3
+QSRUh
+_][2
+L$@3
+_][2
+L$@3
+_][2
+L$@3
+_][^3
+QRQV
+QRQW
+QRQW
+QRQV
+QRQW
+QRQW
+QWQR
+QRQW
+PRPQ
+SUWP
+D$ P
+_^][
+USWP
+D$ P
+l$,V
+;/t/
+_^]2
+_^]2
+_^]2
+_^]2
+L$ Q
+L$(Q
+_^]2
+L$$Q
+D$ P
+D$0P
+T$ RWP
+T$ sK
+(QSP
+T$ R+
+[_^]
+L$,Q
+[_^]
+\$$+
+L$ Rj
+D$(;G
+_^]3
++L$(
+L$ Q
+_^]@[
+_^]3
+PQSUVW
+L$(Q
+Y_^][
+h		N
+D$ V
+D$,d
+L$,d
+L$ 3
+hI	N
+D$(V
+D$4d
+L$4d
+L$(3
+D$TVW
+D$dd
+D$HP
+h^IN
+T$HR
+D$0P
+D$,j
+D$,j
+L$dd
+L$T3
+D$XV
+D$dd
+D$HP
+h^IN
+T$HR
+D$0P
+D$,s
+D$,P
+L$dd
+L$X3
+D$TUVW
+D$hd
+D$LP
+D$HP
+T$4R
+D$,PWU
+L$hd
+Y_^]
+L$T3
+D$8V
+D$Dd
+D$(P
+T$$R
+L$Dd
+L$83
+D$8V
+D$Dd
+D$(P
+T$$R
+L$Dd
+L$83
+D$8SVW
+D$Ld
+D$0P
+L$,Q
+L$Ld
+Y_^[
+L$83
+D$(d
+L$(d
+D$@VW
+D$Pd
+d$,QP
+d$DhXIN
+L$hQ
+9|$Hs
+D$4Ph
+9|$Hs
+D$4P
+L$Pd
+L$@3
+D$(SUVW
+D$@d
+d$4QP
+d$ThXIN
+L$XQ
+9\$8s
+D$$WUPh
+T$4R
+L$$9\$8s
+L$$PUWQh8
+T$ j
+D$$s
+D$$Ph
+L$@d
+Y_^][
+L$(3
+D$@V
+D$Ld
+D$0P
+d$(R
+d$@h
+L$Ld
+L$@3
+PWSU
+D$xVW
+D$lP
+L$TWQ
+d$,R
+d$Dh IN
+d$,R
+d$Lh IN
+L$x3
+D$ V
+D$,d
+L$,d
+L$ 3
+D$$V
+D$0d
+L$0d
+L$$3
+D$(V
+D$4d
+L$4d
+L$(3
+D$,V
+D$8d
+L$8d
+L$,3
+$_^[
+QRUP
+,_^][
+RPUS
+(_^][
+^][_
+_^][
+B(_^
+h`aG
+h hG
+hPiG
+h@kG
+h0mG
+h lG
+h0lG
+h@lG
+hPlG
+h`lG
+h`zG
+h`mG
+h`nG
+h oG
+h0pG
+hppG
+hpsG
+h0tG
+h0vG
+hpvG
+h`xG
+h yG
+h`yG
+h0zG
+h {G
+hP|G
+hp}G
+;B$v
+Q ;B
+Q@+U
+B@;A s$
+Q@;P(s$
+B@+E
+Ah;B\
+DJpPj
+;QHs=
+;QHs=
+9PDv
+BD;E
+QD+U
+;H0v 
+Q(+U
+Q0+U
+;Q@v	
+H@+M
+;B(r>
++Q(R
+P(+Q0
+A0;B(u
+J,;H(s
+;H(v1
++J(Q
+P(+U
+9JLrX
+9ALwH
+@t:j
+;H0}
+AQh\
++E 9E
++U(9U$~
+E(+E
+M$+M
+U +U
+u)h|
+u)hT
+u)h,
+hH Q
+h| Q
+h<!Q
+h`"Q
+hD"Q
+h("Q
+}(@u
+hl!Q
+hp#Q
+hL#Q
+h$#Q
+h,$Q
+hP$Q
+hl$Q
+h,%Q
+hL%Q
+h0>N
+h0>N
+Ph|%Q
+h0>N
+h0>N
+h0>N
+h0>N
+h8&Q
+h8&Q
+hh'Q
+h@'Q
+hh&Q
+QhD&Q
+h|(Q
+t(hd(Q
+hL(Q
+u&h$(Q
+hl)Q
+u&hT)Q
+t&h8)Q
+ t&h
+hp*Q
+$hT*Q
+$h8*Q
+t&h|+Q
+t&h`+Q
+hL+Q
+Ph,+Q
+hp*Q
+t&hx,Q
+h`,Q
+h0,Q
+h`-Q
+t&hH-Q
+h0-Q
+h(.Q
+#h|-Q
+ t&h
+t&hh.Q
+hD.Q
+hT/Q
+t(h</Q
+u(h /Q
+@t&h
+	t#hp/Q
+h$0Q
+	t#h
+h\0Q
+h@0Q
+s9hl1Q
+hD1Q
+u6h01Q
+hX2Q
+t&h@2Q
+t#h$2Q
+hp2Q
+h`3Q
+u9h43Q
+h$4Q
+u1h`4Q
+hH4Q
+#hH5Q
+5x5Q
+5x5Q
+5x5Q
+5x5Q
+5x5Q
+5x5Q
+5x5Q
+5x5Q
+5x5Q
+Ap;Btt
+hx6Q
+hd6Q
+hL6Q
+hp8Q
+hH8Q
+} @t
+hl7Q
+h47Q
+hH9Q
+hp9Q
+Ph0:Q
+hL:Q
+hL:Q
+hL:Q
+hl:Q
+hH;Q
+h =Q
+ u6h
+ u0h
+h\<Q
+hH<Q
+Ov!h
+h4=Q
+h\0Q
+$h\=Q
+$h\=Q
+hd=Q
+h\fQ
+Ph\mQ
+HDQh
+h\mQ
+QhLlQ
+h< T
+h< T
+=8 T
+=8 T
+hLKQ
+Rh\IQ
+h<lQ
+hLlQ
+h<lQ
+Qh,mQ
+Qh,mQ
+h\mQ
+H&9M
+Qh\mQ
+A(;B
+J,;H
+J,;H
+hLsQ
+Rh<sQ
+B0;E
+;H0u"
+A,+B0
+;H0}
+;H0}
+BD+E
+J<;H8
+P@;Q@u3
+H@;M
+;Q@w
+H@;M
+;Q@w
+;B@s
+P@;Q@t
+=@ T
+=@ T
+h,fQ
+Rh,fQ
+Ph,fQ
+h<fQ
+hLfQ
+Rh<fQ
+Ph<fQ
+h\fQ
+Rh\fQ
+Ph\fQ
+Rh\fQ
+P8Rj
+J@Qj
+hlfQ
+RhlfQ
+PhlfQ
+h|fQ
+Rh|fQ
+Ph|fQ
+;Qts
+;Htr#
+;Htr&
+;B$}
+Qh;U
+;B||#
+;H$|
+A p>K
+HL+M
+QL+U
+;A4w@j
+;J4w=j
+;P4w=j
+;B$}p
+;Q$}b
+;Q$}P
+Q$Rj
+H4;M
+A4;BHs
+P4;QHs
+;Q$}u
+;JH}R
+;H8}\
+;B4}$
+;B$}.
+;B$}Dh
+BxPj
+HxQj
+Pt+Q
+;H$}A
+;B`v	
+;U v
+Q`+U
+BpPj
+;Q$}
+P,;Q(u
+Qj0j
+H(Qj
+H(Qj
+;B,v	
+;U v
+Q,+U
+ }'h
+QjXj
+;Hx}$
+;Bx}
+;Hx}y
+r3V3
+F@A;
+92r/W3
+G@A;
+@AF;
+h4	R
+h 	R
+h\	R
+hH	R
+ht	R
+_[^2
+18T0
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hD0R
+h40R
+= 5T
+= 5T
+= 5T
+= 5T
+hh/R
+hP/R
+= 5T
+h8/R
+= 5T
+= 5T
+= 5T
+= 5T
+hh.R
+hP.R
+h@.R
+= 5T
+h(.R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hp-R
+hT-R
+h8-R
+= 5T
+h -R
+hx,R
+h\,R
+hD,R
+= 5T
+h0,R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hl+R
+hX+R
+= 5T
+h@+R
+= 5T
+h(+R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hp*R
+hT*R
+h<*R
+h *R
+= 5T
+= 5T
+= 5T
+hp)R
+= 5T
+h\)R
+= 5T
+h<)R
+= 5T
+h )R
+= 5T
+= 5T
+= 5T
+h|(R
+= 5T
+hh(R
+= 5T
+hP(R
+= 5T
+h<(R
+= 5T
+h((R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hx'R
+= 5T
+hX'R
+= 5T
+= 5T
+h@'R
+h('R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hh&R
+= 5T
+hP&R
+h4&R
+= 5T
+h &R
+= 5T
+= 5T
+= 5T
+hh%R
+hP%R
+= 5T
+h8%R
+= 5T
+h %R
+= 5T
+= 5T
+hl$R
+= 5T
+hX$R
+hD$R
+= 5T
+h4$R
+h $R
+= 5T
+= 5T
+hh#R
+hP#R
+h4#R
+h #R
+= 5T
+hd"R
+hL"R
+= 5T
+h,"R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hh!R
+= 5T
+hL!R
+= 5T
+h,!R
+= 5T
+= 5T
+hd R
+hH R
+= 5T
+h4 R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hX0R
+ht0R
+hp1R
+h\1R
+hH1R
+h01R
+h$2R
+ht2R
+hT2R
+h82R
+hX3R
+h@3R
+h,3R
+hl3R
+hd4R
+hP4R
+h04R
+hl5R
+hT5R
+h@5R
+h$5R
+h 6R
+h|6R
+h`6R
+hD6R
+h`7R
+hP7R
+h<7R
+h 7R
+hx7R
+_[^2
+hX;R
+h@;R
+= 5T
+h(;R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+hd:R
+h@:R
+h,:R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+h\9R
+hD9R
+= 5T
+h$9R
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+= 5T
+ht8R
+hT8R
+h88R
+= 5T
+h 8R
+= 5T
+_^[Y
+h|OR
+_^[Y
+%t0N
+%p0N
+%l0N
+%h0N
+%d0N
+%`0N
+%\0N
+%X0N
+%T0N
+%P0N
+%L0N
+%l4N
+8csm
+8csm
+%|3N
+%x3N
+%t3N
+%p3N
+%l3N
+%h3N
+%d3N
+%`3N
+%\3N
+%X3N
+%T3N
+%P3N
+%L3N
+%H3N
+%D3N
+%@3N
+%<3N
+%83N
+t%Vh
+% 2N
+<$Xf
+%$2N
+%(2N
+%,2N
+%02N
+%42N
+%82N
+%<2N
+%@2N
+%D2N
+%H2N
+%L2N
+%P2N
+%T2N
+%X2N
+%\2N
+%`2N
+%d2N
+%h2N
+%l2N
+%p2N
+%t2N
+%x2N
+%|2N
+$85T
+5l8T
+h(5T
+h,5T
+h$5T
+5@5T
+5(5T
+5,5T
+5$5T
+WVS3
+Y__^[
+5@6T
+=<6T
+%06T
+-,6T
+8csm
+_^[]
+Y_^[
+Y_^[
+VVVVV
+% 3N
+%$3N
+%(3N
+%,3N
+%03N
+%43N
+%P0N
+%x4N
+%t4N
+%41N
+%81N
+%|1N
+%x1N
+%t1N
+%l1N
+%h1N
+%d1N
+%`1N
+%\1N
+%X1N
+%T1N
+%P1N
+%L1N
+%H1N
+%D1N
+%@1N
+%<1N
+% 1N
+%$1N
+%(1N
+%,1N
+%01N
+	t	f
+SVWP
+Y_^[
+PQSVW
+Y_^[
+VSWPj
+Y_^[
+SVWP
+tDWj
+Y_^[
+										
+	t	f
+% 4N
+%$4N
+%(4N
+%,4N
+%04N
+%44N
+%84N
+%<4N
+%@4N
+%D4N
+%H4N
+%L4N
+%P4N
+%T4N
+%X4N
+%\4N
+% 0N
+%P5N
+%T5N
+%|5N
+%x5N
+%t5N
+%p5N
+%l5N
+%h5N
+%d5N
+%`5N
+%\5N
+%X5N
+%L5N
+% 5N
+%$5N
+%(5N
+%,5N
+%05N
+%45N
+%85N
+%<5N
+%@5N
+%D5N
+%d4N
+}$8t
+B ;A
+Ql;U
+Hl+M
+Pl+Q\R
+Pl+Q\
+Pl+Q\R
+Jl+H\Q
+J<+Ht
+Hp+M
+Hl+M
+H\+M
+Il#N4
+Pl#Q4
+Hl+M
+Ql+U
+Pl+Qpf
+Jt+H`
+Rl#V4
+Al#B4
+Pl+Q\R
+Jl+H\Q
+9Jlv
+;Qtv	
+;Htw
+;Qtw
+Il#N4
+Pl#Q4
+Ql+U
+Hl+M
+Jl+Hp
+A`;Bx
++Adf
+Hl;M
+Il#N4
+Pl#Q4
+Al+B\P
+Jl+H\Q
+Pl+Q\R
+hxiR
+%40N
+%00N
+%<0N
+%(0N
+%@0N
+%,0N
+%80N
+%D0N
+%H0N
+%x0N
+%|0N
+%d1N
+%d1N
+%d1N
+%d1N
+h !N
+h^IN
+pUnknown
+Audio Decoder
+Audio USB
+Audio 1394
+Audio AUX
+Audio SCSI
+Audio SPDIFDigital
+Audio AESDigital
+Audio Mic
+Audio Line
+Audio Tuner
+Video Encoder
+Video Decoder
+Video USB
+Video 1394
+Video AUX
+Video SCSI
+Video ParallelDigital
+Video SerialDigital
+Video YRYBY
+Video RGB
+Video SVideo
+Video Composite
+Video Tuner
+RoutingList
+ICTextureRenderer free
+PAL_N_COMBO
+SECAM_L1
+SECAM_L
+SECAM_K1
+SECAM_K
+SECAM_H
+SECAM_G
+SECAM_D
+SECAM_B
+PAL_60
+PAL_N
+PAL_M
+PAL_I
+PAL_H
+PAL_G
+PAL_D
+PAL_B
+NTSC_433
+NTSC_M_J
+NTSC_M
+NONE
+DEFAULT
+bad allocation
+TypeLib
+Software
+SYSTEM
+SECURITY
+Mime
+Hardware
+Interface
+FileType
+Component Categories
+CLSID
+AppID
+Delete
+NoRemove
+ForceRemove
+Unknown Error: 0x%2x
+VICVideoTex free
+IVideo Crossbar Source %d = '%s'
+IVideo Finished.
+IVideo Finished, Restarting...
+ICVideoTex::capCaptureVideo() done
+ICurrent video format '%s'
+IQueryInterface failed
+IRetrieved %d x %d, %d bpp, %f fps
+WFail
+ISuccess
+ISetting %d x %d, %d bpp, %f fps
+ISetting Resolution
+IEnumMediaTypes failed
+I- %d x %d, %d bpp, %f fps
+KIQuerying Resolutions + picking (width %d, height %d, %d bpp)
+IQuerying Resolutions + picking (finding biggest @ %d bpp)
+SUnable to find output pin!
+IFinding Output Pin
+SCould not add the capture filter to the graph.  hr=0x%x Make sure that a video capture device is connected and functional and is not being used by another capture application.
+IAdding Filter
+IScanning ended
+IScanning for available video capture device #%d
+SNo video capture device was detected. This requires a video capture device, such as a USB WebCam, to be installed and working properly.
+SCouldn't create class enumerator!  hr=0x%x
+SCouldn't create system enumerator!  hr=0x%x
+SCould not create texture renderer object!  hr=0x%x
+IConnecting Audio...
+IConnect done %dx%d %d bpp
+IConnecting Video...
+/dev/video
+IOpening Video File %s (%s,%s)
+silent
+audio
+looping
+no loop
+name : "
+{ filename : "/dev/video
+CVFile::loadHeader invalid archive [feof2]
+CVFile::loadHeader invalid archive [feof]
+CVFile::loadHeader invalid archive [fnlength]
+CVFile::loadHeader invalid archive [fileFlags]
+CVFile::loadFile CRC check fail
+CVFile::loadFile archived size doesn't match for uncompressed file %s - %d v %d
+CVFile::loadFile inflateEnd failed
+CVFile::loadFile compressed file size mismatch
+CVFile::loadFile compressor not inited
+1.2.3
+CVFile::loadFile archive not long enough (expected %d bytes, got %d)
+CVFile::loadFile couldn't open archive '%s'
+CVFile::loadFile - file size has changed for '%s'
+CVFileSystem not initialised
+vector<T> too long
+vfileSize: File '%s' not found
+vfileLoad: File '%s' not found
+vfileLoad: called with no fileSystem active!
+CVFileArchive invalid archive '%s' [filecount] %08X
+CVFileArchive invalid archive '%s' [feof]
+CVFileArchive wrong version of archive '%s'
+CVFileArchive invalid archive '%s' [magic] 0x%08X vs 0x%08X
+CVFileArchive couldn't open archive '%s'
+Loading archive '%s'
+ASSERT FAILED AT %s:%d
+.\fileSystem.cpp
+Archive %s has already been added!
+Reloading archive %s
+Removing archive %s
+.morpharch
+webroot/thumbnails/
+webroot/img/
+webroot/
+tex/
+tex/ad/
+tex/R4/
+tex/UI/
+shaders/
+scenes/bin/
+tex/pro/
+scenes/pro/
+scenes/
+data/
+Creating new %dx%d Render Buffer Object
+Creating new %dx%d Render Buffer Texture (%s)
+RGBA
+RGBA_F
+.\FramebufferObjects.cpp
+CRenderBufferObject::setUnused() - not in use anyway!
+GL_FRAMEBUFFER Unknown status %d!
+GL_MAX_COLOR_ATTACHMENTS!
+GL_FRAMEBUFFER_UNSUPPORTED!
+GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER!
+GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER!
+GL_FRAMEBUFFER_INCOMPLETE_FORMATS!
+GL_FRAMEBUFFER_INCOMPLETE_DIMENSIONS!
+GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT!
+GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT!
+Creating %d x %d FBO
+Removing %dx%d Render Buffer because it is %ds (> %ds) old
+Removing empty %dx%d Frame Buffer
+gl.renderbuffer_life
+CFrameBufferObjects: Bound Render Buffers list not empty
+8Window Killed.
+CGLWin: Could Not Unregister Class
+VisOpenGL
+Unregister class
+CGLWin: Could Not Release hWnd
+Destroy Window
+CGLWin: Release Device Context Failed
+Release DC
+CGLWin: Release Rendering Context Failed
+Delete RC
+CGLWin: Release Of DC And RC Failed
+Release DC and RC contexts
+Switch fullscreen
+GLWnd %s %s
+Remove internal message handler
+Morphyre Visualizer
+right
+ lLsShHbBnN123456
+Can't Activate The GL Rendering Context.
+Can't Create A GL Rendering Context.
+Can't Set The PixelFormat.
+Can't Find A Suitable PixelFormat.
+Can't Create A GL Device Context.
+Window Creation Error.
+ERROR
+WindowRect adjusted to %d,%d %d,%d
+Original WindowRect %d,%d %d,%d
+Program Will Now Close.
+The Requested Fullscreen Mode Is Not Supported By
+Your Video Card. Use Windowed Mode Instead?
+RegisterClass failed. Error code %d
+pagedown
+pageup
+escape
+home
+left
+down
+filename="
+Content-Disposition:
+WCannot write to file '%s'
+%02X
+SCHttp::setReady - state not REQ_DONE! %d
+Content-Length: 
+Content-Type: application/x-www-form-urlencoded
+Connection: close
+Host: 
+ HTTP/1.0
+GET /
+POST /
+SCHttp: Starting another request before this one is finished!
+SCHttp: Unknown state %d!
+SConnection Timed out in RECEIVE at %d ms
+SNETWORK ERROR - REQ_SEND
+SConnection Timed out in SEND at %d ms
+WHttp: connect failed
+IHost %d.%d.%d.%d:%d
+WHttp: Unable to locate host %s
+IHttp: Looking up host '%s'
+SHttp: unable to create socket
+upload
+SUnrecognized URL '%s'
+http://
+PNG file wrong type (%d bpp)!
+[read_png_file] Error during read_image
+[read_png_file] Error during init_io
+[read_png_file] png_create_info_struct failed
+[read_png_file] png_create_read_struct failed
+1.2.39
+[read_png_file] File %s is not recognized as a PNG file
+.jpeg
+.jpg
+.png
+.tga
+width
+height
+radius
+ImageTweak JS Error: %s
+function flip()
+function remapRGB(r,g,b)
+function noalpha()
+function grey()
+function atoc()
+function blurCh(radius,r,g,b,a)
+function blur(radius)
+function hue(h)
+function matrix(a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t)
+function scale(width,height)
+function resize(width,height,col)
+IHDR
+sRGB
+bKGD
+	pHYs
+tIME
+IDATx
+}{\T
+;6zY
+P4meh
+B~5%
+o&|=
+yf"o
+,iA!
+H{\KsP
+'l*a
+uXq#
+~cma
+F8b"
+=h9*h{
+Iii)
+y111
+u/))!]
+~'L%
+TVV2>p
+{J'$
+'N ++
+@bb"
+q_py
+s||<
+ ##C
+/F555-1
+Pv;6n
+8=?,
+@~~>|
+RA3"
+1`KOO
+nfee
+:.Ds
+t:+\
+!!!0
+@\TT
+~%;P
+*233
+3g6x9>>
+WWW',Z
+&$$$
+k o1
+sg^M
+x~vv6
+GW\\<t
+kj7$7
+*aIGa:
+D]Zz
+xFO<
+^F[=
+rah+
+]nn.jkk
+jEPP
+}aaa
+DAAA
+`JHH
+RRR0r
+6$$$
+HEMHKj
+.E^^
+OZz]
+=[^^
+jkk?
+6m0q
+l2m@s
+H5/Z
+I5}q
+nIKK
+Mr6	
+IDAT
+`7Z$b
+27xK
+nRRR	
+Bw;f-1
+AMu0
+.o	/H
+Oj	U
+$HP#;B
+jhAlo
+20<#
+6pWwO
+e}P%
+<&Zi
+g~|6&
+,3S.e
+1\YL
+F*++
+:!Ay
+ocbb
+Ivv6
+$++K
+#]m,
+M*++
+|L*vD
+@0e&3
+	_qp
+Lcu'
+#v~~>1
+.N)t
+n4o	t\
+%%%%
+Zn5v
+&#j	|
+\zF%
+O$..
+B)s{
+(`>r
+wg+h
+x%%%d
+hyGl
+->i*.>
+p9~i
+@xtt
+:t(*))
+	555
+YL^^
+%%%E
+K$<<\
+JMMmR
+r#@O
+oHX[
+"RQQ
+S$00
+%pz"
+H^^^
+$111
+I*x4}
+7_ci
+^P__
+BPXX
+9$$$
+#rrr
+.\`c
+]\HHH
+}?Jv
+Byyyc
+233Iuu5s
++dMM
+XxWT
+6g$@
+|9IHH(
+>*5PI
+aHVV
+elR#4
+Ti'F
+3gJv@v
+ 55Ub
+!))	l
+-==]z
+c7f{u
+2eJExx8^y
+P~SLqU
+xw7O	9
+.O555$**
+	E+?
+/CRR
+$vZZ
+0=..
+D'%#
+C|@.
+`c|`
+FJKK
+l6RSSC>
+GAy:^>
+SSSI~~
+ 5:U;
+u43<a
+\\<Q1m
+8m@l*
+;j47
+AV/wuS;
+'KXSB'
+$[>yD	
+Pxc<Vw&d0
+ n!(Qq1
+[9L-
+IDATnTRm
+]bs6Fs
+F-e	lof
+]j3A
+)%#W_v
+AVw>"
+AyDD#
+(dW%
+`P|.
+c4wEr
+,5i<
+^47(
+R[[Kl6
+DL&S
+q#)--%
+Hjj*
+dee5
+_ZZJ
+___O
+>N|U
++++I
+yAl,
+2220p
+`T@@
+5W{3Lv
+	Zwv
+!!!x
+gte*
+mLLL
+v;?7
+555d
+6			!?
+KRSS
+$R__/
+'5bB
+E(33S
+GC@}#
+#F4(
+***\
+H#&p
+!NE|v
+(==]z
+/#--
+fthT
+34tK
+M7IZ
+GEE9U
+ 'P!
+@pp0^{
+PxsO
++3`4
+(1L#
+FX%~
+8qpxe
+?y X
+rc*E
+z?X,
+]+=x
+Smf4z
+{t3U
+^uuu
+x8]B
+TWWK
+kG^|
+@<.Wjj
+W_ui
+'")--%
+Sh9S
+IM,f
+$a$//O
+O}}=
+Dbcc
+@Z```
+kB"o
++)//
+?M#m
+M1'>
+fV]]
+fq>--
++**rT
+`w{|?j
+AV]]-
+ 5P<Gd/
+\hcW
+Gatt
+GQXX
+LJ6C
++iah
+PZ{]
+IDATI{
+	Ji%]9Zy
+[i?(
+Rcbbb
+iOEG4
+_i.j&A
+fB29
+/ojf
+ng8p
+Q.por
+jHT(
+LT}*_`
+(!S<
+rW*S
+XII	
+eff2
+L&V[[
+XF{0
+`Qii
+:pzL
+mY^^
+#GXXXX
+=\0[w
+ ?lJ
+wf	tEeX
+DqN}
+GVVV
+<#dv
+9s&BCC
+.>g4
+PWWw
+@$%%
+rZ4g
+5+))
+h<gL
+zA;p
+>9!E
+MHHH
+:kkk
+O?EUU
+'#!!
+UpFV
+}[d|
+4@|@
+q5Y&
+p:f~~>
+KHH`
+bi^)
+'XMm)~Z
+J7W;
+DDGGK
+wXXX
+%XM<
+0!068
+Iavv6:u
+@hh(
+dch&
+h).x
+Ceee.
+ zsU+
+Gxx8
+8qb/
+?ioH
+1111b
+MTT=
+o0j8
+RCSzXw
+S.{3VW
+KJJX
+=l	X
+tV^^.=
+m[V[[+
+e-l	
+93Z	[A
+Z	ly
+9sfgJJ
+<xp-
+yyy9
+u(+++
+:!`b
+bR @
+SFFw
+!\5Q
+xhh(V
+nsFF
+}(=9e
+4$''
+3qke
+oBbQ
+IDAT
+E!@	~
+6.1g@
+jd4&
+	'i4
+/:?	
+^SzN
+;jehz
+ii$xjL
+Nav'
+DGg9
+1~cZ
+${wZ(l!(
+pXc0
+>eh 5 
+:%UAK
+-9G	
+^m\46
+vPVVV
+mxY_/
+~y5@
+r|gk
+-|hL
+_oAQ
+	Dp&
+ U2~
+3$-~
+UUU1
+Yvv6
+%$$0
+{9NR
+MHH`
+Xvv6
++HFj
+UWW+
+<*++I
+,FE3P
+cIII_
+OHH`[
++###
+999N
+ZeG(
+Y+//g
+-XYY
+Bhh(t:
+7goq/
+?~<._
+t:DEE
+2dH4
+ad7 
+geeI|
+eeeR_hh
+9sfsRR
+U+O4
+FsW-
+\#"" 
+KGci
+*`KN
+!==]
+fp^^^
+{5`/
+%'';
+}IO*
+Z-BBB
+>_a/
+?(Pk
+P?/K
+VRRb
+-ZH1
+<+**`
+iiiv
+m)))u
+ *4sH
+;))	+W
+XPSS
+a+|c
++++{755
+VIZy5@
+@*@*E\
+		Ajj*
+U{lg0
+dN<{J
+[@nn.RRR
+UP?D-
+BD:Y
+rrrXee%
+#Pc7
+G%1K
+H0rZ
+i5g<
+x#N8
+jx:a
+pkqc
+W^yE
+U/b:
+P|&I
+	kb@}'X
+O5Lj
+IDAT
+x%|,
+3r8i
+c,&$$$f
+n]Jeee
+\@QC
+1:::
+_vz	
+W/,Y
+@xii
+)--5
+_	h2s
+<\{y
+9e'NX5
+yfXQQQ
++jjj
+@tt4
+%f7h
+TVV~
+~;BCCq
+E(**
+9[H5
+:uJbH
+@}gH
+O";;
+v=6Q
+WP^^
+HOO'UX
+[G9?
+pA7`Oi
+"BBB0~
+>}:`
+(TVV
+D6qQ
+W_}%
+DDD ==
+U2!D
+a)\]
+oImm
+,!IX-Od
+HMMEBB
+FGG###
+pjj*
+ 3@>9
+	#9=
+> 3L
+!CXyy
++l)Q}
+hKzz
+%!#aw
+7nDdd$
+@dd$6n
+5CVV
+,(++
+PWWWF
+M<G-
+"^tB
+zNI~:
+>|qH
+	`D>P
+8q"s
+(>\@
+&MRF
+`mnn
+L+nGEEE
+r0F3R
++\\+
+qwqqq
+X>JKK?OLL<+'t
+M2Gu
+tQ]	
+K2P		4)T}
+L}:ry
+}kx`|
+\$fF^
+OKHH
+SO!''
+@ISS
+dh(B
+|&)H
+($)%
+~:Bz
+>3Q(Y
+e(T:)
+F#(|
+IDAT
+o ~k
+a$)|
+`.3X
+aa|?
+fP7.
+Nu~V%
+c%@?
+Y[P{X
+o&4W
+S|{I
+]"\qf
+`HIII
+@*!{
+SuJw
+?R,N
+"rss
+@5ow
+|\XX
+TQQ!
+Eaaa
+33e4
+#&dRH
++++[
+"!!A
+ 11Q
+";;[
+B444
+!WxF
+aQZZ
+?<-W
+LLL<D
+RVUU%
+Jse[
+~7Y:
+"==]
+PtN>j
+3ddh'c
+'`h'p&
+hWRR"
+1@#M
+IIIv
+{n.^
+PSSC
+H18$
+FXE\
+-pqZ
+B444x&
+Z='O
+]	s"
+,--%
++BID
+2M*4c
+$dF%
+4iRk
+?bI 
+IR~ 
+}\XX
+FX W
+(<n*
+ileOc
+uJ8y
+(S@;
+[YYY=
+Wz*7n
+%MMM
+<+W*
+.dab
+BNp<
+XU:V
+bG4}$
+(aI~
+,/$F
+JDD<P
+d`[hg
+IDAT
+oF<3
+LY6J
+	`qvv
+8!\.
+U]]M
+VUWW7
+S)7z
+tuuu
+0Y2C
+$Yl 67
+blv;
+V eo
+5JDB
+@x#uZ
+~WmZZ
+bD_s
+#yu;%C
+j477
+=%!"
+=o33
+ eB-
+K2/$
+)0/L
+cNf&
+!EEEC
+Lhg7
+[s9W^y
+$ciN
+q?f`#4
+/Y<N
+p8c 
+MN~.x
+'Rk;i
+\Q(NF
+ ***
+3gNCM
+eee"//
+!JJJ
+@$&&
+"ciL7
+@)SZ
+ar`}
+<h1H
+B}0%\
+'zFG`
+}>ApOu
+ep9|2
+p~#3
+/!hm
+lgXZ
+GD}2
+'Drr
+:BB{
+cl+&
+@vv6t
+~(	m|
+J:<}
+=Q[V
+s'&&
+,0i}
+e$$$`
+91.E
+^GP>
+=	@3
+QGQ@=
+tIihh
+'|c!
+`$%%!??
+RR["dx}
+H,V"t
+o~&<
+o=|3
+?OBED[
+?EvN
+cdF$=
+OM8o
+$jjj
+999M
+!DCC
+>|>P
+_>3R
+atz`n
+RA0C
+?WRCS
+:%jkk
+>_[[
+OJE,;
+l2N5p,
+h!Z)
+g"9~
+IDATl
+?]be0
+?O*D
+@Jh!St
+4?V!D
+	==e
+_)eA*
+@@!)}
+YuV7
+TWW'755
+'13xF
+*e	4# 
+3f\f@]R
+!~J;
+,N!-
+:F;b
+	0-B>
+g1+H$
+X|}g-
+9s&~
+XuB-
+.EMMM$uH
+tInn
+7>LMM
+W+pe
+3TVV
+{Cgp
+OB)5
+~JJS
+qqhn
+W%.xc
+LP3f
+Y@zI
+*gf}
+T.?o
+jjjV
+;'C(
+k>BK
+a$$$`
+L|NF
+I&H]L
+)W]u
+$1&u
+7li8BO
+AuZ3
+>X.'
+q(C<".F
+	6M^
+2dCK4
+sd[9L
+-1=d
+&fH6
+v;a;
+Y]]}m
+t:/666
+}qFFFKkk
+sF[O
+Rb!%
+LHab
+p_ll
+kiia
+f---
+Jz7Mg
+QPPp@
+Y#>W|J
+HLLDzz:^z
+e7\w
+HOOGEEEV
+R"<)S
+vH{Ab
+V].x
+=ryf" 
+ ; h|<[
+M+!3
+oGEEEfUUU
+qUUU
+pL-G
+X|M@
+htvv
+QRRbY
+@.cl
+G,;''
+0::z
+F[[[
+ojjb
+)M0M
+MxVh
+;	At>
+jr"D
+f$$$`
+m!j"
+/]eO
+~]UU5c
+y;d$'
+7!t?
+Cgg':::
+(,>>
+=zT~
+yyy^
+1wJJ
+J~6o
+s4lAw;
+OIII^
+x16n
+*?vtt\
+fC||<6m
+pFgg
+98p@
+[L~@
+wB:v
+Z[[[
+orss
+@||<^
+G%%%@:e
+IDAT
+g+NkDP3
+]?1v
+y3WH
+neNMM
+|3::Z
+@s]]
+Ok>xU
+'?$s
+V6zTTT;
+4EEE
+Pgggw
+{.PM5
+`QXL
+hll<
+{/:::
+Qrr<Qzi?
+:dee
+XTVV
+<OA!
+6sZZ
+(dbr
+D@(B
++$aO
+KJJbuuR
+,''G5
+nvv6
+$??s
+miia
+)))aMMM
+s`NN
+`qRR
+kii	8!Yff&
+ i$_
+1Kk6@
+|6*>
+.LZZZ
+uz[[
+S1V4
+Xgg'kkkc{
+vNXI
+`5)nY
+iD '
+O~p3
+3T\}
+<9Fxi"
+T(>Z
+`1$j;
+53<AJD
+xQm~
+(F1J
+@y._<
+A x=2
+FAd%
+cwS]
+-[6	
+BJVc
+]<'=
+(W!i
+X]]-
+;::XVVV
+'!eo
+W^y%V
+\yelll
+:!66
+cG+c
+@)Y!l:u
+* mI
+>z?N
+sEW<
+B1!p
+soZm
+q<q<$
+>xNc4
+Eeeecjjj
+SVVVXSS
+,555P
+Gff&
+	`hYYY
+@Qqq
+d+..N
+E9'O
+XQjjj
+.//g
+'fee%
+TWW3
+8p [
+jU@J
+;9s>Kt
+njjb
+reZ[[
+}322
+o666
+7FEE5GEE
+dBNN
+jP(7
+*`4@
+c:$o
+^NQPwJ(
+d2)=
+'<sb
+uJt4+..
+_G|S
+\p'-
+L&DGG
+/-|1	E)
+9r$kkk
+ZZZXgg'
+2^uu
+)CW-B
+}JEE
+3r:	
+j<+X3}
+m"-C<Z
+IDAT7
+ef	P
+D*9M.
+I%%%
+3A[I
+BJKY
+qQDc@
+Ko,+
+'QT8Va	
+x2??
+$66v
+Y:)B"
+V[[;
+B|||
+I!`=
+@bb"
+ 555
+H'%!E
+:,;;
+ONtQ
+r	?A
+Hz9"
+*[t@=N
+8ZZZ~
+YOr&QP
+mmmhkk
+@||<*++
+LRzFM
+~.	*
+/^lOMMu
+@2c,
+ill,b
+'&&:
+AtttXZZZlK
+L&Sbccc
+"FEE
+b999
+v|||
+[[[Y[[
+hkkc#G
+a6wO
+4`-+
+[6YW
+t?_a
+All,bbb
+lFBB
+>|84
+.?+//GZZ
+	\7E
+|;0QX
+M0%%%b
+cMMMl
+HAY"1
+mHz_
+;Uk8"
+yI"Q
+`_TT
+E~PVV
+FaSN>.
+n*c 9
+CKv@
+*fZZ
+H`mk
+@ee%
+@BSk
+9|5k\
+"b"	
+ZZZXee%7
+@:_}v
++--e
+%,55
+ 9Y%
+ddy4	&?
+J:`^
+ul FO
+yv2=
+6Q{4
+E5]CH
+IEND
+IHDR
+sRGB
+bKGD
+	pHYs
+tIME
+IDATx
+T c!d
+h Zv
+A#"3#
+'=>'
+s<2b
+%&0!:?
++?`z
+GFnyj
+E'2v&
+8F+y
+yD+x
+=?N-B
+fx>qr
+[Wxb
+@I	0S
+2^=?
+;)zl
+T]88
+yzsO
+_`8S`
+&fDQ
+^vxs
+h?_~
+l42~_>
+z0**/
+D:'4
+x9E_
+}Zx'
+0QO-
+.8C`
+lx\Sy
+?opD>#
+KlD\
+p?;7
++xLea!U
+nc m|N3
+@DM]6
+Xp"^y
+s$K@
+R;k\
+ F5k
+yv^(
+IIpF\cy
+&"L9	
+e=^VI
+'aq\
+TB	r
+0,a8Ak
+AD1I
+@"\-z
+l4ve
+"	RJ
+ (1|k
+x)0~
+XXca
+q8V8
+Dag)
+7/	>We
+i1<K
+TA$*HC<
+^e)6
+\	lk
+?(=X
+"HAPJaw
+4hwG
+x'^h\}p@
+Ot*e]E
+A(	"O
+=R/<
+/V	jc
+%?	)
+j@ilt]
+F Hr4`)
+&+()
+48M!$
+FRhh
+S7=@
+nw}:N
+\sk]
+\'8K
+1 )co5+:2
+qggIF
+"O<@
+PJ K
+a}e%
+m)@7x2
+x<zM_]
++;G$
+Ba_j(
+HuAb
+@=-eXAx$
+IDATKA x
+/9b6
+WB@	`
+Cs,A
+,xHp
+C;Zl
+t_mk
+1n_4
+o-L0
+yG#D
+v4\C
+)%R%
+a*3%
+JBRXZ
+\	dR
+uV~#
+6o<48
+Nd/m
+w||m
+Tv2d
+elRG
+Ow|	
+whCt1
+k}*%
+A8K%^
+:8A@
+hP@/
+y*!	
+&GYW
+|45G
+0M8<G
+f{Dk
+-5r)
+hBU[l
+=FX[d
+&9+P
+Xe8_+Xf
+CIS|
+Kmql-
+ips!CV
+=4pU&F]7
+SXv%9
+h4"1
+!	Bzy
+-[4U
+y*qu'
+tM;=
+|q~F
+6a O>
+kx:K
+{M{F
+5cwh
+*EQ8
+XBd	
+^M74t
+j5(tQ
+sTWw
+pcwd$OfI
+ZG!!
+P"AQ(
+#'ga!
+gom\
+qIpRM
+z{tc
+G3%m
+n`G<
+4%"l
+865v
+f{Dyu
+q$s.
+oR<_'
+`%mvG4
+ MQ75
+Jq}_@
+M-ZZ
+6b;&
+#ekpWiw
+}UaW
+Y%H|
+thHW
+j"M2
+RIxQ(
+kvz}]
+o'Bh
+~_BI7
+$e .
+vww8
+77%Zm{
+;/L1Zh
+{<;_a
+Xo.P
+\!_m
+6`~/
+*O<[
+N$$	
+^<3s
+_0~3
+HpYm
+3zl@
+:qrc
+IDAT
+LRDw
+^e A
+%8_'Xe
+h-pWk
+	XcPn
++lV)V
+DP=@
+FC_j
+!pJp
+!Z	y
+dJrX
+xlx8A
+@c,jc
+#HA8}
+@^t#SX'
+W+$Y
+wJE 1
+qyV Id
+iw>F
+r?td
+60VA	
+n%%%
+<Q)6
+S~G[7
+rn~x
+24Ze
+P?r{
+K<Q&
+:S(+
+5P"A
+V~`~XhT
+"QA)$*D
+<VLC'GF
+xvc^
+Mcbj{
+ZWsK
+thHD
+/8DtQ,-
+EoJ"
+[yy[
+'G3~>
+':wa
+MB\/
+;|{c
+~pJi4
+OkO.(
+$Qnx
+PkC^
+8	x4
+vpw_
+LKNG!
+BE^k
+f>	)
+=T!Q0B
+P*"4
+x>azz
+8A)w#
+[+cX
+.>M 
+=JBN
+7y?T
+?DZYqZ
+^]xYz
+H'Hy
+uVcmDV
+H$u^
+^n+.
+)kKZ@Q
+IY,f
+!U3I
+")y4	9J
+LcI+
+)52	8=
+.5/7
+,a Y
+U,7%I4A
+f"-]
+6[k<
+rumz
+atWVj*m
+N(kC
+*$P!u
+*'+4
+6YI][
+x,>or?
+iE^kJ
+$+toSn}
+W[6i
+d[jJm
+	O]h
+n2 a
+0	gq
+emxu
+Y	v&
+\x+K+<
+a]8;
+%"wCc
+m3MY
+rj]R
+z`^)
+[ky4
+Y!(JMY9vb
+@(GO
+mIZh
+UZQT
+6TuEY
+D!ON
+IDAT$
+~83p
+hSS7'yYW
+W^VX!
+&dSh
+b&I@
+rYPU
+yxa)4z
+X*AYV
+$N\|
+(`<r2g
+cr.W
+APKi,
+V0Nbf
+deMYT
+iw;(
+MEmk7
+5eVPe9:/
+("YL	T
+ZkYW
+O/3>
+tMmM
+&\m*6
+@m.M7
+()x:
+_^f|u
+\'lN4
+#By"
+3Vh3b]
+k6YE
+a;V$
+kHa-Q
+Wo(W
+H%Q2`1
+|CQU
+4vlR
+TYA]
+8>	+
+U*-k
+lL?E=
+GqnK
+1ge=
+eOvjs
+:qYU
+9:sQ,*	
+2=	g
+Sx;0
+3	%?>
+'G<?
+!om'
+v.3=
+Nm-O&
+go2X
+>_bm
+`-Eez
+I_m+.
+?y:s
++*CQ
+E{e3B
+N+^_f
+F(uW
+/6<=
+.DC)
+wH&J1	
+WVEC
+e0Hsb
+w]yo
+L#VEM
+,NOY>9c
+;L:$
+lW(G
+1.Lv
+"RL'	g
+_-3^~
+b[Tl
+DII(
+OZi.
+;xtC
+jK4M
+=C*c
+_u|	
+/]7@
+EoUG
+N)6):+
+'r/1
+GJM^k
+k6E5
+OuQRm3
+4ri$
+htP;
+,5?<qRQc
+fPM.b
+x;%}
+GO[z
+hQv o
+.ym8
+EJ]V
+~k-"P
+6TF7
+zS_/[ 
+=/5?
+j3%{rF
+7N*I
+G<kY
+p>MHB
+%%H!
+vlYW
+vw=l,
+D	NF
+Og1r
+Ov)%
+;/>1h
+*cUj~|6qN
+/b^_gL
+F l^
+IDAT
+,ol5
+a4JXLF
+Dq5%~
+&<~t
+w/7LB
+fS8%
+Yz-=
+'aHQm
+'!RJ
+iFv~5
+?~ g
+'sB)
+z<f|
+UHGT
+jA%!
+g#Nb
+$	x|
+?<f{~
+mK5=;
+>Ixy
+-5e6	
+THm%
+E,yt4f:
+qKjcx
+vr`o
+4R,bE
+pHYH
+(V<=
+M^R{'u[v[,
+'N<dw
+7^cD_D7
+-/7%
+Ht]7{y
+q4%/\I_ay
+(byr
+XxQZ
+YYRV
+ssRR
+dsuM0
+4-HK
+,	8NBf
+@PhK
+~k,WE
+rsX&
+BPo2
+[/7-
+r^?b
+QUQss
+innn
+_yP>
+FS+C
+R1K#
+88[0!pV]
+3>9"P
+P(MU+
+Sl<H'
+m1Z9
+@T,n
+GLSg
+n4y*w
+.SZUz 
+7G9O&I'
+@K!l
+s4"	i
+2lJE
+ZKQ)6
+gM%^
+t4ec
+i>C0p
+exqU
+$&O#
+V 6$
+sx6N
+nnh6
+44mKE~
+-yv<
+vJ,BB
+oL$c
+kE*eX
+^G2"=
+&DIL
+	\{,
+gC8&
+QoKgz
+$"K"
+*K~x
+R	kt
+XhUt
+eNM:
+8%IR
+G9Y"
+aS)&y<
+KNG1I
+,\ik
+]R]/
+F)OOf
+QEE~8
+HF`-q$
+$!Jcd
+O&HoM~2J
+{nHv
+EMQi.nJ
+Us}vFy
+-<)c9
+$Ff)
+a-E]
+`v<g
+IDAT
+,__z
+\'=;
+ghk)
+%W/^
+5Jw7
+(OI}
+fQ(^_m(
+|	@ 
+%$~t
+jVEEQ6
+Fh/7
+	nym
+p~Sr
+4&?=
+u~v4b:
+4*".R
+RIfID
+M1K$
+v6r)
+4AzS
+W6im
+kc'R
+p?s+
+E|y8
+tth]
+)Hfc
+[~];
+PEE}
+%JbF
+X7,7
+5jU>XS
+NCaH
+ri$x6M8
+\55W
+Iv5Jw~
+uFIr7e
+Kl9%	!
+~zP?
+~<8`=
+(Mqv
+U4fK
+vUsu[r
+9f'Sf-
+yC[k)
+x:Nw
+xq[Sz
+eRv4%
+Ns^)
+EUS^-(
+<ct8'
+_X0[
+Tk6e
+V%/^/
+j(^^v
+pw#L
+2=:$
+8J99
+>]I9
+Q$;9r
+k7DQD~:'=
+ZZRP{{
+QL"Ew
+j:O=
+EFQ'
+XW,n
+]6Dy
+q?~t
+X2Jc
+RpqS`
+eEYi
+QL$@
+zC]V
+cNGI_S[
+fsuK
+$aU+6
+:'`oX
+#H8*q
+:-q	
+k;s0
+v2[J
+	/Y&
+bEqyK
+r]3I$
+%|>I
+p8M9
+R)MY
+%w[j
+hXWb
+,kMQ:Y
+(VvM
+lJE+
+P+Cm
+8;1eh
+3zvL
+}3J_c
+yIDAT
+5q,9
+yVMAU
+~YzM~
+}tjJv8
+6(xf^}
+@d4,!,h
+/g7\
+Ro*L
+EqqCqy
+p:b>J
+,Y&1Q
+@Wkt
+KQ\}
+s+|-
+o~!#
+FaTmUy+
+/p	,
+u:{N
+IEND
+tex/UI/logo.png
+tex/UI/font.png
+%02X-%02X-%02X-%02X-%02X-%02X-%02X-%02X
+.\List.cpp
+@listen()
+bind()
+network.port
+network.local_only
+Network: setsockopt failed
+Network: Error %s (%d)
+socket()
+Socket Connected
+Socket Closed
+Socket Closing
+var http = { "request" : 
+HTTP/1.0 200 OK
+Server: %s Embedded Server
+Content-Length: %d
+Morphyre
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1><p>The requested URL %s was not found on this server.</p></body></html>
+NETWORK ERROR : FILE %s NOT FOUND
+text %s
+binary %s
+.jsp
+.htm
+.html
+sceneimg/
+thumbnails/
+http
+/index.html
+NETWORK ERROR - service()>>send();
+shaders/fSimple.glsl
+shaders/vSimple.glsl
+shaders/fTexColor.glsl
+__OSD__
+?invalid vector<T> subscript
+osFileLoad: Unable to read entire file! %d vs. %d in '%s'
+osFileLoad: Unable to open file! '%s'
+Cannot stat file! '%s'
+Saving screenshot %d to %s
+%sscreenshot%08d.%s
+%sscreenshot%04d.%s
+RENDERLIST : %s
+RENDERLIST : RANDOM SCENE = %s
+scene
+RANDOMSCENE
+SoundIn failed - replacing with Fake sound
+                     Use 'sox -V MyMusic.mp3.wav -r 44100 -w -c 2 -s data.raw' to translate
+                     Use 'lame --decode MyMusic.mp3' to Decode MP3
+  -soundfile fn    : Get sound from a Raw, 44100hz, 2ch, 16 bit source file.
+  -bpm             : Fake sound BPM, or 0 for no sound
+  -fakesound       : Fake sound source used
+  -device          : Enter device mode (not plugin mode)
+  -nosettings      : Don't load or save settings.js
+  -nonet           : No Network server
+  -nojs            : No JavaScript files loaded
+  -noosd           : No OSD displayed
+  -js code         : Execute the given javascript code, after settings.js and other javascript files
+  -fs              : Create window fullscreen
+                     being rendered at -  doesn't actually clamp FPS
+  -fps #           : Set number of frames per second to tell frames they're
+  -size # #        : Pixels width and height of screen
+  -wait #          : Number of frames to take before starting screenshots
+                     -screenshots 1000 -fps 30 screenshotsync 0.5 would render at 15fps
+                     Also enables network access for screenshots (default: as fast as possible)
+  -screenshotsync #: Try and produce screenshots at the fps rate specified with -fps * screenshotSync
+  -rawout filename : Output Raw RGBA image data to the given file when in -screenshots mode
+  -screenshotfmt png|tga
+                   : Type of image file to output for screenshots
+  -random          : By default, screenshots are pseudo-random. This makes them random
+  -screenshots #   : Number of screenshots to make
+  -renderlist "sceneid,sceneid,sceneid"
+                   : Set the initial contents of the render list
+                     'RANDOMSCENE' may be used to randomly choose a scene
+  -id sceneid      : Load only the scene with the given id
+  -scene sceneid   : Load only the scene with the given id
+  -xml filename    : Load only the given scene XML filename
+  -help/--help     : Show this
+R5 Command-line options
+--help
+-help
+-soundfile expects an argument of the sound file
+-soundfile
+-bpm expects a numeric argument
+-bpm
+-fakesound
+-device
+-nosettings
+-noupdater
+-nonet
+-nojs
+-noosd
+-fps expects a numeric argument
+-fps
+-size expects 2 numeric arguments
+-size
+-wait expects a numeric argument
+-wait
+-rawout expects a file name
+-rawout
+-screenshotfmt expects a file extension
+-screenshotfmt
+-screenshotsync expects a numeric argument
+-screenshotsync
+-random
+-screenshots expects a numeric argument
+-screenshots
+-renderlist expects an argument of the scene ids to render
+-renderlist
+-id expects an argument of the scene's id
+-scene expects an argument of the scene id
+-scene
+-xml expects an argument of the scene xml file
+-xml
+Unknown GLSL uniform '%s'
+.\renderUtils_GL.cpp
+VBOs enabled but not supported by the system
+gl.use_vbo
+CVertexBuffer: Locked VB Being destroyed!
+CVertexBuffer::getPtr called even though we didn't get any memory
+Rendering outside bounds of vertex buffer rendering %d..%d, buffer is 0..%d
+Unknown Rendering format : %d
+vbRender with no shader bound!
+Renderable Texture %d x %d
+OpenGL Error %s at %s:%d
+Unknown id in glibGetBlendType(%d)
+Unknown id in glibWrapBlendType(%d)
+CTextureInfos::remove - texture not used
+CTextureInfos::getTarget Texture ID %d not found
+CTextureInfos::getGLid Texture ID %d not found
+Unknown Vertex Buffer %d
+Attempting to destroy Vertex Buffer that was locked
+Attempting to lock Vertex Buffer that was already locked
+Attempting to unlock Vertex Buffer that wasn't locked
+Attempting to render locked Vertex Buffer
+%s: Unknown target %d!
+texBind
+Trying to bind texture unit %d, only %d units available on card
+no renderable texture number %d found
+Unknown id in glSetInt(%d, %d)
+glSetInt(_GL_TEXTURE_WRAP) - No active texture!
+Unknown flag %d for GL_CULL_FACE in glSetInt
+Unknown id in glGetInt(%d)
+map/set<T> too long
+invalid map/set<T> iterator
+Program #%d not found
+Could not find currently bound program #%d
+Found texture unit named '%s'
+sampler
+InfoLog: %s
+GLSL shader compile failed (%s)
+Grabbing texture units from source failed
+Cannot open shader file! '%s'
+loading shader '%s'
+Couldn't find GLSL texture unit uniform location for %s
+GLSL shader link failed
+Freeing shader (%s, %s) as too old
+gl.shader_life
+Invalid arguments %dx%d to texRenderBegin
+Re-using shader %d (%s, %s)
+Shader #%d not found
+Shader destroyed too many times
+rt: width %d height %d
+renderUtilsKill: renderTextureStack not empty (%u)
+freeing shader: %s %s
+Shader was in use when we quit: %s %s
+renderUtilsKill: vertexBuffers not empty (%d)
+vb: format %d elems %d
+CtexRenderEnd: Render texture stack is EMPTY
+type
+Data
+favourites
+Styles
+js://
+file://
+xml://
+Inputs
+announce
+overlay
+fade
+Type
+V mouseEvent(I,I,I)
+V touchEvent(I,F,F,F,F,F,F,F,F)
+V keyEvent(I)
+.\Scene.cpp
+Filename
+[%s] Automatically freeing vertex buffer
+[%s] Automatically freeing shader
+[%s] Automatically freeing renderable texture
+VM Error in %s %s, stack trace :
+[none]
+VM timed out in %s::%s after %d ms
+[resumed]
+checkedExecute("%s"): vm==0
+V kill()
+V step()
+CScene::visStep in uninitialised scene '%s'
+V render()
+CScene::visRender in uninitialised scene '%s'
+?[linking]
+Code %s, %d ops
+File '%s' couldn't be loaded!
+VM already loaded!
+Deferring initialization until next frame - took too long!
+V init()
+millis
+JS Error: %s in %s
+CScript::executeFile('%s')
+.\Script.cpp
+sceneId
+theme
+Unable to find render scene %d
+value
+text
+JS: %s
+screenshot%04d.png
+monitor
+border
+seed
+Loading settings.js
+Saving settings.js
+js fileLoad - path '%s' must have no slashes or .. in it'
+js fileLoad - file '%s' does not exist'
+js fileLoad '%s'
+filename
+xml_file
+finished
+keyName
+sceneNum
+scheme_id
+SchemeId
+scene_id
+SceneId
+Loading archive %s failed
+.xml
+Archive %s not found loaded
+function fileLoad(filename)
+function setSoundBPM(bpm)
+function saveSettings()
+function loadSettings()
+function crc(str, seed)
+function Thread.sleep(millis)
+function getVideoDevices()
+function setWindowPosition(x,y,width,height,border)
+function getMonitorPosition(monitor)
+function restartUpdater()
+function getTweak(num)
+function setTweak(num,val)
+function compareVersion(a,b)
+function isRegisteredExtra()
+function isRegisteredNormal()
+function isRegistered()
+function disconnect()
+function exit()
+function createThumbnail(sceneId)
+function screenshot()
+function printOSD(text)
+function print(text)
+function renderSceneGet(idx, key)
+function renderSceneSet(idx, key, value)
+function renderSceneFind(id)
+function renderSceneAt(idx)
+function renderScenes()
+function renderSceneRemoveAll()
+function renderSceneRemove(id)
+function renderSceneInsert(id, pos)
+function renderScenesInitialised()
+function renderSceneInitialise(id)
+function removeScene(sceneId)
+function loadScenes(xml)
+function removeArchive(filename)
+function addArchive(filename)
+function reloadXML(filename)
+function reloadVisible()
+function getRandomScene(type, theme)
+function findSceneId(sceneId)
+function getScene(sceneNum)
+function getSceneInfo(sceneNum, keyName)
+function getScenes()
+var settings = {};
+CSettings - loading %s
+settings.js
+settings.
+frames
+time
+scenes
+settings
+messages
+var settings = 
+</Scenes>
+<Scene id="
+" time="
+" frames="
+<Scenes>
+</Messages>
+<Message>
+</Message>
+count
+<Messages>
+Unable to open sound file '%s'
+Couldn't insert wave buffer into Queue
+WaveIn Started
+Couldn't start waveform input
+Failed to open waveform input device
+Failed to open waveform input device - '%s'
+Closed Wave Input
+Couldn't close wave device
+Couldn't reset wave device
+Couldn't stop wave device input
+;33s?
+#;.\SoundAnalyser.cpp
+;fff?CTextureCacheTexture::loadToImg done '%s'
+can't load image '%s'
+CTextureCacheTexture::loadToImg start '%s'
+CTextureCacheTexture::loadToGL done '%s'
+CTextureCache::timed out waiting for Texture ID %d to load
+CTextureCache::ensureTextureLoaded texture ID %d not found
+Texture '%s' %d x %d x %d
+Unknown Texture ID %d
+CTextureCache started
+CTextureCache: Error launching worker thread!
+Starting CTextureCache thread
+USERGEN[%d]
+Image still allocated for '%s'
+CTextureCache: Freeing '%s' as unused
+gl.texture_life
+CTextureCache: Scene %s is finished with texture %s
+CTextureCache: Unable to find texture %d to remove
+CTextureCache: Freeing '%s' as over %d secs since used
+CTextureCache finished
+CTextureCache thread didn't stop in time
+Waiting for CTextureCache thread to finish
+CTextureCache: Loading texture '%s'
+CTextureCache: Reusing '%s'
+CTextureCache: Creating %stexture (USERGEN %d,%d,%d)
+CTextureCache: Adding scene-generated texture '%d'
+CTextureCache: Scene %s did not automatically free texture %s
+\x%02X
+undefined
+null
+false
+true
+return
+function
+continue
+break
+while
+else
+(line: %d, col: %d)
+STRING 
+INTEGER 
+DOUBLE 
+NATIVE 
+ARRAY 
+OBJECT 
+FUNCTION 
+prototype
+%s'%s' = '%s' %s
+OMFG, we have unreffed too far!
+STRING
+FLOAT
+ not supported on the Double datatype
+ not supported on the Int datatype
+ not supported on the string datatype
+ not supported on the Object datatype
+ not supported on the Array datatype
+Operation 
+function (
+Got 
+ expected 
+ at 
+Object
+Array
+String
+ from 
+this
+' to be a function
+Expecting '
+%s is not a valid class name
+Functions not defined at statement-level are not meant to have a name
+length
+Trying to assign to an un-named type
+Functions defined at statement-level are meant to have a name
+RETURN statement, but not in a function.
+FOR Loop exceeded %d iterations at %s
+LOOP_ERROR
+WHILE Loop exceeded %d iterations at %s
+Error 
+?max
+search
+separator
+char
+jsCode
+function Array.join(separator)
+function Array.remove(obj)
+function Array.contains(obj)
+function JSON.stringify(obj, replacer)
+function Integer.valueOf(str)
+function Integer.parseInt(str)
+function String.split(separator)
+function String.fromCharCode(char)
+function String.charCodeAt(pos)
+function String.charAt(pos)
+function String.substring(lo,hi)
+function String.indexOf(search)
+function charToInt(ch)
+function Math.randInt(min, max)
+function Math.rand()
+function Object.clone()
+function Object.dump()
+function trace()
+function eval(jsCode)
+function exec(jsCode)
+<!--%s-->
+    
+<%s>
+&#x%02X;
+</%s>
+%s='%s'
+%s="%s"
+<![CDATA[%s]]>
+standalone="
+standalone="%s" 
+encoding="
+encoding="%s" 
+version="
+version="%s" 
+<?xml 
+<![CDATA[
+<!--
+Error when TiXmlDocument added to document, because TiXmlDocument can only be at the root.
+Error parsing CDATA.
+Error null (0) or unexpected EOF found in input stream.
+Error document empty.
+Error parsing Declaration.
+Error parsing Comment.
+Error parsing Unknown.
+Error reading end tag.
+Error: empty tag.
+Error reading Attributes.
+Error reading Element value.
+Failed to read Element name
+Error parsing Element.
+Memory allocation failed.
+Failed to open file
+Error
+No error
+&apos;
+&quot;
+&gt;
+&lt;
+&amp;
+<?xml
+UTF8
+UTF-8
+standalone
+encoding
+version
+Size
+Replaces
+Version %s too high
+1.67
+Version
+Update file instructed us to download non-archive file '%s'
+Package %s
+File
+CUpdater: Restart requested but not finished yet. Waiting...
+CUpdater: Restarted.
+Queueing %s for deletion
+if (onUpdaterDownloaded!=undefined) onUpdaterDownloaded();
+CUpdater: Queueing '%s' for deletion
+CUpdater: No archive %s found!!!
+CUpdater: All CUpdaterEntrys should now be downloaded - but %s isn't
+CUpdater: Downloaded archive %s doesn't have correct CRC (0x%08X vs 0x%08X)
+CUpdater: Downloaded archive %s isn't the right size (%d vs %d)
+CUpdater: UPDATER_GET_FILE_WAIT no entry!!
+CUpdater: UPDATER_GET_FILE %s
+CUpdater: Scanning finished.
+You will not be able to use Morphyre until you go online again.
+Morphyre will run %d more times in offline mode.
+updater.run_since_update
+Unable to connect to server...
+CUpdater: No <xml> tag found in update list
+run_since_update
+Message
+Messages
+JavaScript
+A new version (%s) of %s is available from www.morphyre.com!
+CUpdater: Update file instructed us to delete non-morpharch file '%s'
+CUpdater: Package '%s' already exists
+CUpdater: Package '%s' already exists but has the wrong CRC (0x%08X vs 0x%08X)
+OldPackage
+OldPackages
+CUpdater: Download Package: '%s' '%s'
+CUpdater: Package '%s' already exists but is the wrong size (%d vs %d)
+Package
+Packages
+CUpdater: Scanning update list...
+www.morphyre.com
+updatebeta/update.php
+BETA
+update/update.php
+</xml>
+</MorphArchs>
+<MorphArch size="
+</MorphArch>
+<MorphArchs>
+</Hardware>
+    <Extensions>
+</Extensions>
+    <Version>
+    <Renderer>
+</Renderer>
+    <Vendor>
+</Vendor>
+<Hardware>
+<DeviceUID>
+</DeviceUID>
+DEVICE_UID
+<JavaScript>
+</JavaScript>
+getUpdaterInfo()
+<OS>
+WINDOWS
+</OS>
+<Version>
+</Version>
+<xml>
+updater.http_timeout
+.mkv
+.mp4
+.ogv
+.flv
+.mov
+.mpg
+.avi
+.wmv
+log.txt
+ERR  : LAST LOG STRING HAD NO NEWLINE AT THE END
+%8d %s: %s
+!!! 
+OSD 
+ERR 
+warn
+Rewinding...
+CVideoPlaybackCachedTexture: Creating at %d,%d
+CVideoPlaybackCachedTexture: Freeing at %d,%d
+Unable to Open Video file %s
+video.force_alpha
+video.force_loop
+video.force_audio
+alpha
+loop
+JS Error: %s
+var audio=0;var loop=0;
+Freeing video %s
+COM Initialisation for Video Playback failed!
+CVideoPlaybackCachedTexture: texture %d,%d is still used!
+CVideoPlaybackCachedTexture: Reusing %d,%d
+CVideoPlaybackCachedTexture: Add New %d,%d (%d total)
+Unknown Video BPP %d
+^Please see http://www.morphyre.com/Drivers for more information
+^Usually this is because you need to update your PC's graphics drivers.
+!UNABLE TO LOAD SCENES (SEE ABOVE)
+Floating-point texture capable
+GL_ARB_texture_float
+?Morphyre needs OpenGL's Framebuffer support to work
+GL_EXT_framebuffer_object
+?Morphyre needs OpenGL's GLSL support to work
+GL_ARB_shader_objects
+GL_ARB_fragment_shader
+GL_ARB_vertex_shader
+?Morphyre needs OpenGL's Multitexturing extension to work
+GL_ARB_multitexture
+GLEW Failed : %s
+Loading OpenGL Extensions...
+GL_EXTENSIONS = %s
+GL_VERSION = %s
+GL_RENDERER = %s
+GL_VENDOR = %s
+gl.float_texture
+gl.float_render_texture
+wglSwapIntervalEXT NOT FOUND
+Setting OpenGL Swap Interval to %d
+Enabling OpenGL swap_control_tear extension to allow soft FPS limiting
+_swap_control_tear
+zDV decode(*I,I)
+C:/Program Files/Morphyre/
+Ovector<bool> too long
+removeScene(%s) NOT FOUND
+Removing scene %s
+onFrameInitialiseScenes: Scene '%s' failed to initialise! Removing from renderInitialiseList.
+Cannot load XML file '%s'
+loadFromXML success '%s'
+Condition
+Scene ID %s is already loaded. Reloading...
+Scene
+SceneList
+ARCHIVE: %s NOT FOUND
+ARCHIVE: deleting %s
+ARCHIVE: removing from archive list
+ARCHIVE: removing %d scenes
+ARCHIVE: We should remove %s, checking for XMLs
+Weight
+JS settings not found!
+loadFromXML '%s'
+[JS]
+loadFromAllXML '%s'
+if (onScenesLoaded!=undefined) onScenesLoaded();
+Scene '%s' not found in renderList
+Removing scene '%s' from renderList
+Initialisation done
+Initialising Network Access
+gl.vsync
+Unable to create OpenGL window
+window.fullscreen
+window.height
+window.width
+window.top
+window.left
+if (onInit!=undefined) onInit();
+!Please wait a few minutes for Morphyre to download some more, and then restart.
+!Unable to initialise JavaScript. This could be because some files are damaged.
+onInit();
+data/utils.js
+key.js
+base dir: %s
+current dir: %s
+%s Version %s [%s bit],  built %s
+Oct 25 2018
+MachineGuid
+SOFTWARE\Microsoft\Cryptography
+VERSION
+Trying to delete non-archive file %s!
+Deleting '%s'
+if (onKill!=undefined) onKill();
+CVisMain::buildRenderTree given an invalid tree
+Scene '%s' initialise failed, REMOVING from renderList
+CVisMain::buildRenderTree scene not initialised - doing it now
+Render Texture Stack mismatch - %d
+CVisMain::renderScenes: renderJobs is out of sync
+Scene '%s' initialise failed, not adding to renderList
+Scene '%s' already in the render list, insertRenderScene ignored.
+insertRenderScene: Scene '%s' not found!!
+Inserting scene '%s' into renderList at %d
+if (onFrame!=undefined) onFrame();
+realTimePass
+timePass
+L=vis.time_filter
+if (onMouseMove!=undefined) onMouseMove(%d, %d);
+if (%s!=undefined) %s(%d, %d, "%s");
+onMouseDown
+onMouseUp
+if (onKeyPress!=undefined) onKeyPress
+.\VisMain.cpp
+FLOATNEQ
+FLOATEQ
+FLOATLT
+FLOATGT
+FLOATLTE
+FLOATGTE
+FLOATDIV
+FLOATMUL
+FLOATSUB
+FLOATADD
+INTMULADD
+LITERALINCREMENT
+LITERALINTMULADD
+LITERALINTADD
+INTXOR
+INTOR
+INTAND
+INTNEQ
+INTEQ
+INTLT
+INTGT
+INTLTE
+INTGTE
+INTMOD
+INTDIV
+INTMUL
+INTSUB
+INTADD
+VECTOR3_INTERP4
+VECTOR3_INTERP2
+VECTOR2_INTERP4
+VECTOR2_INTERP2
+FLOAT_INTERP4
+FLOAT_INTERP2
+MATBILLBOARD
+MATLOOKAT
+MATIDENTITY
+MATROTATE
+MATSCALE
+MATTRANSLATE
+MATMUL
+NORMAL_TRANSFORM
+VECTOR_TRANSFORM
+VECTOR_NORM
+VECTOR_MAG
+VECTOR_DOT3
+VECTOR_CROSS
+VECTOR_MUL
+VECTOR_SUB
+VECTOR_ADD
+POP_MULTIPLE_RETURN
+COPYVAR_LITERAL_INTLT_JZ
+RETURN
+NATIVE
+CALL
+LITERALF
+SWAP
+POP_MULTIPLE
+PUSH_MULTIPLE
+LITERAL_CHAR
+LITERAL
+ITOF
+FTOI
+SSHR
+USHR
+MEMCPY
+ASSIGN_MULTIPLE
+ASSIGNPOP
+ASSIGN
+DEREF_MULTIPLE
+DEREF_OFFSET
+DEREF
+COPYVAR
+REFVAR
+VERSIONCHECK
+UUID
+SETHEAPSIZE
+FINDNATIVE
+STOREFUNC
+No native function for '%s'
+CVMExec: VM Base Size %d
+CVMExec: Memory manager already allocated
+vmalloc failed
+vfree failed
+vcheck failed
+  Return stack:
+  More than 
+ items in the stack...
+  0x%08x
+  0x%08x - called from %d
+Function string '%s' to too long!
+Function '%s' added as %d
+Op %d unimplemented
+Call to %s caused an error at %d
+Invalid native function call (%d)
+Max levels of recursion (%d) reached
+VM_MEMCPY: Out of bounds memcpy(0x%08X, 0x%08X, %d) at op %d
+VM_ASSIGN: Out of bounds 0x%08X at op %d
+Code from wrong Morphyre version. Is 0x%08X, expecting 0x%08x
+Breaking execution because too long (%dms)
+VM_CHECK_MEMORY_AREA: Out of bounds 0x%08X at op %d
+Stack pointer out of range at %5d:%16s 0x%08x
+VM: Trying to start new function while we'd stopped execution on another function
+VM: Trying to resume when we didn't have anything *to* resume
+No function '%s'
+Code pointer for function '%s' is out of bounds (%d)
+executeFunction: Trying to execute '%s' but we have no code loaded
+Searching for '%s'
+Trying to start %s while we'd stopped execution on another function
+vma_executeArgs: Failure after previous parse was ok
+vma_executeArgs: Args format not understood at char %d, '%s'
+vma_executeArgs: No Opening bracket found in %s
+vmsRemove: VM not found
+%d VMs still unfreed
+Memory address outside the VM's range
+Final block guard broken %s
+Area size > memory size %s
+Start block guard broken %s
+Misaligned memory area %d at 0x%08X (expected 0x%08X) %s
+at op %d
+CVMMemMgr::vfree Misaligned next memory area
+CVMMemMgr::vfree Misaligned previous memory area
+CVMMemMgr::vfree Final block guard broken
+CVMMemMgr::vfree Start block guard broken
+CVMMemMgr::vfree area passed to free is not recognized
+CVMMemMgr: Reallocation failed.
+CVMMemMgr: Reallocating VM Storage to %d words
+CVMMemMgr::CVMMemMgr MALLOC RETURNED 0 for %d bytes!
+VM ASSERTION FAILED at op %d
+VM PRINT: '%s' %f
+VM PRINT: '%s' %f,%f,%f
+File Size Request '%s'
+Unable to load '%s'
+Read of '%s' failed. %d bytes requested (at offset %d), file only %d long
+File Read '%s' starting %d, %d bytes
+Unknown id in visGetFloatv(%d, ...)
+Unknown id in vmnVisSetFloat(id=%d, val=%d)
+Unknown id in visSetInt(id=%d, val=%d)
+Unknown id in visGetInt(%d)
+BNaN Value created in visGetFloat(%d)
+Unknown id in visGetFloat(%d)
+I isRegisteredExtra()
+I isRegisteredNormal()
+I isRegistered()
+F cubicInterpFloat(F,F,F,F,F)
+V qSort(*I,*F,I)
+V mbLookupDestroy(*MetaBallLookup)
+V mbLookupCreate(*MetaBallLookup,I)
+V mbDisc(*MetaBallVolume,*Vector3,I,F,I)
+V mbLookupBall(*MetaBallVolume,*MetaBallLookup,*Vector3,F,I)
+V mbBall(*MetaBallVolume,*Vector3,F,I)
+I mbValue(*MetaBallVolume,*Vector3)
+I mbTriangulateN3V3(*MetaBallVolume,*N3V3,I)
+I mbTriangleCount(*MetaBallVolume)
+V mbClear(*MetaBallVolume,I)
+V glSetInt(I,I)
+I glGetInt(I)
+V glClear(F,F,F,F,I)
+I visGetRenderedTexture()
+V visRenderChildToTexture(I,F,I,I)
+V visRenderChildToScreen(I,F)
+V visSetInt(I,I)
+I visGetInt(I)
+V visSetFloat(I,F)
+V visGetFloatv(I,*F)
+F visGetFloat(I)
+V sumViewport(*F,I,I)
+V sumViewport(*F)
+V shaderDestroy(I)
+V shaderUniform4(*I,F,F,F,F)
+V shaderUniform3(*I,F,F,F)
+V shaderUniform2(*I,F,F)
+V shaderUniform1(*I,F)
+V shaderBind(I)
+I shaderLoad(*I,*I)
+V texRenderFinished(I)
+I texRenderEnd()
+V texRenderBegin(I,I,I)
+V texRenderBegin(I,I)
+V texDestroy(I)
+V texBind(I,I)
+I texFromFloatArray(I,I,I,*F)
+I texFromFloatArray(I,I,*F)
+I texFromArray(I,I,*I)
+I texLoad(*I)
+V free(*V)
+*V malloc(I)
+I randint(I,I)
+F rand()
+F pow(F,F)
+F atan2(F,F)
+F atan(F)
+F tan(F)
+F cos(F)
+F sin(F)
+V setMatrix(I,*F[16])
+V getMatrix(I,*F[16])
+V vbRender(I,I,I,I)
+V vbUnLock(I)
+*F vbLock(I)
+V vbDestroy(I)
+I vbCreate(I,I)
+V fileRead(*I,*V,I,I)
+I fileSize(*I)
+V jsExec(*I)
+V jsString(*I,I,*I)
+F jsFloat(*I)
+I jsInt(*I)
+V xmlString(*I,I,*I,*I)
+F xmlFloat(*I,F)
+I xmlInt(*I,I)
+V printv(*I,Vector3)
+V print(*I,F)
+V assert(I)
+incorrect length check
+incorrect data check
+invalid distance too far back
+invalid distance code
+invalid literal/length code
+invalid distances set
+invalid literal/lengths set
+invalid bit length repeat
+invalid code lengths set
+too many length or distance symbols
+invalid stored block lengths
+invalid block type
+header crc mismatch
+unknown header flags set
+invalid window size
+unknown compression method
+incorrect header check
+incompatible version
+buffer error
+insufficient memory
+data error
+stream error
+file error
+stream end
+need dictionary
+ inflate 1.2.3 Copyright 1995-2005 Mark Adler 
+ n;^
+Qkkbal
+i]Wb
+9a&g
+MGiI
+wn>Jj
+#.zf
++o*7
+Z* ,	
+H$6t
+52F*
+	#jT$
+^6o}
+[-&LMb#{'
+w+OQvr
+R1h58
+SKyu
+)\ZEo^m/
+ru&o
+i8P/
+?(3w
+H*0"ZOW
+{kHw
+)T`D
+!AxU
+l!;b	F
+:1X:
+y9*O
+kM`~
+Vc0a
+dQy/
+lDa>
+7~8A
+C-Yn
+gqr<
+$/o|
+f-=v
+mj>zjZ
+l6qnk
+IiGM>nw
+1A26b
+i91k
+ewh/?y
+*5KS
+6~_'
+F*.f
+1wsHp
+M8MF
+Pe6^
+#bML"
+`F(>
+vQO+t
+[h1R
+XsBI
+hPU3
+^oEZ_
+2%k_
+w3Xc
+/P8i
+OZw3(?
+Z"0*
+fP~V
+^GP~
+b;!l
+V_:X1:
+NJ2"v
+O*9y]
+fu`z
+/yQA
+&]|v
+Unknown zlib error
+zlib version error
+zlib memory error
+Incompatible libpng version in application and library
+Application  is  running with png.c from libpng-%.20s
+Application was compiled with png.h from libpng-%.20s
+1.0.6 or earlier
+The info struct allocated by application for reading is too small.
+The png struct allocated by the application for reading is too small.
+zlib version
+zlib memory
+Application uses deprecated png_read_init() and should be recompiled.
+Missing PLTE before IDAT
+Missing IHDR before IDAT
+PNG file corrupted by ASCII conversion
+Not a PNG file
+Ignoring extra png_read_update_info() call; row buffer not reallocated
+Decompression error
+Extra compressed data
+Not enough image data
+Invalid attempt to read row data
+Too many IDAT's found
+Image is too high to process with png_read_png()
+ 0@P`p
+!1AQaq
+"2BRbr
+#3CScs
+$4DTdt
+%5EUeu
+&6FVfv
+'7GWgw
+(8HXhx
+)9IYiy
+*:JZjz
++;K[k{
+,<L\l|
+-=M]m}
+.>N^n~
+/?O_o
+Too many bytes for PNG signature.
+Potential overflow in png_zalloc()
+Unknown freer parameter in png_data_freer.
+%d %s %d %02d:%02d:%02d +0000
+ libpng version 1.2.39 - August 13, 2009
+   Copyright (c) 1998-2009 Glenn Randers-Pehrson
+   Copyright (c) 1996-1997 Andreas Dilger
+   Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.
+ libpng version 1.2.39 - August 13, 2009
+Ignoring attempt to set cHRM RGB triangle with zero area
+Invalid cHRM blue point
+Invalid cHRM green point
+Invalid cHRM red point
+Invalid cHRM white point
+Ignoring attempt to set chromaticity value exceeding 21474.83
+Ignoring attempt to set negative chromaticity value
+Call to NULL read function
+Read Error
+same structure.  Resetting write_data_fn to NULL.
+It's an error to set both read_data_fn and write_data_fn in the 
+Writing zero-length unknown chunk
+MNG features are not allowed in a PNG datastream
+Unable to write international text
+Valid palette required for paletted images
+No IDATs written into file
+The info struct allocated by the application for writing is too small.
+The png struct allocated by the application for writing is too small.
+Application uses deprecated png_write_init() and should be recompiled.
+png_write_info was never called before png_write_row.
+zlib error
+Unknown custom filter method
+Can't add Paeth filter after starting
+Can't add Average filter after starting
+Can't add Up filter after starting
+Unknown row filter for method 0
+ @Unknown filter heuristic method
+Compression window is being reset to 512
+Only compression windows >= 256 supported by PNG
+Only compression windows <= 32k supported by PNG
+Only compression method 8 is supported by PNG
+@Setting gamma=0
+Limiting gamma to 21474.83
+@Setting negative gamma to zero
+Insufficient memory for hIST chunk data.
+Invalid palette size, hIST allocation skipped.
+Invalid filter method in IHDR
+Unknown filter method in IHDR
+Unknown compression method in IHDR
+Unknown interlace method in IHDR
+Invalid color type/bit depth combination in IHDR
+Invalid color type in IHDR
+Invalid bit depth in IHDR
+Width is too large for libpng to process pixels
+Invalid image size in IHDR
+image size exceeds user limits in IHDR
+Image width or height is zero in IHDR
+Insufficient memory for pCAL parameter.
+Insufficient memory for pCAL params.
+Insufficient memory for pCAL units.
+Insufficient memory for pCAL purpose.
+Invalid palette length
+>Insufficient memory to process iCCP profile.
+Insufficient memory to process iCCP chunk.
+Insufficient memory to store text
+iTXt chunk not supported.
+tRNS chunk has out-of-range samples for bit_depth
+Out of memory while processing sPLT chunk
+No memory for sPLT palettes.
+Out of memory while processing unknown chunk.
+Out of Memory!
+Overflow in png_memcpy_check.
+Overflow in png_memset_check.
+0123456789ABCDEFlibpng error: %s
+libpng error: %s, offset=%d
+libpng error no. %s: %s
+libpng warning: %s
+libpng warning no. %s: %s
+Error decoding compressed text
+PNG unsigned integer out of range.
+CRC error
+Unknown zTXt compression type %d
+Not enough memory for text.
+Incomplete compressed datastream in %s chunk
+Data error in compressed datastream in %s chunk
+Buffer error in compressed datastream in %s chunk
+Not enough memory to decompress chunk..
+Not enough memory to decompress chunk.
+Not enough memory to decompress chunk
+Invalid IHDR chunk
+Out of place IHDR
+Truncating incorrect info tRNS chunk length
+Truncating incorrect tRNS chunk length
+Invalid palette chunk
+Ignoring PLTE chunk in grayscale PNG
+Duplicate PLTE chunk
+Invalid PLTE after IDAT
+Missing IHDR before PLTE
+Incorrect IEND chunk length
+No image in file
+gamma = (%d/100000)
+Ignoring incorrect gAMA value when sRGB is also present
+Ignoring gAMA chunk with gamma=0
+Incorrect gAMA chunk length
+Duplicate gAMA chunk
+Out of place gAMA chunk
+Invalid gAMA after IDAT
+Missing IHDR before gAMA
+Incorrect sBIT chunk length
+Duplicate sBIT chunk
+Out of place sBIT chunk
+Invalid sBIT after IDAT
+Missing IHDR before sBIT
+gx=%f, gy=%f, bx=%f, by=%f
+wx=%f, wy=%f, rx=%f, ry=%f
+Ignoring incorrect cHRM value when sRGB is also present
+Incorrect cHRM chunk length
+Duplicate cHRM chunk
+Missing PLTE before cHRM
+Invalid cHRM after IDAT
+Missing IHDR before cHRM
+incorrect gamma=(%d/100000)
+Unknown sRGB intent
+Incorrect sRGB chunk length
+Duplicate sRGB chunk
+Out of place sRGB chunk
+Invalid sRGB after IDAT
+Missing IHDR before sRGB
+Ignoring truncated iCCP profile.
+Profile size field missing from iCCP chunk
+Ignoring nonzero compression type in iCCP chunk
+Malformed iCCP chunk
+Duplicate iCCP chunk
+Out of place iCCP chunk
+Invalid iCCP after IDAT
+Missing IHDR before iCCP
+sPLT chunk requires too much memory
+sPLT chunk too long
+sPLT chunk has bad length
+malformed sPLT chunk
+Invalid sPLT after IDAT
+Missing IHDR before sPLT
+tRNS chunk not allowed with alpha channel
+Zero length tRNS chunk
+Missing PLTE before tRNS
+Incorrect tRNS chunk length
+Duplicate tRNS chunk
+Invalid tRNS after IDAT
+Missing IHDR before tRNS
+Incorrect bKGD chunk index value
+Incorrect bKGD chunk length
+Duplicate bKGD chunk
+Missing PLTE before bKGD
+Invalid bKGD after IDAT
+Missing IHDR before bKGD
+Incorrect hIST chunk length
+Duplicate hIST chunk
+Missing PLTE before hIST
+Invalid hIST after IDAT
+Missing IHDR before hIST
+Incorrect pHYs chunk length
+Duplicate pHYs chunk
+Invalid pHYs after IDAT
+Missing IHDR before pHYs
+Incorrect oFFs chunk length
+Duplicate oFFs chunk
+Invalid oFFs after IDAT
+Missing IHDR before oFFs
+No memory for pCAL params.
+Unrecognized equation type for pCAL chunk
+Invalid pCAL parameters for equation type
+Invalid pCAL data
+No memory for pCAL purpose.
+Duplicate pCAL chunk
+Invalid pCAL after IDAT
+Missing IHDR before pCAL
+Invalid sCAL data
+malformed height string in sCAL chunk
+Truncated sCAL chunk
+malformed width string in sCAL chunk
+Out of memory while processing sCAL chunk
+Duplicate sCAL chunk
+Invalid sCAL after IDAT
+Missing IHDR before sCAL
+Incorrect tIME chunk length
+Duplicate tIME chunk
+Out of place tIME chunk
+Insufficient memory to process text chunk.
+Not enough memory to process text chunk.
+No memory to process text chunk.
+Missing IHDR before tEXt
+Insufficient memory to store zTXt chunk.
+Not enough memory to process zTXt chunk.
+Unknown compression type in zTXt chunk
+Truncated zTXt chunk
+Out of memory processing zTXt chunk.
+Missing IHDR before zTXt
+error in user chunk
+unknown critical chunk
+invalid chunk type
+Ignoring bad adaptive filter type
+Extra compression data
+Extra compressed data.
+Decompression Error
+Row has too many bytes to allocate in memory.
+Can't discard critical data on CRC error.
+Application must supply a known background gamma
+?ignoring out of range rgb_to_gray coefficients
+o@png_do_dither returned rowbytes=0
+png_do_rgb_to_gray found nongray pixel
+Uninitialized row
+NULL row buffer for row %ld, pass %d
+>Width too large for libpng to process image data.
+Invalid image height
+Invalid image width
+Invalid color type
+Invalid bit depth
+zlib failed to initialize compressor
+zlib failed to initialize compressor -- mem error
+zlib failed to initialize compressor -- stream error
+zlib failed to initialize compressor -- version error
+Invalid interlace type specified
+Invalid filter type specified
+Invalid compression type specified
+Invalid image color type specified
+Invalid bit depth for RGBA image
+Invalid bit depth for grayscale+alpha image
+Invalid bit depth for paletted image
+Invalid bit depth for RGB image
+Invalid bit depth for grayscale image
+Ignoring request to write a PLTE chunk in grayscale PNG
+Invalid number of colors in palette
+Invalid zlib compression method or flags in IDAT
+Invalid sRGB rendering intent specified
+Truncating profile to actual length in iCCP chunk
+Embedded profile length too large in iCCP chunk
+Embedded profile length in iCCP chunk is negative
+Unknown compression type in iCCP chunk
+Unknown compression type %d
+Invalid sBIT depth specified
+Can't write tRNS with an alpha channel
+Ignoring attempt to write 16-bit tRNS chunk when bit_depth is 8
+Ignoring attempt to write tRNS chunk out-of-range for bit_depth
+Invalid number of transparent colors specified
+Ignoring attempt to write bKGD chunk out-of-range for bit_depth
+Ignoring attempt to write 16-bit bKGD chunk when bit_depth is 8
+Invalid background palette index
+Invalid number of histogram entries specified
+keyword length must be 1 - 79 characters
+Zero length keyword
+extra interior spaces removed from keyword
+leading spaces removed from keyword
+trailing spaces removed from keyword
+invalid keyword character 0x%02X
+Out of memory while procesing keyword
+zero length keyword
+Unrecognized unit type for oFFs chunk
+%12.12e
+Unrecognized unit type for pHYs chunk
+Invalid time specified for tIME chunk
+Call to NULL write function
+Write Error
+the same structure.  Resetting read_data_fn to NULL.
+Attempted to set both read_data_fn and write_data_fn in
+pvids
+qauds
+qtxts
+qmids
+piavs
+qfile
+qdmcs
+emlrt
+qurls
+qCLPL
+qYUYV
+qIYUV
+qYVU9
+qY411
+qY41P
+qYUY2
+qYVYU
+qUYVY
+qY211
+qCLJR
+qIF09
+qCPLA
+qMJPG
+qTVMJ
+qWAKE
+qCFCC
+qIJPG
+qPlum
+qDVCS
+qH264
+qDVSD
+qMDVF
+U|)	
+dn$\_B
+<wt2
+EgAYUV
+qAI44
+qIA44
+q7R32
+q7R16
+q7A88
+q7A44
+q7A15
+q9R32
+q9R16
+q9A88
+q9A44
+q9A15
+qYV12
+qNV12
+qNV24
+qIMC1
+qIMC2
+qIMC3
+qIMC4
+qS340
+qS342
+prpza
+qsmc 
+qrle 
+qjpeg
+pdvsd
+qdvhd
+qdvsl
+qdv25
+qdv50
+qdvh1
+3@F-
+ud3*
+UYZ h7y
+p (n
+zBP6
+zB@~
+E;R$
+!'p~
+UYZM
+[b()
+]u`@j
+UYZp
+zB`BoT>
+WfJ 
+DEST
+DEST
+|)y=w
+pUx{
+qUx{
+rUx{
+sUx{
+tUx{
+n&cl
+DD.$
+6Q(M
+@&9W
+?pH=
+'+-|j^l
+r}WF
+$`%E
+#[.oL
+qoE`b
+Ez**
+BI* V
+nL=S"
+%Wy;+
+cC?xM
+9XVnTm
+iekg
+_%),Ixt
+Zo&J
+Zr|F
++l">
+YpQC
+7d<Z
+!f,D
+*68C
+[0r7
+"E7*v
+rQ*M
+f'8V
+!N$=O
+h1kN
+F"!,=
+e O*c
+U9SD
+i?*L
+it5E
+( \rDg
+0$7M
+5t9R
+5_!l
+cY?>p
+q+MD
+be~`D
+nCO&BB
+e4GL
+/:{Q
+b[98Bp
+}m=0
+NZ)G
+7eXl
+9ZHKg
+ccJYo7V
+)<)n*
+;)n*
+9)n*
+<5|=
+4?&!;
+!Ch-
+5,WTH
+f`j%
+~MKg
+c1G&
+7pWk
+?w-F
+D~/Rn`F
+BX}r:5
+%vQL
+)l[E3L
+ZTJG
+wuXk
+QfQz=
+ySf[#
+PirG
+Eq0G
+]b?5
+""mC
+9cE9b
+Sf$G
+s0H8n
+riya6
+oG@nI
+f7n^
+xs&y
+M?P@
+.IQM
+qE\G
+N@z%
+>X`IWH
+!jj%
+"jj%
+4.{C?
+;P.T
+ZfOgH
+P69!FW
+V>u`B
+W50en {L
+x{v;
++dJb
+!RJ9I
+4%941:
+E/o3
+E/o]
+LkvHK
+OleAut32.dll
+CoInitializeEx
+ole32.dll
+AMUnblock
+LoadTypeLib
+LoadRegTypeLib
+Bogus message code %d
+Sorry, there are legal restrictions on arithmetic coding
+ALIGN_TYPE is wrong, please fix
+MAX_ALLOC_CHUNK is wrong, please fix
+Bogus buffer control mode
+Invalid component ID %d in SOS
+DCT coefficient out of range
+IDCT output block size %d not supported
+Bogus Huffman table definition
+Bogus input colorspace
+Bogus JPEG colorspace
+Bogus marker length
+Wrong JPEG library version: library is %d, caller expects %d
+Sampling factors too large for interleaved scan
+Invalid memory pool code %d
+Unsupported JPEG data precision %d
+Invalid progressive parameters Ss=%d Se=%d Ah=%d Al=%d
+Invalid progressive parameters at scan script entry %d
+Bogus sampling factors
+Invalid scan script at entry %d
+Improper call to JPEG library in state %d
+JPEG parameter struct mismatch: library thinks size is %u, caller expects %u
+Bogus virtual array access
+Buffer passed to JPEG library is too small
+Suspension not allowed here
+CCIR601 sampling not implemented yet
+Too many color components: %d, max %d
+Unsupported color conversion request
+Bogus DAC index %d
+Bogus DAC value 0x%x
+Bogus DHT index %d
+Bogus DQT index %d
+Empty JPEG image (DNL not supported)
+Read from EMS failed
+Write to EMS failed
+Didn't expect more than one scan
+Input file read error
+Output file write error --- out of disk space?
+Fractional sampling not implemented yet
+Huffman code size table overflow
+Missing Huffman code table entry
+Maximum supported image dimension is %u pixels
+Empty input file
+Premature end of input file
+Cannot transcode due to multiple use of quantization table %d
+Scan script does not transmit all data
+Invalid color quantization mode change
+Not implemented yet
+Requested feature was omitted at compile time
+Backing store not supported
+Huffman table 0x%02x was not defined
+JPEG datastream contains no image
+Quantization table 0x%02x was not defined
+Not a JPEG file: starts with 0x%02x 0x%02x
+Insufficient memory (case %d)
+Cannot quantize more than %d color components
+Cannot quantize to fewer than %d colors
+Cannot quantize to more than %d colors
+Invalid JPEG file structure: two SOF markers
+Invalid JPEG file structure: missing SOS marker
+Unsupported JPEG process: SOF type 0x%02x
+Invalid JPEG file structure: two SOI markers
+Invalid JPEG file structure: SOS before SOF
+Failed to create temporary file %s
+Read failed on temporary file
+Seek failed on temporary file
+Write failed on temporary file --- out of disk space?
+Application transferred too few scanlines
+Unsupported marker type 0x%02x
+Virtual array controller messed up
+Image too wide for this implementation
+Read from XMS failed
+Write to XMS failed
+Copyright (C) 1998, Thomas G. Lane
+6b  27-Mar-1998
+Caution: quantization tables are too coarse for baseline JPEG
+Adobe APP14 marker: version %d, flags 0x%04x 0x%04x, transform %d
+Unknown APP0 marker (not JFIF), length %u
+Unknown APP14 marker (not Adobe), length %u
+Define Arithmetic Table 0x%02x: 0x%02x
+Define Huffman Table 0x%02x
+Define Quantization Table %d  precision %d
+Define Restart Interval %u
+Freed EMS handle %u
+Obtained EMS handle %u
+End Of Image
+        %3d %3d %3d %3d %3d %3d %3d %3d
+JFIF APP0 marker: version %d.%02d, density %dx%d  %d
+Warning: thumbnail image size does not match data length %u
+JFIF extension marker: type 0x%02x, length %u
+    with %d x %d thumbnail image
+Miscellaneous marker 0x%02x, length %u
+Unexpected marker 0x%02x
+        %4u %4u %4u %4u %4u %4u %4u %4u
+Quantizing to %d = %d*%d*%d colors
+Quantizing to %d colors
+Selected %d colors for quantization
+At marker 0x%02x, recovery action %d
+RST%d
+Smoothing not supported with nonstandard sampling ratios
+Start Of Frame 0x%02x: width=%u, height=%u, components=%d
+    Component %d: %dhx%dv q=%d
+Start of Image
+Start Of Scan: %d components
+    Component %d: dc=%d ac=%d
+  Ss=%d, Se=%d, Ah=%d, Al=%d
+Closed temporary file %s
+Opened temporary file %s
+JFIF extension marker: JPEG-compressed thumbnail image, length %u
+JFIF extension marker: palette thumbnail image, length %u
+JFIF extension marker: RGB thumbnail image, length %u
+Unrecognized component IDs %d %d %d, assuming YCbCr
+Freed XMS handle %u
+Obtained XMS handle %u
+Unknown Adobe color transform code %d
+Inconsistent progression sequence for component %d coefficient %d
+Corrupt JPEG data: %u extraneous bytes before marker 0x%02x
+Corrupt JPEG data: premature end of data segment
+Corrupt JPEG data: bad Huffman code
+Warning: unknown JFIF revision number %d.%02d
+Premature end of JPEG file
+Corrupt JPEG data: found marker 0x%02x instead of RST%d
+Invalid SOS parameters for sequential JPEG
+Application transferred too many scanlines
+JPEGMEM
+%ld%c
+sAmTb
+BKbhTb~XBK!;
+A!;I2
+1.5.0
+Unknown error
+GLX 1.2 and up are not supported
+GL 1.1 and up are not supported
+Missing GL version
+glTexSubImage3D
+glTexImage3D
+glDrawRangeElements
+glCopyTexSubImage3D
+glSampleCoverage
+glMultiTexCoord4sv
+glMultiTexCoord4s
+glMultiTexCoord4iv
+glMultiTexCoord4i
+glMultiTexCoord4fv
+glMultiTexCoord4f
+glMultiTexCoord4dv
+glMultiTexCoord4d
+glMultiTexCoord3sv
+glMultiTexCoord3s
+glMultiTexCoord3iv
+glMultiTexCoord3i
+glMultiTexCoord3fv
+glMultiTexCoord3f
+glMultiTexCoord3dv
+glMultiTexCoord3d
+glMultiTexCoord2sv
+glMultiTexCoord2s
+glMultiTexCoord2iv
+glMultiTexCoord2i
+glMultiTexCoord2fv
+glMultiTexCoord2f
+glMultiTexCoord2dv
+glMultiTexCoord2d
+glMultiTexCoord1sv
+glMultiTexCoord1s
+glMultiTexCoord1iv
+glMultiTexCoord1i
+glMultiTexCoord1fv
+glMultiTexCoord1f
+glMultiTexCoord1dv
+glMultiTexCoord1d
+glMultTransposeMatrixf
+glMultTransposeMatrixd
+glLoadTransposeMatrixf
+glLoadTransposeMatrixd
+glGetCompressedTexImage
+glCompressedTexSubImage3D
+glCompressedTexSubImage2D
+glCompressedTexSubImage1D
+glCompressedTexImage3D
+glCompressedTexImage2D
+glCompressedTexImage1D
+glClientActiveTexture
+glActiveTexture
+glWindowPos3sv
+glWindowPos3s
+glWindowPos3iv
+glWindowPos3i
+glWindowPos3fv
+glWindowPos3f
+glWindowPos3dv
+glWindowPos3d
+glWindowPos2sv
+glWindowPos2s
+glWindowPos2iv
+glWindowPos2i
+glWindowPos2fv
+glWindowPos2f
+glWindowPos2dv
+glWindowPos2d
+glSecondaryColorPointer
+glSecondaryColor3usv
+glSecondaryColor3us
+glSecondaryColor3uiv
+glSecondaryColor3ui
+glSecondaryColor3ubv
+glSecondaryColor3ub
+glSecondaryColor3sv
+glSecondaryColor3s
+glSecondaryColor3iv
+glSecondaryColor3i
+glSecondaryColor3fv
+glSecondaryColor3f
+glSecondaryColor3dv
+glSecondaryColor3d
+glSecondaryColor3bv
+glSecondaryColor3b
+glPointParameteriv
+glPointParameteri
+glPointParameterfv
+glPointParameterf
+glMultiDrawElements
+glMultiDrawArrays
+glFogCoordfv
+glFogCoordf
+glFogCoorddv
+glFogCoordd
+glFogCoordPointer
+glBlendFuncSeparate
+glBlendEquation
+glBlendColor
+glUnmapBuffer
+glMapBuffer
+glIsQuery
+glIsBuffer
+glGetQueryiv
+glGetQueryObjectuiv
+glGetQueryObjectiv
+glGetBufferSubData
+glGetBufferPointerv
+glGetBufferParameteriv
+glGenQueries
+glGenBuffers
+glEndQuery
+glDeleteQueries
+glDeleteBuffers
+glBufferSubData
+glBufferData
+glBindBuffer
+glBeginQuery
+glVertexAttribPointer
+glVertexAttrib4usv
+glVertexAttrib4uiv
+glVertexAttrib4ubv
+glVertexAttrib4sv
+glVertexAttrib4s
+glVertexAttrib4iv
+glVertexAttrib4fv
+glVertexAttrib4f
+glVertexAttrib4dv
+glVertexAttrib4d
+glVertexAttrib4bv
+glVertexAttrib4Nusv
+glVertexAttrib4Nuiv
+glVertexAttrib4Nubv
+glVertexAttrib4Nub
+glVertexAttrib4Nsv
+glVertexAttrib4Niv
+glVertexAttrib4Nbv
+glVertexAttrib3sv
+glVertexAttrib3s
+glVertexAttrib3fv
+glVertexAttrib3f
+glVertexAttrib3dv
+glVertexAttrib3d
+glVertexAttrib2sv
+glVertexAttrib2s
+glVertexAttrib2fv
+glVertexAttrib2f
+glVertexAttrib2dv
+glVertexAttrib2d
+glVertexAttrib1sv
+glVertexAttrib1s
+glVertexAttrib1fv
+glVertexAttrib1f
+glVertexAttrib1dv
+glVertexAttrib1d
+glValidateProgram
+glUseProgram
+glUniformMatrix4fv
+glUniformMatrix3fv
+glUniformMatrix2fv
+glUniform4iv
+glUniform4i
+glUniform4fv
+glUniform4f
+glUniform3iv
+glUniform3i
+glUniform3fv
+glUniform3f
+glUniform2iv
+glUniform2i
+glUniform2fv
+glUniform2f
+glUniform1iv
+glUniform1i
+glUniform1fv
+glUniform1f
+glStencilOpSeparate
+glStencilMaskSeparate
+glStencilFuncSeparate
+glShaderSource
+glLinkProgram
+glIsShader
+glIsProgram
+glGetVertexAttribiv
+glGetVertexAttribfv
+glGetVertexAttribdv
+glGetVertexAttribPointerv
+glGetUniformiv
+glGetUniformfv
+glGetUniformLocation
+glGetShaderiv
+glGetShaderSource
+glGetShaderInfoLog
+glGetProgramiv
+glGetProgramInfoLog
+glGetAttribLocation
+glGetAttachedShaders
+glGetActiveUniform
+glGetActiveAttrib
+glEnableVertexAttribArray
+glDrawBuffers
+glDisableVertexAttribArray
+glDetachShader
+glDeleteShader
+glDeleteProgram
+glCreateShader
+glCreateProgram
+glCompileShader
+glBlendEquationSeparate
+glBindAttribLocation
+glAttachShader
+glUniformMatrix4x3fv
+glUniformMatrix4x2fv
+glUniformMatrix3x4fv
+glUniformMatrix3x2fv
+glUniformMatrix2x4fv
+glUniformMatrix2x3fv
+glTbufferMask3DFX
+glMultiDrawRangeElementArrayAPPLE
+glMultiDrawElementArrayAPPLE
+glElementPointerAPPLE
+glDrawRangeElementArrayAPPLE
+glDrawElementArrayAPPLE
+glTestObjectAPPLE
+glTestFenceAPPLE
+glSetFenceAPPLE
+glIsFenceAPPLE
+glGenFencesAPPLE
+glFinishObjectAPPLE
+glFinishFenceAPPLE
+glDeleteFencesAPPLE
+glFlushMappedBufferRangeAPPLE
+glBufferParameteriAPPLE
+glTextureRangeAPPLE
+glGetTexParameterPointervAPPLE
+glIsVertexArrayAPPLE
+glGenVertexArraysAPPLE
+glDeleteVertexArraysAPPLE
+glBindVertexArrayAPPLE
+glVertexArrayRangeAPPLE
+glVertexArrayParameteriAPPLE
+glFlushVertexArrayRangeAPPLE
+glClampColorARB
+glDrawBuffersARB
+glSeparableFilter2D
+glResetMinmax
+glResetHistogram
+glMinmax
+glHistogram
+glGetSeparableFilter
+glGetMinmaxParameteriv
+glGetMinmaxParameterfv
+glGetMinmax
+glGetHistogramParameteriv
+glGetHistogramParameterfv
+glGetHistogram
+glGetConvolutionParameteriv
+glGetConvolutionParameterfv
+glGetConvolutionFilter
+glGetColorTableParameteriv
+glGetColorTableParameterfv
+glGetColorTable
+glCopyConvolutionFilter2D
+glCopyConvolutionFilter1D
+glCopyColorTable
+glCopyColorSubTable
+glConvolutionParameteriv
+glConvolutionParameteri
+glConvolutionParameterfv
+glConvolutionParameterf
+glConvolutionFilter2D
+glConvolutionFilter1D
+glColorTableParameteriv
+glColorTableParameterfv
+glColorTable
+glColorSubTable
+glMatrixIndexusvARB
+glMatrixIndexuivARB
+glMatrixIndexubvARB
+glMatrixIndexPointerARB
+glCurrentPaletteMatrixARB
+glSampleCoverageARB
+glMultiTexCoord4svARB
+glMultiTexCoord4sARB
+glMultiTexCoord4ivARB
+glMultiTexCoord4iARB
+glMultiTexCoord4fvARB
+glMultiTexCoord4fARB
+glMultiTexCoord4dvARB
+glMultiTexCoord4dARB
+glMultiTexCoord3svARB
+glMultiTexCoord3sARB
+glMultiTexCoord3ivARB
+glMultiTexCoord3iARB
+glMultiTexCoord3fvARB
+glMultiTexCoord3fARB
+glMultiTexCoord3dvARB
+glMultiTexCoord3dARB
+glMultiTexCoord2svARB
+glMultiTexCoord2sARB
+glMultiTexCoord2ivARB
+glMultiTexCoord2iARB
+glMultiTexCoord2fvARB
+glMultiTexCoord2fARB
+glMultiTexCoord2dvARB
+glMultiTexCoord2dARB
+glMultiTexCoord1svARB
+glMultiTexCoord1sARB
+glMultiTexCoord1ivARB
+glMultiTexCoord1iARB
+glMultiTexCoord1fvARB
+glMultiTexCoord1fARB
+glMultiTexCoord1dvARB
+glMultiTexCoord1dARB
+glClientActiveTextureARB
+glActiveTextureARB
+glIsQueryARB
+glGetQueryivARB
+glGetQueryObjectuivARB
+glGetQueryObjectivARB
+glGenQueriesARB
+glEndQueryARB
+glDeleteQueriesARB
+glBeginQueryARB
+glPointParameterfvARB
+glPointParameterfARB
+glValidateProgramARB
+glUseProgramObjectARB
+glUniformMatrix4fvARB
+glUniformMatrix3fvARB
+glUniformMatrix2fvARB
+glUniform4ivARB
+glUniform4iARB
+glUniform4fvARB
+glUniform4fARB
+glUniform3ivARB
+glUniform3iARB
+glUniform3fvARB
+glUniform3fARB
+glUniform2ivARB
+glUniform2iARB
+glUniform2fvARB
+glUniform2fARB
+glUniform1ivARB
+glUniform1iARB
+glUniform1fvARB
+glUniform1fARB
+glShaderSourceARB
+glLinkProgramARB
+glGetUniformivARB
+glGetUniformfvARB
+glGetUniformLocationARB
+glGetShaderSourceARB
+glGetObjectParameterivARB
+glGetObjectParameterfvARB
+glGetInfoLogARB
+glGetHandleARB
+glGetAttachedObjectsARB
+glGetActiveUniformARB
+glDetachObjectARB
+glDeleteObjectARB
+glCreateShaderObjectARB
+glCreateProgramObjectARB
+glCompileShaderARB
+glAttachObjectARB
+glGetCompressedTexImageARB
+glCompressedTexSubImage3DARB
+glCompressedTexSubImage2DARB
+glCompressedTexSubImage1DARB
+glCompressedTexImage3DARB
+glCompressedTexImage2DARB
+glCompressedTexImage1DARB
+glMultTransposeMatrixfARB
+glMultTransposeMatrixdARB
+glLoadTransposeMatrixfARB
+glLoadTransposeMatrixdARB
+glWeightusvARB
+glWeightuivARB
+glWeightubvARB
+glWeightsvARB
+glWeightivARB
+glWeightfvARB
+glWeightdvARB
+glWeightbvARB
+glWeightPointerARB
+glVertexBlendARB
+glUnmapBufferARB
+glMapBufferARB
+glIsBufferARB
+glGetBufferSubDataARB
+glGetBufferPointervARB
+glGetBufferParameterivARB
+glGenBuffersARB
+glDeleteBuffersARB
+glBufferSubDataARB
+glBufferDataARB
+glBindBufferARB
+glVertexAttribPointerARB
+glVertexAttrib4usvARB
+glVertexAttrib4uivARB
+glVertexAttrib4ubvARB
+glVertexAttrib4svARB
+glVertexAttrib4sARB
+glVertexAttrib4ivARB
+glVertexAttrib4fvARB
+glVertexAttrib4fARB
+glVertexAttrib4dvARB
+glVertexAttrib4dARB
+glVertexAttrib4bvARB
+glVertexAttrib4NusvARB
+glVertexAttrib4NuivARB
+glVertexAttrib4NubvARB
+glVertexAttrib4NubARB
+glVertexAttrib4NsvARB
+glVertexAttrib4NivARB
+glVertexAttrib4NbvARB
+glVertexAttrib3svARB
+glVertexAttrib3sARB
+glVertexAttrib3fvARB
+glVertexAttrib3fARB
+glVertexAttrib3dvARB
+glVertexAttrib3dARB
+glVertexAttrib2svARB
+glVertexAttrib2sARB
+glVertexAttrib2fvARB
+glVertexAttrib2fARB
+glVertexAttrib2dvARB
+glVertexAttrib2dARB
+glVertexAttrib1svARB
+glVertexAttrib1sARB
+glVertexAttrib1fvARB
+glVertexAttrib1fARB
+glVertexAttrib1dvARB
+glVertexAttrib1dARB
+glProgramStringARB
+glProgramLocalParameter4fvARB
+glProgramLocalParameter4fARB
+glProgramLocalParameter4dvARB
+glProgramLocalParameter4dARB
+glProgramEnvParameter4fvARB
+glProgramEnvParameter4fARB
+glProgramEnvParameter4dvARB
+glProgramEnvParameter4dARB
+glIsProgramARB
+glGetVertexAttribivARB
+glGetVertexAttribfvARB
+glGetVertexAttribdvARB
+glGetVertexAttribPointervARB
+glGetProgramivARB
+glGetProgramStringARB
+glGetProgramLocalParameterfvARB
+glGetProgramLocalParameterdvARB
+glGetProgramEnvParameterfvARB
+glGetProgramEnvParameterdvARB
+glGenProgramsARB
+glEnableVertexAttribArrayARB
+glDisableVertexAttribArrayARB
+glDeleteProgramsARB
+glBindProgramARB
+glGetAttribLocationARB
+glGetActiveAttribARB
+glBindAttribLocationARB
+glWindowPos3svARB
+glWindowPos3sARB
+glWindowPos3ivARB
+glWindowPos3iARB
+glWindowPos3fvARB
+glWindowPos3fARB
+glWindowPos3dvARB
+glWindowPos3dARB
+glWindowPos2svARB
+glWindowPos2sARB
+glWindowPos2ivARB
+glWindowPos2iARB
+glWindowPos2fvARB
+glWindowPos2fARB
+glWindowPos2dvARB
+glWindowPos2dARB
+glDrawBuffersATI
+glElementPointerATI
+glDrawRangeElementArrayATI
+glDrawElementArrayATI
+glTexBumpParameterivATI
+glTexBumpParameterfvATI
+glGetTexBumpParameterivATI
+glGetTexBumpParameterfvATI
+glSetFragmentShaderConstantATI
+glSampleMapATI
+glPassTexCoordATI
+glGenFragmentShadersATI
+glEndFragmentShaderATI
+glDeleteFragmentShaderATI
+glColorFragmentOp3ATI
+glColorFragmentOp2ATI
+glColorFragmentOp1ATI
+glBindFragmentShaderATI
+glBeginFragmentShaderATI
+glAlphaFragmentOp3ATI
+glAlphaFragmentOp2ATI
+glAlphaFragmentOp1ATI
+glUnmapObjectBufferATI
+glMapObjectBufferATI
+glPNTrianglesiATI
+glPNTrianglesfATI
+glStencilOpSeparateATI
+glStencilFuncSeparateATI
+glVariantArrayObjectATI
+glUpdateObjectBufferATI
+glNewObjectBufferATI
+glIsObjectBufferATI
+glGetVariantArrayObjectivATI
+glGetVariantArrayObjectfvATI
+glGetObjectBufferivATI
+glGetObjectBufferfvATI
+glGetArrayObjectivATI
+glGetArrayObjectfvATI
+glFreeObjectBufferATI
+glArrayObjectATI
+glVertexAttribArrayObjectATI
+glGetVertexAttribArrayObjectivATI
+glGetVertexAttribArrayObjectfvATI
+glVertexStream4svATI
+glVertexStream4sATI
+glVertexStream4ivATI
+glVertexStream4iATI
+glVertexStream4fvATI
+glVertexStream4fATI
+glVertexStream4dvATI
+glVertexStream4dATI
+glVertexStream3svATI
+glVertexStream3sATI
+glVertexStream3ivATI
+glVertexStream3iATI
+glVertexStream3fvATI
+glVertexStream3fATI
+glVertexStream3dvATI
+glVertexStream3dATI
+glVertexStream2svATI
+glVertexStream2sATI
+glVertexStream2ivATI
+glVertexStream2iATI
+glVertexStream2fvATI
+glVertexStream2fATI
+glVertexStream2dvATI
+glVertexStream2dATI
+glVertexBlendEnviATI
+glVertexBlendEnvfATI
+glNormalStream3svATI
+glNormalStream3sATI
+glNormalStream3ivATI
+glNormalStream3iATI
+glNormalStream3fvATI
+glNormalStream3fATI
+glNormalStream3dvATI
+glNormalStream3dATI
+glNormalStream3bvATI
+glNormalStream3bATI
+glClientActiveVertexStreamATI
+glUniformBufferEXT
+glGetUniformOffsetEXT
+glGetUniformBufferSizeEXT
+glBlendColorEXT
+glBlendEquationSeparateEXT
+glBlendFuncSeparateEXT
+glBlendEquationEXT
+glCopyColorSubTableEXT
+glColorSubTableEXT
+glUnlockArraysEXT
+glLockArraysEXT
+glSeparableFilter2DEXT
+glGetSeparableFilterEXT
+glGetConvolutionParameterivEXT
+glGetConvolutionParameterfvEXT
+glGetConvolutionFilterEXT
+glCopyConvolutionFilter2DEXT
+glCopyConvolutionFilter1DEXT
+glConvolutionParameterivEXT
+glConvolutionParameteriEXT
+glConvolutionParameterfvEXT
+glConvolutionParameterfEXT
+glConvolutionFilter2DEXT
+glConvolutionFilter1DEXT
+glTangentPointerEXT
+glBinormalPointerEXT
+glCopyTexSubImage3DEXT
+glCopyTexSubImage2DEXT
+glCopyTexSubImage1DEXT
+glCopyTexImage2DEXT
+glCopyTexImage1DEXT
+glCullParameterfvEXT
+glCullParameterdvEXT
+glDepthBoundsEXT
+glIsEnabledIndexedEXT
+glGetIntegerIndexedvEXT
+glGetBooleanIndexedvEXT
+glEnableIndexedEXT
+glDisableIndexedEXT
+glColorMaskIndexedEXT
+glDrawElementsInstancedEXT
+glDrawArraysInstancedEXT
+glDrawRangeElementsEXT
+glFogCoordfvEXT
+glFogCoordfEXT
+glFogCoorddvEXT
+glFogCoorddEXT
+glFogCoordPointerEXT
+glLightEnviEXT
+glGetFragmentMaterialivEXT
+glGetFragmentMaterialfvEXT
+glGetFragmentLightivEXT
+glGetFragmentLightfvEXT
+glFragmentMaterialivEXT
+glFragmentMaterialiEXT
+glFragmentMaterialfvEXT
+glFragmentMaterialfEXT
+glFragmentLightivEXT
+glFragmentLightiEXT
+glFragmentLightfvEXT
+glFragmentLightfEXT
+glFragmentLightModelivEXT
+glFragmentLightModeliEXT
+glFragmentLightModelfvEXT
+glFragmentLightModelfEXT
+glFragmentColorMaterialEXT
+glBlitFramebufferEXT
+glRenderbufferStorageMultisampleEXT
+glRenderbufferStorageEXT
+glIsRenderbufferEXT
+glIsFramebufferEXT
+glGetRenderbufferParameterivEXT
+glGetFramebufferAttachmentParameterivEXT
+glGenerateMipmapEXT
+glGenRenderbuffersEXT
+glGenFramebuffersEXT
+glFramebufferTexture3DEXT
+glFramebufferTexture2DEXT
+glFramebufferTexture1DEXT
+glFramebufferRenderbufferEXT
+glDeleteRenderbuffersEXT
+glDeleteFramebuffersEXT
+glCheckFramebufferStatusEXT
+glBindRenderbufferEXT
+glBindFramebufferEXT
+glProgramParameteriEXT
+glFramebufferTextureLayerEXT
+glFramebufferTextureFaceEXT
+glFramebufferTextureEXT
+glProgramLocalParameters4fvEXT
+glProgramEnvParameters4fvEXT
+glVertexAttribIPointerEXT
+glVertexAttribI4usvEXT
+glVertexAttribI4uivEXT
+glVertexAttribI4uiEXT
+glVertexAttribI4ubvEXT
+glVertexAttribI4svEXT
+glVertexAttribI4ivEXT
+glVertexAttribI4iEXT
+glVertexAttribI4bvEXT
+glVertexAttribI3uivEXT
+glVertexAttribI3uiEXT
+glVertexAttribI3ivEXT
+glVertexAttribI3iEXT
+glVertexAttribI2uivEXT
+glVertexAttribI2uiEXT
+glVertexAttribI2ivEXT
+glVertexAttribI2iEXT
+glVertexAttribI1uivEXT
+glVertexAttribI1uiEXT
+glVertexAttribI1ivEXT
+glVertexAttribI1iEXT
+glUniform4uivEXT
+glUniform4uiEXT
+glUniform3uivEXT
+glUniform3uiEXT
+glUniform2uivEXT
+glUniform2uiEXT
+glUniform1uivEXT
+glUniform1uiEXT
+glGetVertexAttribIuivEXT
+glGetVertexAttribIivEXT
+glGetUniformuivEXT
+glGetFragDataLocationEXT
+glBindFragDataLocationEXT
+glResetMinmaxEXT
+glResetHistogramEXT
+glMinmaxEXT
+glHistogramEXT
+glGetMinmaxParameterivEXT
+glGetMinmaxParameterfvEXT
+glGetMinmaxEXT
+glGetHistogramParameterivEXT
+glGetHistogramParameterfvEXT
+glGetHistogramEXT
+glIndexFuncEXT
+glIndexMaterialEXT
+glTextureMaterialEXT
+glTextureLightEXT
+glApplyTextureEXT
+glMultiDrawElementsEXT
+glMultiDrawArraysEXT
+glSamplePatternEXT
+glSampleMaskEXT
+glGetColorTableParameterivEXT
+glGetColorTableParameterfvEXT
+glGetColorTableEXT
+glColorTableEXT
+glPixelTransformParameterivEXT
+glPixelTransformParameteriEXT
+glPixelTransformParameterfvEXT
+glPixelTransformParameterfEXT
+glGetPixelTransformParameterivEXT
+glGetPixelTransformParameterfvEXT
+glPointParameterfvEXT
+glPointParameterfEXT
+glPolygonOffsetEXT
+glEndSceneEXT
+glBeginSceneEXT
+glSecondaryColorPointerEXT
+glSecondaryColor3usvEXT
+glSecondaryColor3usEXT
+glSecondaryColor3uivEXT
+glSecondaryColor3uiEXT
+glSecondaryColor3ubvEXT
+glSecondaryColor3ubEXT
+glSecondaryColor3svEXT
+glSecondaryColor3sEXT
+glSecondaryColor3ivEXT
+glSecondaryColor3iEXT
+glSecondaryColor3fvEXT
+glSecondaryColor3fEXT
+glSecondaryColor3dvEXT
+glSecondaryColor3dEXT
+glSecondaryColor3bvEXT
+glSecondaryColor3bEXT
+glActiveStencilFaceEXT
+glTexSubImage3DEXT
+glTexSubImage2DEXT
+glTexSubImage1DEXT
+glTexImage3DEXT
+glTexBufferEXT
+glTexParameterIuivEXT
+glTexParameterIivEXT
+glGetTexParameterIuivEXT
+glGetTexParameterIivEXT
+glClearColorIuiEXT
+glClearColorIiEXT
+glPrioritizeTexturesEXT
+glIsTextureEXT
+glGenTexturesEXT
+glDeleteTexturesEXT
+glBindTextureEXT
+glAreTexturesResidentEXT
+glTextureNormalEXT
+glGetQueryObjectui64vEXT
+glGetQueryObjecti64vEXT
+glVertexPointerEXT
+glTexCoordPointerEXT
+glNormalPointerEXT
+glIndexPointerEXT
+glGetPointervEXT
+glEdgeFlagPointerEXT
+glDrawArraysEXT
+glColorPointerEXT
+glArrayElementEXT
+glWriteMaskEXT
+glVariantusvEXT
+glVariantuivEXT
+glVariantubvEXT
+glVariantsvEXT
+glVariantivEXT
+glVariantfvEXT
+glVariantdvEXT
+glVariantbvEXT
+glVariantPointerEXT
+glSwizzleEXT
+glShaderOp3EXT
+glShaderOp2EXT
+glShaderOp1EXT
+glSetLocalConstantEXT
+glSetInvariantEXT
+glIsVariantEnabledEXT
+glInsertComponentEXT
+glGetVariantPointervEXT
+glGetVariantIntegervEXT
+glGetVariantFloatvEXT
+glGetVariantBooleanvEXT
+glGetLocalConstantIntegervEXT
+glGetLocalConstantFloatvEXT
+glGetLocalConstantBooleanvEXT
+glGetInvariantIntegervEXT
+glGetInvariantFloatvEXT
+glGetInvariantBooleanvEXT
+glGenVertexShadersEXT
+glGenSymbolsEXT
+glExtractComponentEXT
+glEndVertexShaderEXT
+glEnableVariantClientStateEXT
+glDisableVariantClientStateEXT
+glDeleteVertexShaderEXT
+glBindVertexShaderEXT
+glBindTextureUnitParameterEXT
+glBindTexGenParameterEXT
+glBindParameterEXT
+glBindMaterialParameterEXT
+glBindLightParameterEXT
+glBeginVertexShaderEXT
+glVertexWeightfvEXT
+glVertexWeightfEXT
+glVertexWeightPointerEXT
+glFrameTerminatorGREMEDY
+glStringMarkerGREMEDY
+glImageTransformParameterivHP
+glImageTransformParameteriHP
+glImageTransformParameterfvHP
+glImageTransformParameterfHP
+glGetImageTransformParameterivHP
+glGetImageTransformParameterfvHP
+glMultiModeDrawElementsIBM
+glMultiModeDrawArraysIBM
+glVertexPointerListIBM
+glTexCoordPointerListIBM
+glSecondaryColorPointerListIBM
+glNormalPointerListIBM
+glIndexPointerListIBM
+glFogCoordPointerListIBM
+glEdgeFlagPointerListIBM
+glColorPointerListIBM
+glVertexPointervINTEL
+glTexCoordPointervINTEL
+glNormalPointervINTEL
+glColorPointervINTEL
+glTexScissorINTEL
+glTexScissorFuncINTEL
+glReadBufferRegionEXT
+glNewBufferRegionEXT
+glDrawBufferRegionEXT
+glDeleteBufferRegionEXT
+glBufferRegionEnabledEXT
+glResizeBuffersMESA
+glWindowPos4svMESA
+glWindowPos4sMESA
+glWindowPos4ivMESA
+glWindowPos4iMESA
+glWindowPos4fvMESA
+glWindowPos4fMESA
+glWindowPos4dvMESA
+glWindowPos4dMESA
+glWindowPos3svMESA
+glWindowPos3sMESA
+glWindowPos3ivMESA
+glWindowPos3iMESA
+glWindowPos3fvMESA
+glWindowPos3fMESA
+glWindowPos3dvMESA
+glWindowPos3dMESA
+glWindowPos2svMESA
+glWindowPos2sMESA
+glWindowPos2ivMESA
+glWindowPos2iMESA
+glWindowPos2fvMESA
+glWindowPos2fMESA
+glWindowPos2dvMESA
+glWindowPos2dMESA
+glDepthRangedNV
+glDepthBoundsdNV
+glClearDepthdNV
+glMapParameterivNV
+glMapParameterfvNV
+glMapControlPointsNV
+glGetMapParameterivNV
+glGetMapParameterfvNV
+glGetMapControlPointsNV
+glGetMapAttribParameterivNV
+glGetMapAttribParameterfvNV
+glEvalMapsNV
+glTestFenceNV
+glSetFenceNV
+glIsFenceNV
+glGetFenceivNV
+glGenFencesNV
+glFinishFenceNV
+glDeleteFencesNV
+glProgramNamedParameter4fvNV
+glProgramNamedParameter4fNV
+glProgramNamedParameter4dvNV
+glProgramNamedParameter4dNV
+glGetProgramNamedParameterfvNV
+glGetProgramNamedParameterdvNV
+glRenderbufferStorageMultisampleCoverageNV
+glProgramVertexLimitNV
+glProgramLocalParametersI4uivNV
+glProgramLocalParametersI4ivNV
+glProgramLocalParameterI4uivNV
+glProgramLocalParameterI4uiNV
+glProgramLocalParameterI4ivNV
+glProgramLocalParameterI4iNV
+glProgramEnvParametersI4uivNV
+glProgramEnvParametersI4ivNV
+glProgramEnvParameterI4uivNV
+glProgramEnvParameterI4uiNV
+glProgramEnvParameterI4ivNV
+glProgramEnvParameterI4iNV
+glVertexWeighthvNV
+glVertexWeighthNV
+glVertexAttribs4hvNV
+glVertexAttribs3hvNV
+glVertexAttribs2hvNV
+glVertexAttribs1hvNV
+glVertexAttrib4hvNV
+glVertexAttrib4hNV
+glVertexAttrib3hvNV
+glVertexAttrib3hNV
+glVertexAttrib2hvNV
+glVertexAttrib2hNV
+glVertexAttrib1hvNV
+glVertexAttrib1hNV
+glVertex4hvNV
+glVertex4hNV
+glVertex3hvNV
+glVertex3hNV
+glVertex2hvNV
+glVertex2hNV
+glTexCoord4hvNV
+glTexCoord4hNV
+glTexCoord3hvNV
+glTexCoord3hNV
+glTexCoord2hvNV
+glTexCoord2hNV
+glTexCoord1hvNV
+glTexCoord1hNV
+glSecondaryColor3hvNV
+glSecondaryColor3hNV
+glNormal3hvNV
+glNormal3hNV
+glMultiTexCoord4hvNV
+glMultiTexCoord4hNV
+glMultiTexCoord3hvNV
+glMultiTexCoord3hNV
+glMultiTexCoord2hvNV
+glMultiTexCoord2hNV
+glMultiTexCoord1hvNV
+glMultiTexCoord1hNV
+glFogCoordhvNV
+glFogCoordhNV
+glColor4hvNV
+glColor4hNV
+glColor3hvNV
+glColor3hNV
+glIsOcclusionQueryNV
+glGetOcclusionQueryuivNV
+glGetOcclusionQueryivNV
+glGenOcclusionQueriesNV
+glEndOcclusionQueryNV
+glDeleteOcclusionQueriesNV
+glBeginOcclusionQueryNV
+glProgramBufferParametersfvNV
+glProgramBufferParametersIuivNV
+glProgramBufferParametersIivNV
+glPixelDataRangeNV
+glFlushPixelDataRangeNV
+glPointParameterivNV
+glPointParameteriNV
+glPrimitiveRestartNV
+glPrimitiveRestartIndexNV
+glGetFinalCombinerInputParameterivNV
+glGetFinalCombinerInputParameterfvNV
+glGetCombinerOutputParameterivNV
+glGetCombinerOutputParameterfvNV
+glGetCombinerInputParameterivNV
+glGetCombinerInputParameterfvNV
+glFinalCombinerInputNV
+glCombinerParameterivNV
+glCombinerParameteriNV
+glCombinerParameterfvNV
+glCombinerParameterfNV
+glCombinerOutputNV
+glCombinerInputNV
+glGetCombinerStageParameterfvNV
+glCombinerStageParameterfvNV
+glTransformFeedbackVaryingsNV
+glTransformFeedbackAttribsNV
+glGetVaryingLocationNV
+glGetTransformFeedbackVaryingNV
+glGetActiveVaryingNV
+glEndTransformFeedbackNV
+glBindBufferRangeNV
+glBindBufferOffsetNV
+glBindBufferBaseNV
+glBeginTransformFeedbackNV
+glActiveVaryingNV
+glVertexArrayRangeNV
+glFlushVertexArrayRangeNV
+glVertexAttribs4ubvNV
+glVertexAttribs4svNV
+glVertexAttribs4fvNV
+glVertexAttribs4dvNV
+glVertexAttribs3svNV
+glVertexAttribs3fvNV
+glVertexAttribs3dvNV
+glVertexAttribs2svNV
+glVertexAttribs2fvNV
+glVertexAttribs2dvNV
+glVertexAttribs1svNV
+glVertexAttribs1fvNV
+glVertexAttribs1dvNV
+glVertexAttribPointerNV
+glVertexAttrib4ubvNV
+glVertexAttrib4ubNV
+glVertexAttrib4svNV
+glVertexAttrib4sNV
+glVertexAttrib4fvNV
+glVertexAttrib4fNV
+glVertexAttrib4dvNV
+glVertexAttrib4dNV
+glVertexAttrib3svNV
+glVertexAttrib3sNV
+glVertexAttrib3fvNV
+glVertexAttrib3fNV
+glVertexAttrib3dvNV
+glVertexAttrib3dNV
+glVertexAttrib2svNV
+glVertexAttrib2sNV
+glVertexAttrib2fvNV
+glVertexAttrib2fNV
+glVertexAttrib2dvNV
+glVertexAttrib2dNV
+glVertexAttrib1svNV
+glVertexAttrib1sNV
+glVertexAttrib1fvNV
+glVertexAttrib1fNV
+glVertexAttrib1dvNV
+glVertexAttrib1dNV
+glTrackMatrixNV
+glRequestResidentProgramsNV
+glProgramParameters4fvNV
+glProgramParameters4dvNV
+glProgramParameter4fvNV
+glProgramParameter4fNV
+glProgramParameter4dvNV
+glProgramParameter4dNV
+glLoadProgramNV
+glIsProgramNV
+glGetVertexAttribivNV
+glGetVertexAttribfvNV
+glGetVertexAttribdvNV
+glGetVertexAttribPointervNV
+glGetTrackMatrixivNV
+glGetProgramivNV
+glGetProgramStringNV
+glGetProgramParameterfvNV
+glGetProgramParameterdvNV
+glGenProgramsNV
+glExecuteProgramNV
+glDeleteProgramsNV
+glBindProgramNV
+glAreProgramsResidentNV
+glOrthofOES
+glGetClipPlanefOES
+glFrustumfOES
+glDepthRangefOES
+glClipPlanefOES
+glClearDepthfOES
+glGetDetailTexFuncSGIS
+glDetailTexFuncSGIS
+glGetFogFuncSGIS
+glFogFuncSGIS
+glSamplePatternSGIS
+glSampleMaskSGIS
+glSharpenTexFuncSGIS
+glGetSharpenTexFuncSGIS
+glTexSubImage4DSGIS
+glTexImage4DSGIS
+glTexFilterFuncSGIS
+glGetTexFilterFuncSGIS
+glPollAsyncSGIX
+glIsAsyncMarkerSGIX
+glGenAsyncMarkersSGIX
+glFinishAsyncSGIX
+glDeleteAsyncMarkersSGIX
+glAsyncMarkerSGIX
+glFlushRasterSGIX
+glTextureFogSGIX
+glGetFragmentMaterialivSGIX
+glGetFragmentMaterialfvSGIX
+glGetFragmentLightivSGIX
+glGetFragmentLightfvSGIX
+glFragmentMaterialivSGIX
+glFragmentMaterialiSGIX
+glFragmentMaterialfvSGIX
+glFragmentMaterialfSGIX
+glFragmentLightivSGIX
+glFragmentLightiSGIX
+glFragmentLightfvSGIX
+glFragmentLightfSGIX
+glFragmentLightModelivSGIX
+glFragmentLightModeliSGIX
+glFragmentLightModelfvSGIX
+glFragmentLightModelfSGIX
+glFragmentColorMaterialSGIX
+glFrameZoomSGIX
+glPixelTexGenSGIX
+glReferencePlaneSGIX
+glSpriteParameterivSGIX
+glSpriteParameteriSGIX
+glSpriteParameterfvSGIX
+glSpriteParameterfSGIX
+glTagSampleBufferSGIX
+glGetColorTableSGI
+glGetColorTableParameterivSGI
+glGetColorTableParameterfvSGI
+glCopyColorTableSGI
+glColorTableSGI
+glColorTableParameterivSGI
+glColorTableParameterfvSGI
+glFinishTextureSUNX
+glGlobalAlphaFactorusSUN
+glGlobalAlphaFactoruiSUN
+glGlobalAlphaFactorubSUN
+glGlobalAlphaFactorsSUN
+glGlobalAlphaFactoriSUN
+glGlobalAlphaFactorfSUN
+glGlobalAlphaFactordSUN
+glGlobalAlphaFactorbSUN
+glReadVideoPixelsSUN
+glReplacementCodeusvSUN
+glReplacementCodeusSUN
+glReplacementCodeuivSUN
+glReplacementCodeuiSUN
+glReplacementCodeubvSUN
+glReplacementCodeubSUN
+glReplacementCodePointerSUN
+glTexCoord4fVertex4fvSUN
+glTexCoord4fVertex4fSUN
+glTexCoord4fColor4fNormal3fVertex4fvSUN
+glTexCoord4fColor4fNormal3fVertex4fSUN
+glTexCoord2fVertex3fvSUN
+glTexCoord2fVertex3fSUN
+glTexCoord2fNormal3fVertex3fvSUN
+glTexCoord2fNormal3fVertex3fSUN
+glTexCoord2fColor4ubVertex3fvSUN
+glTexCoord2fColor4ubVertex3fSUN
+glTexCoord2fColor4fNormal3fVertex3fvSUN
+glTexCoord2fColor4fNormal3fVertex3fSUN
+glTexCoord2fColor3fVertex3fvSUN
+glTexCoord2fColor3fVertex3fSUN
+glReplacementCodeuiVertex3fvSUN
+glReplacementCodeuiVertex3fSUN
+glReplacementCodeuiTexCoord2fVertex3fvSUN
+glReplacementCodeuiTexCoord2fVertex3fSUN
+glReplacementCodeuiTexCoord2fNormal3fVertex3fvSUN
+glReplacementCodeuiTexCoord2fNormal3fVertex3fSUN
+glReplacementCodeuiTexCoord2fColor4fNormal3fVertex3fvSUN
+glReplacementCodeuiTexCoord2fColor4fNormal3fVertex3fSUN
+glReplacementCodeuiNormal3fVertex3fvSUN
+glReplacementCodeuiNormal3fVertex3fSUN
+glReplacementCodeuiColor4ubVertex3fvSUN
+glReplacementCodeuiColor4ubVertex3fSUN
+glReplacementCodeuiColor4fNormal3fVertex3fvSUN
+glReplacementCodeuiColor4fNormal3fVertex3fSUN
+glReplacementCodeuiColor3fVertex3fvSUN
+glReplacementCodeuiColor3fVertex3fSUN
+glNormal3fVertex3fvSUN
+glNormal3fVertex3fSUN
+glColor4ubVertex3fvSUN
+glColor4ubVertex3fSUN
+glColor4ubVertex2fvSUN
+glColor4ubVertex2fSUN
+glColor4fNormal3fVertex3fvSUN
+glColor4fNormal3fVertex3fSUN
+glColor3fVertex3fvSUN
+glColor3fVertex3fSUN
+glAddSwapHintRectWIN
+GL_WIN_swap_hint
+GL_WIN_specular_fog
+GL_WIN_phong_shading
+GL_SUN_vertex
+GL_SUN_triangle_list
+GL_SUN_slice_accum
+GL_SUN_read_video_pixels
+GL_SUN_mesh_array
+GL_SUN_global_alpha
+GL_SUN_convolution_border_modes
+GL_SUNX_constant_data
+GL_SGI_texture_color_table
+GL_SGI_color_table
+GL_SGI_color_matrix
+GL_SGIX_ycrcb
+GL_SGIX_vertex_preclip_hint
+GL_SGIX_vertex_preclip
+GL_SGIX_texture_scale_bias
+GL_SGIX_texture_range
+GL_SGIX_texture_multi_buffer
+GL_SGIX_texture_lod_bias
+GL_SGIX_texture_coordinate_clamp
+GL_SGIX_texture_add_env
+GL_SGIX_tag_sample_buffer
+GL_SGIX_sprite
+GL_SGIX_shadow_ambient
+GL_SGIX_shadow
+GL_SGIX_resample
+GL_SGIX_reference_plane
+GL_SGIX_pixel_texture_bits
+GL_SGIX_pixel_texture
+GL_SGIX_list_priority
+GL_SGIX_ir_instrument1
+GL_SGIX_interlace
+GL_SGIX_framezoom
+GL_SGIX_fragment_specular_lighting
+GL_SGIX_fog_texture
+GL_SGIX_fog_offset
+GL_SGIX_flush_raster
+GL_SGIX_depth_texture
+GL_SGIX_clipmap
+GL_SGIX_blend_alpha_minmax
+GL_SGIX_async_pixel
+GL_SGIX_async_histogram
+GL_SGIX_async
+GL_SGIS_texture_select
+GL_SGIS_texture_lod
+GL_SGIS_texture_filter4
+GL_SGIS_texture_edge_clamp
+GL_SGIS_texture_border_clamp
+GL_SGIS_texture4D
+GL_SGIS_sharpen_texture
+GL_SGIS_pixel_texture
+GL_SGIS_multisample
+GL_SGIS_generate_mipmap
+GL_SGIS_fog_function
+GL_SGIS_detail_texture
+GL_SGIS_color_range
+GL_S3_s3tc
+GL_REND_screen_coordinates
+GL_PGI_vertex_hints
+GL_PGI_misc_hints
+GL_OML_subsample
+GL_OML_resample
+GL_OML_interlace
+GL_OES_single_precision
+GL_OES_read_format
+GL_OES_compressed_paletted_texture
+GL_OES_byte_coordinates
+GL_NV_vertex_program4
+GL_NV_vertex_program3
+GL_NV_vertex_program2_option
+GL_NV_vertex_program2
+GL_NV_vertex_program1_1
+GL_NV_vertex_program
+GL_NV_vertex_array_range2
+GL_NV_vertex_array_range
+GL_NV_transform_feedback
+GL_NV_texture_shader3
+GL_NV_texture_shader2
+GL_NV_texture_shader
+GL_NV_texture_rectangle
+GL_NV_texture_expand_normal
+GL_NV_texture_env_combine4
+GL_NV_texture_compression_vtc
+GL_NV_texgen_reflection
+GL_NV_texgen_emboss
+GL_NV_register_combiners2
+GL_NV_register_combiners
+GL_NV_primitive_restart
+GL_NV_point_sprite
+GL_NV_pixel_data_range
+GL_NV_parameter_buffer_object
+GL_NV_packed_depth_stencil
+GL_NV_occlusion_query
+GL_NV_multisample_filter_hint
+GL_NV_light_max_exponent
+GL_NV_half_float
+GL_NV_gpu_program4
+GL_NV_geometry_shader4
+GL_NV_geometry_program4
+GL_NV_framebuffer_multisample_coverage
+GL_NV_fragment_program_option
+GL_NV_fragment_program4
+GL_NV_fragment_program2
+GL_NV_fragment_program
+GL_NV_fog_distance
+GL_NV_float_buffer
+GL_NV_fence
+GL_NV_evaluators
+GL_NV_depth_range_unclamped
+GL_NV_depth_clamp
+GL_NV_depth_buffer_float
+GL_NV_copy_depth_to_color
+GL_NV_blend_square
+GL_MESA_ycbcr_texture
+GL_MESA_window_pos
+GL_MESA_resize_buffers
+GL_MESA_pack_invert
+GL_MESAX_texture_stack
+GL_KTX_buffer_region
+GL_INTEL_texture_scissor
+GL_INTEL_parallel_arrays
+GL_INGR_interlace_read
+GL_INGR_color_clamp
+GL_IBM_vertex_array_lists
+GL_IBM_texture_mirrored_repeat
+GL_IBM_static_data
+GL_IBM_rasterpos_clip
+GL_IBM_multimode_draw_arrays
+GL_IBM_cull_vertex
+GL_HP_texture_lighting
+GL_HP_occlusion_test
+GL_HP_image_transform
+GL_HP_convolution_border_modes
+GL_GREMEDY_string_marker
+GL_GREMEDY_frame_terminator
+GL_EXT_vertex_weighting
+GL_EXT_vertex_shader
+GL_EXT_vertex_array
+GL_EXT_timer_query
+GL_EXT_texture_shared_exponent
+GL_EXT_texture_sRGB
+GL_EXT_texture_rectangle
+GL_EXT_texture_perturb_normal
+GL_EXT_texture_object
+GL_EXT_texture_mirror_clamp
+GL_EXT_texture_lod_bias
+GL_EXT_texture_integer
+GL_EXT_texture_filter_anisotropic
+GL_EXT_texture_env_dot3
+GL_EXT_texture_env_combine
+GL_EXT_texture_env_add
+GL_EXT_texture_env
+GL_EXT_texture_edge_clamp
+GL_EXT_texture_cube_map
+GL_EXT_texture_compression_s3tc
+GL_EXT_texture_compression_rgtc
+GL_EXT_texture_compression_latc
+GL_EXT_texture_compression_dxt1
+GL_EXT_texture_buffer_object
+GL_EXT_texture_array
+GL_EXT_texture3D
+GL_EXT_texture
+GL_EXT_subtexture
+GL_EXT_stencil_wrap
+GL_EXT_stencil_two_side
+GL_EXT_stencil_clear_tag
+GL_EXT_shared_texture_palette
+GL_EXT_shadow_funcs
+GL_EXT_separate_specular_color
+GL_EXT_secondary_color
+GL_EXT_scene_marker
+GL_EXT_rescale_normal
+GL_EXT_polygon_offset
+GL_EXT_point_parameters
+GL_EXT_pixel_transform_color_table
+GL_EXT_pixel_transform
+GL_EXT_pixel_buffer_object
+GL_EXT_paletted_texture
+GL_EXT_packed_pixels
+GL_EXT_packed_float
+GL_EXT_packed_depth_stencil
+GL_EXT_multisample
+GL_EXT_multi_draw_arrays
+GL_EXT_misc_attribute
+GL_EXT_light_texture
+GL_EXT_index_texture
+GL_EXT_index_material
+GL_EXT_index_func
+GL_EXT_index_array_formats
+GL_EXT_histogram
+GL_EXT_gpu_shader4
+GL_EXT_gpu_program_parameters
+GL_EXT_geometry_shader4
+GL_EXT_framebuffer_sRGB
+GL_EXT_framebuffer_multisample
+GL_EXT_framebuffer_blit
+GL_EXT_fragment_lighting
+GL_EXT_fog_coord
+GL_EXT_draw_range_elements
+GL_EXT_draw_instanced
+GL_EXT_draw_buffers2
+GL_EXT_depth_bounds_test
+GL_EXT_cull_vertex
+GL_EXT_copy_texture
+GL_EXT_coordinate_frame
+GL_EXT_convolution
+GL_EXT_compiled_vertex_array
+GL_EXT_color_subtable
+GL_EXT_cmyka
+GL_EXT_clip_volume_hint
+GL_EXT_blend_subtract
+GL_EXT_blend_minmax
+GL_EXT_blend_logic_op
+GL_EXT_blend_func_separate
+GL_EXT_blend_equation_separate
+GL_EXT_blend_color
+GL_EXT_bindable_uniform
+GL_EXT_bgra
+GL_EXT_abgr
+GL_EXT_Cg_shader
+GL_EXT_422_pixels
+GL_ATI_vertex_streams
+GL_ATI_vertex_attrib_array_object
+GL_ATI_vertex_array_object
+GL_ATI_texture_mirror_once
+GL_ATI_texture_float
+GL_ATI_texture_env_combine3
+GL_ATI_texture_compression_3dc
+GL_ATI_text_fragment_shader
+GL_ATI_shader_texture_lod
+GL_ATI_separate_stencil
+GL_ATI_pn_triangles
+GL_ATI_map_object_buffer
+GL_ATI_fragment_shader
+GL_ATI_envmap_bumpmap
+GL_ATI_element_array
+GL_ATI_draw_buffers
+GL_ATIX_vertex_shader_output_point_size
+GL_ATIX_texture_env_route
+GL_ATIX_texture_env_combine3
+GL_ATIX_point_sprites
+GL_ARB_window_pos
+GL_ARB_vertex_program
+GL_ARB_vertex_buffer_object
+GL_ARB_vertex_blend
+GL_ARB_transpose_matrix
+GL_ARB_texture_rectangle
+GL_ARB_texture_non_power_of_two
+GL_ARB_texture_mirrored_repeat
+GL_ARB_texture_env_dot3
+GL_ARB_texture_env_crossbar
+GL_ARB_texture_env_combine
+GL_ARB_texture_env_add
+GL_ARB_texture_cube_map
+GL_ARB_texture_compression
+GL_ARB_texture_border_clamp
+GL_ARB_shadow_ambient
+GL_ARB_shadow
+GL_ARB_shading_language_100
+GL_ARB_point_sprite
+GL_ARB_point_parameters
+GL_ARB_pixel_buffer_object
+GL_ARB_occlusion_query
+GL_ARB_multisample
+GL_ARB_matrix_palette
+GL_ARB_imaging
+GL_ARB_half_float_pixel
+GL_ARB_fragment_program_shadow
+GL_ARB_fragment_program
+GL_ARB_draw_buffers
+GL_ARB_depth_texture
+GL_ARB_color_buffer_float
+GL_APPLE_ycbcr_422
+GL_APPLE_vertex_array_range
+GL_APPLE_vertex_array_object
+GL_APPLE_transform_hint
+GL_APPLE_texture_range
+GL_APPLE_specular_vector
+GL_APPLE_pixel_buffer
+GL_APPLE_flush_buffer_range
+GL_APPLE_float_pixels
+GL_APPLE_fence
+GL_APPLE_element_array
+GL_APPLE_client_storage
+GL_3DFX_texture_compression_FXT1
+GL_3DFX_tbuffer
+GL_3DFX_multisample
+wglSetStereoEmitterState3DL
+wglSaveBufferRegionARB
+wglRestoreBufferRegionARB
+wglDeleteBufferRegionARB
+wglCreateBufferRegionARB
+wglGetExtensionsStringARB
+wglMakeContextCurrentARB
+wglGetCurrentReadDCARB
+wglReleasePbufferDCARB
+wglQueryPbufferARB
+wglGetPbufferDCARB
+wglDestroyPbufferARB
+wglCreatePbufferARB
+wglGetPixelFormatAttribivARB
+wglGetPixelFormatAttribfvARB
+wglChoosePixelFormatARB
+wglSetPbufferAttribARB
+wglReleaseTexImageARB
+wglBindTexImageARB
+wglLoadDisplayColorTableEXT
+wglDestroyDisplayColorTableEXT
+wglCreateDisplayColorTableEXT
+wglBindDisplayColorTableEXT
+wglGetExtensionsStringEXT
+wglMakeContextCurrentEXT
+wglGetCurrentReadDCEXT
+wglReleasePbufferDCEXT
+wglQueryPbufferEXT
+wglGetPbufferDCEXT
+wglDestroyPbufferEXT
+wglCreatePbufferEXT
+wglGetPixelFormatAttribivEXT
+wglGetPixelFormatAttribfvEXT
+wglChoosePixelFormatEXT
+wglSwapIntervalEXT
+wglGetSwapIntervalEXT
+wglSetDigitalVideoParametersI3D
+wglGetDigitalVideoParametersI3D
+wglSetGammaTableParametersI3D
+wglSetGammaTableI3D
+wglGetGammaTableParametersI3D
+wglGetGammaTableI3D
+wglQueryGenlockMaxSourceDelayI3D
+wglIsEnabledGenlockI3D
+wglGetGenlockSourceI3D
+wglGetGenlockSourceEdgeI3D
+wglGetGenlockSourceDelayI3D
+wglGetGenlockSampleRateI3D
+wglGenlockSourceI3D
+wglGenlockSourceEdgeI3D
+wglGenlockSourceDelayI3D
+wglGenlockSampleRateI3D
+wglEnableGenlockI3D
+wglDisableGenlockI3D
+wglReleaseImageBufferEventsI3D
+wglDestroyImageBufferI3D
+wglCreateImageBufferI3D
+wglAssociateImageBufferEventsI3D
+wglQueryFrameLockMasterI3D
+wglIsEnabledFrameLockI3D
+wglEnableFrameLockI3D
+wglDisableFrameLockI3D
+wglQueryFrameTrackingI3D
+wglGetFrameUsageI3D
+wglEndFrameTrackingI3D
+wglBeginFrameTrackingI3D
+wglEnumGpusNV
+wglEnumGpusFromAffinityDCNV
+wglEnumGpuDevicesNV
+wglDeleteDCNV
+wglCreateAffinityDCNV
+wglFreeMemoryNV
+wglAllocateMemoryNV
+wglWaitForSbcOML
+wglWaitForMscOML
+wglSwapLayerBuffersMscOML
+wglSwapBuffersMscOML
+wglGetSyncValuesOML
+wglGetMscRateOML
+WGL_OML_sync_control
+WGL_NV_vertex_array_range
+WGL_NV_render_texture_rectangle
+WGL_NV_render_depth_texture
+WGL_NV_gpu_affinity
+WGL_NV_float_buffer
+WGL_I3D_swap_frame_usage
+WGL_I3D_swap_frame_lock
+WGL_I3D_image_buffer
+WGL_I3D_genlock
+WGL_I3D_gamma
+WGL_I3D_digital_video_control
+WGL_EXT_swap_control
+WGL_EXT_pixel_format_packed_float
+WGL_EXT_pixel_format
+WGL_EXT_pbuffer
+WGL_EXT_multisample
+WGL_EXT_make_current_read
+WGL_EXT_framebuffer_sRGB
+WGL_EXT_extensions_string
+WGL_EXT_display_color_table
+WGL_EXT_depth_float
+WGL_ATI_render_texture_rectangle
+WGL_ATI_pixel_format_float
+WGL_ARB_render_texture
+WGL_ARB_pixel_format_float
+WGL_ARB_pixel_format
+WGL_ARB_pbuffer
+WGL_ARB_multisample
+WGL_ARB_make_current_read
+WGL_ARB_extensions_string
+WGL_ARB_buffer_region
+WGL_3DL_stereo_control
+WGL_3DFX_multisample
+swap_hint
+specular_fog
+phong_shading
+WIN_
+vertex
+triangle_list
+slice_accum
+read_video_pixels
+mesh_array
+global_alpha
+SUN_
+constant_data
+SUNX_
+texture_color_table
+color_table
+color_matrix
+SGI_
+ycrcb
+vertex_preclip_hint
+vertex_preclip
+texture_scale_bias
+texture_multi_buffer
+texture_coordinate_clamp
+texture_add_env
+tag_sample_buffer
+sprite
+reference_plane
+pixel_texture_bits
+list_priority
+ir_instrument1
+framezoom
+fragment_specular_lighting
+fog_texture
+fog_offset
+flush_raster
+clipmap
+blend_alpha_minmax
+async_pixel
+async_histogram
+async
+SGIX_
+texture_select
+texture_lod
+texture_filter4
+texture4D
+sharpen_texture
+pixel_texture
+generate_mipmap
+fog_function
+detail_texture
+color_range
+SGIS_
+s3tc
+screen_coordinates
+REND_
+vertex_hints
+misc_hints
+PGI_
+subsample
+resample
+interlace
+OML_
+single_precision
+read_format
+compressed_paletted_texture
+byte_coordinates
+OES_
+vertex_program4
+vertex_program3
+vertex_program2_option
+vertex_program2
+vertex_program1_1
+vertex_array_range2
+transform_feedback
+texture_shader3
+texture_shader2
+texture_shader
+texture_expand_normal
+texture_env_combine4
+texture_compression_vtc
+texgen_reflection
+texgen_emboss
+register_combiners2
+register_combiners
+primitive_restart
+pixel_data_range
+parameter_buffer_object
+multisample_filter_hint
+light_max_exponent
+half_float
+gpu_program4
+geometry_program4
+framebuffer_multisample_coverage
+fragment_program_option
+fragment_program4
+fragment_program2
+fog_distance
+float_buffer
+evaluators
+depth_range_unclamped
+depth_clamp
+depth_buffer_float
+copy_depth_to_color
+blend_square
+ycbcr_texture
+resize_buffers
+pack_invert
+MESA_
+texture_stack
+MESAX_
+buffer_region
+KTX_
+texture_scissor
+parallel_arrays
+INTEL_
+interlace_read
+color_clamp
+INGR_
+vertex_array_lists
+static_data
+rasterpos_clip
+multimode_draw_arrays
+IBM_
+texture_lighting
+occlusion_test
+image_transform
+convolution_border_modes
+string_marker
+frame_terminator
+GREMEDY_
+vertex_weighting
+vertex_array
+timer_query
+texture_shared_exponent
+texture_sRGB
+texture_perturb_normal
+texture_object
+texture_mirror_clamp
+texture_lod_bias
+texture_integer
+texture_filter_anisotropic
+texture_env
+texture_edge_clamp
+texture_compression_s3tc
+texture_compression_rgtc
+texture_compression_latc
+texture_compression_dxt1
+texture_buffer_object
+texture_array
+texture3D
+texture
+subtexture
+stencil_wrap
+stencil_two_side
+stencil_clear_tag
+shared_texture_palette
+shadow_funcs
+separate_specular_color
+secondary_color
+scene_marker
+rescale_normal
+polygon_offset
+pixel_transform_color_table
+pixel_transform
+paletted_texture
+packed_pixels
+packed_float
+packed_depth_stencil
+multi_draw_arrays
+misc_attribute
+light_texture
+index_texture
+index_material
+index_func
+index_array_formats
+histogram
+gpu_shader4
+gpu_program_parameters
+geometry_shader4
+framebuffer_sRGB
+framebuffer_object
+framebuffer_multisample
+framebuffer_blit
+fragment_lighting
+fog_coord
+draw_range_elements
+draw_instanced
+draw_buffers2
+depth_bounds_test
+cull_vertex
+copy_texture
+coordinate_frame
+convolution
+compiled_vertex_array
+color_subtable
+cmyka
+clip_volume_hint
+blend_subtract
+blend_minmax
+blend_logic_op
+blend_func_separate
+blend_equation_separate
+blend_color
+bindable_uniform
+bgra
+abgr
+Cg_shader
+422_pixels
+EXT_
+vertex_streams
+vertex_attrib_array_object
+texture_mirror_once
+texture_compression_3dc
+text_fragment_shader
+shader_texture_lod
+separate_stencil
+pn_triangles
+map_object_buffer
+envmap_bumpmap
+ATI_
+vertex_shader_output_point_size
+texture_env_route
+texture_env_combine3
+point_sprites
+ATIX_
+window_pos
+vertex_shader
+vertex_program
+vertex_buffer_object
+vertex_blend
+transpose_matrix
+texture_rectangle
+texture_non_power_of_two
+texture_mirrored_repeat
+texture_float
+texture_env_dot3
+texture_env_crossbar
+texture_env_combine
+texture_env_add
+texture_cube_map
+texture_compression
+texture_border_clamp
+shadow_ambient
+shadow
+shading_language_100
+shader_objects
+point_sprite
+point_parameters
+pixel_buffer_object
+occlusion_query
+multitexture
+matrix_palette
+imaging
+half_float_pixel
+fragment_shader
+fragment_program_shadow
+fragment_program
+draw_buffers
+depth_texture
+color_buffer_float
+ARB_
+ycbcr_422
+vertex_array_range
+vertex_array_object
+transform_hint
+texture_range
+specular_vector
+pixel_buffer
+flush_buffer_range
+float_pixels
+fence
+element_array
+client_storage
+APPLE_
+texture_compression_FXT1
+tbuffer
+multisample
+3DFX_
+VERSION_
+sync_control
+render_depth_texture
+gpu_affinity
+swap_frame_usage
+swap_frame_lock
+image_buffer
+genlock
+gamma
+digital_video_control
+I3D_
+swap_control
+pixel_format_packed_float
+display_color_table
+depth_float
+render_texture_rectangle
+render_texture
+pixel_format_float
+pixel_format
+pbuffer
+make_current_read
+extensions_string
+stereo_control
+3DL_
+WGL_
+'1nD
+F0:s
+#3:O4j
+F0:s
+Dw=I
+	CPf
+	/2q
+VDEST
+[<Sp
+~iGt
+-np1A
+i(Lc
+fX]r
+'+?2LF
+ deflate 1.2.3 Copyright 1995-2005 Jean-loup Gailly 
+1.2.3
+								
+RSDSc
+c:\workspace\r5\Release\R5.pdb
+EnumDisplaySettingsExA
+EnumDisplayDevicesA
+UnregisterClassA
+DestroyWindow
+ReleaseDC
+ShowCursor
+ChangeDisplaySettingsA
+ShowWindow
+SetWindowPos
+SetWindowLongA
+SetTimer
+GetSystemMetrics
+DefWindowProcA
+PostMessageA
+GetClientRect
+GetWindowRect
+PostQuitMessage
+SetFocus
+SetForegroundWindow
+GetDC
+CreateWindowExA
+AdjustWindowRectEx
+MessageBoxA
+RegisterClassA
+CreateCursor
+LoadCursorA
+LoadIconA
+DispatchMessageA
+TranslateMessage
+PeekMessageA
+USER32.dll
+RegCloseKey
+RegQueryValueExA
+RegOpenKeyExA
+ADVAPI32.dll
+lstrcpynA
+InitializeCriticalSection
+DeleteCriticalSection
+EnterCriticalSection
+LeaveCriticalSection
+MultiByteToWideChar
+InterlockedIncrement
+InterlockedDecrement
+lstrlenA
+GetLastError
+GetModuleHandleA
+GetTickCount
+Sleep
+GetCurrentDirectoryA
+CreateThread
+CloseHandle
+SetEvent
+ResetEvent
+WaitForMultipleObjects
+GetCurrentThreadId
+MulDiv
+FreeLibrary
+LoadLibraryA
+CreateEventA
+DuplicateHandle
+GetCurrentProcess
+WaitForSingleObject
+CreateSemaphoreA
+ReleaseSemaphore
+GetSystemInfo
+VirtualAlloc
+VirtualFree
+GetProcAddress
+WideCharToMultiByte
+GetACP
+SetThreadPriority
+GetThreadPriority
+GetCurrentThread
+InterlockedExchange
+GetVersionExA
+KERNEL32.dll
+SwapBuffers
+SetPixelFormat
+ChoosePixelFormat
+GDI32.dll
+SHGetFolderPathA
+SHELL32.dll
+CoCreateInstance
+CoInitialize
+CoTaskMemAlloc
+CoUninitialize
+CoFreeUnusedLibraries
+CoTaskMemFree
+ole32.dll
+OLEAUT32.dll
+??3@YAXPAX@Z
+??2@YAPAXI@Z
+__CxxFrameHandler3
+malloc
+free
+memcpy
+strstr
+??_V@YAXPAX@Z
+strncpy
+sprintf
+memset
+vsprintf
+memcpy_s
+atoi
+??0exception@std@@QAE@ABQBD@Z
+?what@exception@std@@UBEPBDXZ
+??1exception@std@@UAE@XZ
+??0exception@std@@QAE@XZ
+fread
+fclose
+fseek
+fopen
+??_U@YAPAXI@Z
+_invalid_parameter_noinfo
+_CxxThrowException
+??0exception@std@@QAE@ABV01@@Z
+memmove_s
+feof
+_CIacos
+_CIpow
+floor
+rand
+strchr
+vsprintf_s
+fwrite
+sprintf_s
+_setjmp3
+__CxxLongjmpUnwind
+longjmp
+strcpy_s
+strncat
+_stat64i32
+remove
+_findclose
+_findnext64i32
+_findfirst64i32
+atof
+atol
+printf
+srand
+fputs
+_isnan
+strtol
+strtod
+_strdup
+memmove
+_purecall
+ferror
+fputc
+fprintf
+sscanf
+_vsnprintf_s
+ftell
+isspace
+tolower
+isalpha
+isalnum
+strncmp
+strtoul
+fflush
+__iob_func
+realloc
+abort
+_snprintf
+memcmp
+_gmtime64
+strlen
+fabs
+getenv
+MSVCR90.dll
+?terminate@@YAXXZ
+_unlock
+__dllonexit
+_encode_pointer
+_lock
+_onexit
+_decode_pointer
+_amsg_exit
+__getmainargs
+_cexit
+_exit
+_XcptFilter
+exit
+__initenv
+_initterm
+_initterm_e
+_configthreadlocale
+__setusermatherr
+_adjust_fdiv
+__p__commode
+__p__fmode
+__set_app_type
+_except_handler4_common
+_crt_debugger_hook
+?_type_info_dtor_internal_method@type_info@@QAEXXZ
+_invoke_watson
+_controlfp_s
+PathFileExistsA
+PathAppendA
+SHLWAPI.dll
+?_Lock@_Mutex@std@@QAEXXZ
+?_Unlock@_Mutex@std@@QAEXXZ
+?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ
+?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEXXZ
+?uncaught_exception@std@@YA_NXZ
+?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z
+?sputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHPBDH@Z
+?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHD@Z
+??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
+?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z
+??0?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z
+??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z
+??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z
+??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
+??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@ABV01@@Z
+??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHABV12@@Z
+?_Xran@_String_base@std@@SAXXZ
+??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@PBD@Z
+?swap@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXAAV12@@Z
+??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@D@Z
+??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@I@Z
+?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z
+	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB
+?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
+?allocate@?$allocator@D@std@@QAEPADI@Z
+??_D?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
+?str@?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+??0?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z
+?deallocate@?$allocator@D@std@@QAEXPADI@Z
+?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z
+?clear@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
+??$?6DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@@Z
+??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
+?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@@Z
+??$?9DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBD@Z
+??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBD@Z
+??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
+??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@M@Z
+??Y?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@D@Z
+??$?PDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?ODU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?NDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?MDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?9DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@J@Z
+??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@D@Z
+?rfind@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
+?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z
+?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ
+MSVCP90.dll
+glTexParameteri
+glTexImage2D
+glBindTexture
+glGetIntegerv
+glGenTextures
+glDeleteTextures
+glViewport
+wglDeleteContext
+wglMakeCurrent
+wglCreateContext
+glBlendFunc
+glEnable
+glDisable
+glReadPixels
+glPixelStorei
+glCopyTexSubImage2D
+glCopyTexImage2D
+glDisableClientState
+glDrawArrays
+glVertexPointer
+glNormalPointer
+glColorPointer
+glEnableClientState
+glTexCoordPointer
+glGetError
+glLoadMatrixf
+glMatrixMode
+glClear
+glClearColor
+glColor4ubv
+glCullFace
+glDepthMask
+glPopAttrib
+glPushAttrib
+glDepthRange
+glDepthFunc
+glGetString
+wglGetProcAddress
+wglGetCurrentDC
+OPENGL32.dll
+gluErrorString
+GLU32.dll
+WS2_32.dll
+waveInAddBuffer
+waveInStart
+waveInPrepareHeader
+waveInGetErrorTextA
+waveInOpen
+waveInClose
+waveInReset
+waveInStop
+timeKillEvent
+timeBeginPeriod
+timeEndPeriod
+timeGetTime
+timeSetEvent
+WINMM.dll
+AMGetErrorTextA
+QUARTZ.dll
+PostThreadMessageA
+GetQueueStatus
+MsgWaitForMultipleObjects
+wvsprintfA
+wsprintfA
+RegisterWindowMessageA
+InterlockedCompareExchange
+TerminateProcess
+UnhandledExceptionFilter
+SetUnhandledExceptionFilter
+IsDebuggerPresent
+QueryPerformanceCounter
+GetCurrentProcessId
+GetSystemTimeAsFileTime
+GetLocaleInfoA
+GetThreadLocale
+HeapFree
+GetProcessHeap
+lstrlenW
+_itoa
+_strupr
+.?AVlength_error@std@@
+.?AVlogic_error@std@@
+.?AVexception@std@@
+.?AVbad_alloc@std@@
+.PAVCScriptException@@
+.?AVout_of_range@std@@
+.PAX
+.PAVVisException@@
+.?AVCBaseRenderer@@
+.?AVCBaseFilter@@
+.?AVCUnknown@@
+.?AUINonDelegatingUnknown@@
+.?AVCBaseObject@@
+.?AUIBaseFilter@@
+.?AUIMediaFilter@@
+.?AUIPersist@@
+.?AUIUnknown@@
+.?AUIAMovieSetup@@
+.?AVCRendererInputPin@@
+.?AVCBaseInputPin@@
+.?AVCBasePin@@
+.?AUIPin@@
+.?AUIQualityControl@@
+.?AUIMemInputPin@@
+.?AVCBaseVideoRenderer@@
+.?AUIQualProp@@
+.?AVCEnumPins@@
+.?AUIEnumPins@@
+.?AVCEnumMediaTypes@@
+.?AUIEnumMediaTypes@@
+.?AVCMediaSample@@
+.?AUIMediaSample2@@
+.?AUIMediaSample@@
+.?AVCDynamicOutputPin@@
+.?AVCBaseOutputPin@@
+.?AUIPinFlowControl@@
+.?AVCMemAllocator@@
+.?AVCBaseAllocator@@
+.?AUIMemAllocatorCallbackTemp@@
+.?AUIMemAllocator@@
+.?AVCCritSec@@
+.?AVCPosPassThru@@
+.?AUIMediaSeeking@@
+.?AVCMediaPosition@@
+.?AUIMediaPosition@@
+.?AUIDispatch@@
+.?AVCRendererPosPassThru@@
+.?AVCDeferredCommand@@
+.?AUIDeferredCommand@@
+.?AVtype_info@@
+.?AV_com_error@@
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"></requestedExecutionLevel>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.VC90.CRT" version="9.0.21022.8" processorArchitecture="x86" publicKeyToken="1fc8b3b9a1e18e3b"></assemblyIdentity>
+    </dependentAssembly>
+  </dependency>
+</assembly>PAPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADD

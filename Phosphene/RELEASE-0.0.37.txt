@@ -1,0 +1,25 @@
+OpenMorphyre 0.0.37 – camera flight
+
+  START_SCENE=twin_stream bash run-rotation.sh
+  CAMERA_SPEED=1.5 START_SCENE=fire_tubes bash run-rotation.sh
+  CAMERA_SPEED=0.75 START_SCENE=true_raytrace bash run-rotation.sh
+
+CAMERA_SPEED is a multiplier for the revised automatic camera routes.
+Default 1, clamped to 0.25–3. Applies to the generic rotation player.
+All names and previous N, V and arrow controls are unchanged.
+
+Raytrace and True Raytrace alternate low flybys with overhead passes.
+Cube Field keeps the R5 spline. Reflected Boid moves ahead along its
+route toward the flock. MetaFlow follows the triangulated surface.
+BioTunnel2 now looks inward from alongside the strands of the mesh.
+Tex Tunnel passes both tangent vectors to the parallax shader.
+Fire Tubes, Twin Stream, Cubic Tunnel and Tex Tunnel use individual
+cruise speeds. BioTunnel2/3/Mix, Chained, Infectious and Simple Tunnel
+also use continuous travel. Low bands add up to 32 percent to cruise.
+Low frame rates can still cause judder. The VM limits elapsed time to
+100 ms per frame and subdivides long travel steps at section boundaries.
+
+  SDL_VIDEODRIVER=offscreen LIBGL_ALWAYS_SOFTWARE=1 bash test-flight.sh
+
+This rebuilds and checks one scheme per affected scene with demo input.
+No changes to local-r5. Keep the .vert and .frag files beside any-scene.

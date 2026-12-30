@@ -1,0 +1,93 @@
+#include "mathutils.pur3h"
+#include "SuperTunnel.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+float movAmount;
+CBackground background;
+CRandomRenderSolid renderSolid;
+
+CSuperTunnel tunnel;
+Vector3 cUp;
+CJumpCamera camera;
+
+export void init() {
+  background.create();
+  camera.create(Vector3(-0.2,-0.2,-1), Vector3(0.2,0.2,1),
+                  Vector3(-3,-3,-5), Vector3(3,3,-5),
+                  Vector3(0,1,0));
+
+
+  tunnel.create(16/*subtunnel*/,1/*elements*/,48,16,0/*mesh*/);   
+  // set up stuff here
+  // camera
+  tunnel.subtunnel[0].repulsiveness = 8;
+  tunnel.subtunnel[0].friction = 0.9;
+  tunnel.subtunnel[0].targetAttraction = 24;
+  tunnel.element[0].type = STET_ROUNDTUBE;
+  tunnel.element[0].subtunnelCount = tunnel.subtunnelCount-1;
+  tunnel.element[0].spread = Vector3(0.05,0.05,0.05);
+
+  for (int i=1;i<tunnel.subtunnelCount;i++) {
+    tunnel.element[0].subtunnel[i-1] = i;     
+  }
+  tunnel.prepare();
+  cUp = tunnel.tunnel.getUp(tunnel.getTunnelAmt(0)); // get first 'up'
+
+  renderSolid.create();
+  movAmount = 0;
+}
+
+export void kill() {
+  tunnel.destroy();
+  renderSolid.destroy();
+  background.destroy();
+  camera.destroy();  
+}
+
+export void step() {
+  movAmount = soundSyncInc(movAmount/4)*4;
+  if (movAmount<0) movAmount=0;
+
+  if (movAmount > 1) {
+    movAmount--;
+    tunnel.newSection();
+  } 
+
+  background.step();
+  camera.step();
+}
+
+export void render() {
+  Matrix ma,mc,mId;
+
+  glClear(0,0,0,0,GL_COLOR_BUFFER_BIT);
+
+  Vector3 cEye = tunnel.getPos(0, movAmount);
+  Vector3 cObj = tunnel.getPos(0, movAmount+8);
+
+  Vector3 dz = vSub(cObj, cEye);
+  Vector3 dx = vCross(cUp, dz);
+  cUp = vNorm(vCross(dz, dx));
+
+  matIdentity(&mId);
+  matLookAt(&mc, &mId, &cEye, &cObj, &cUp);
+  matMul(&ma, &camera.matrix, &mc);
+
+  setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 40);
+  setMatrix(MAT_MODEL, &ma);
+
+  if (background.maskStart()) {
+    tunnel.render(movAmount);
+    background.maskEnd();
+  }
+
+  background.mainStart();
+  renderSolid.renderStart(-1);
+  tunnel.render(movAmount);
+  renderSolid.renderEnd();
+  background.mainEnd();
+}
+
+

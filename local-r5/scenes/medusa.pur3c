@@ -1,0 +1,115 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "medusa.pur3h"
+#include "Water1D.pur3h"
+#include "VertexBuffer.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "Background.pur3h"
+#include "JumpCamera.pur3h"
+
+int SEGMENTS;
+
+CVertexBuffer buffer;
+float bass, lastBass;
+CKicker kicker;
+CMedusa medusa;
+CWater1D tailSize;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+
+export void init() {
+  background.create();
+  kicker.create();
+  int tails = randintsqr(3,15);
+  int tailElements = randint(16, 128*5 / tails);
+
+  int t;
+  t = xmlInt("Tails", 0); if (t>0) tails = t;
+  /*<Option id="Tails" area="fg" type="int" min="0" max="20" default="0" name="Tails" zeroMeansRandom="1" />*/
+  t = xmlInt("TailLength", 0); if (t>0) { if (t<3) t=3; tailElements = t; }
+  /*<Option id="TailLength" area="fg" type="int" min="0" max="200" default="0" name="Tail Length" zeroMeansRandom="1" />*/
+
+  // we need far less segments than the tris per frame count, as we have to calculate these all on the fly
+  SEGMENTS = getTrisPerFrame() / (tails*tailElements*128); 
+  if (SEGMENTS<4) SEGMENTS=4;
+
+  medusa.create(tails, tailElements, 1, 0.25); // tails, tailElements, spacing, halfLife
+  tailSize.create(medusa.tailElements);
+  solidRender.create();
+  buffer.create(VB_N3_V3, 0);
+  buffer.setDefaultRenderType(VB_QUADS);
+
+  float d = 30;
+  float e = d/4;
+  camera.create(Vector3(-d,-d,-d*2), Vector3(d,d,-d/2),
+                Vector3(-e,-e,-e), Vector3(e,e,e),
+                Vector3(0,1,0));
+}
+
+export void kill() {
+    medusa.destroy();
+    tailSize.destroy();
+    buffer.destroy();
+    solidRender.destroy();
+    background.destroy();
+    camera.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float bass = visGetFloat(VIS_SOUND_BASS) * 0.6;
+
+  kicker.step(timePass, bass);
+  medusa.tailHalfLife = 0.5+0.1*bass;
+  medusa.step(&kicker.matrix, timePass );
+
+  // work out tail sizes
+  tailSize.pos[0].x =  1.5 + visGetFloat(VIS_SOUND_BASS)*0.5; // this must be 0 for a closed end
+  tailSize.step(timePass);
+  tailSize.pos[tailSize.count-1].x =  0;
+
+  float size = getSizeMultiplier();
+
+  int i;
+  for (i=0;i<medusa.tailElements;i++) {
+      medusa.sizes[i] = tailSize.pos[i].x*size;
+      if (medusa.sizes[i]<0)
+          medusa.sizes[i] = 0;
+  }
+  medusa.sizes[0] = medusa.sizes[1]; // 0 jumps around too much otherwise
+
+  N3V3 *medusaData = buffer.lockN3V3(medusa.tails*SEGMENTS*medusa.tailElements*4);
+  i = medusa.calculateSolidMedusa(medusaData, SEGMENTS);
+  buffer.unlock();
+  buffer.setUsed(i);
+
+  background.step();
+  camera.step();
+}
+
+export void render() {
+    int i,j;
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 150);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    if (background.feedbackStart(medusa.tailElements*medusa.tails)) {
+      for (j=0;j<medusa.tails;j++)
+          for (i=0;i<medusa.tailElements;i++)
+              background.feedbackPoint(medusa.getPosition(j, i), medusa.sizes[i]);
+      background.feedbackEnd();
+    }
+
+    if (background.maskStart()) {
+      buffer.renderDefault();
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    buffer.renderDefault();
+    solidRender.renderEnd();
+    background.mainEnd();
+}

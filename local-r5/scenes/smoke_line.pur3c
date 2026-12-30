@@ -1,0 +1,160 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "ColourParticles.pur3h"
+#include "Background.pur3h"
+#include "JumpCamera.pur3h"
+#include "TurbulenceField.pur3h"
+
+CColourParticles particles;
+CBackground background;
+CJumpCamera camera;
+int tex;
+int shader;
+
+const int HISTORY_MAX = 256;
+const int SAMPLES_MAX = 128;
+int historyCount;// = 32;
+int samplesCount;// = 64;
+
+const float LINE_LEN = 16;
+Vector3 history[HISTORY_MAX][SAMPLES_MAX];
+int history_top;
+CTurbulenceField field;
+
+float next_wave;
+
+Vector3 line_dir;
+
+
+export void init() {
+  background.create();
+  particles.create();
+
+  int numParticles = getTrisPerFrame()/200; // quite a lot of calculation, so make smaller
+  int numS = sqrt(numParticles);
+  historyCount = randintsqr(numS*0.5,numS*2);
+  samplesCount = numParticles/historyCount;
+  
+  int t;
+  t = xmlInt("History", 0); if (t>0) { if (t<8) t=8; historyCount = t; }
+  /*<Option id="History" area="fg" type="int" min="0" max="256" default="0" name="Sample History" zeroMeansRandom="1" />*/
+  t = xmlInt("Samples", 0); if (t>0) { if (t<8) t=8; samplesCount = t; }
+  /*<Option id="Samples" area="fg" type="int" min="0" max="128" default="0" name="Samples" zeroMeansRandom="1" />*/  
+  
+  if (historyCount > HISTORY_MAX) historyCount = HISTORY_MAX;
+  if (samplesCount > SAMPLES_MAX) samplesCount = SAMPLES_MAX;
+  
+  print("HISTORY", historyCount);
+  print("SAMPLES", samplesCount);
+  
+
+  camera.create(Vector3(-12,-12,6), Vector3(12,12,16),
+                Vector3(-8,-2,-1), Vector3(8,2,1),
+                Vector3(0,1,0));
+  camera.upRotation = 0.5;
+
+  /*<Option id="Particle" area="fg" type="texture" name="Particle Texture"/>*/
+  if (xmlExists("Particle"))
+    tex = texLoad("xml://Particle");
+  else
+    tex = texLoad("bluestrip.jpg");
+  shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+  history_top = 0;
+  next_wave = 0;
+  field.create();
+
+  for (int h=0;h<historyCount;h++)
+    for (int i=0;i<samplesCount;i++)
+      history[h][i] = Vector3(i/(samplesCount/LINE_LEN) - (LINE_LEN/2.0), 0, 0);
+}
+
+export void kill() {
+  particles.destroy();
+  background.destroy();
+  camera.destroy();
+  texDestroy(tex);
+  shaderDestroy(shader);
+  field.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float bass = visGetFloat(VIS_SOUND_MID) * 0.2;
+  float wave[SOUND_BUFFER_SIZE];
+  visGetFloatv(VIS_SOUND_WAVE,&wave);
+
+  if (visGetFloat(VIS_SOUND_BASS) < -0.4)
+    line_dir = vRandomNormal();
+
+  field.step(timePass*(1+visGetFloat(VIS_SOUND_BASS)));
+
+  Vector3 vOffs = {-8,-8,-8};
+  float mv = timePass*8;
+
+  for (int h=0;h<historyCount;h++)
+    if (h!=history_top)
+      for (int s=0;s<samplesCount;s++) {
+        Vector3 v = history[h][s];
+        history[h][s] = vAdd(v,vMul(field.getField(vMul(vSub(v,vOffs),1/16.0)),mv));
+      }
+
+  next_wave += timePass*15; // 15fps
+  while (next_wave>1) {
+    history_top = (history_top+1)%historyCount;
+    next_wave -= 1;
+
+    for (int i=0;i<samplesCount;i++)
+      history[history_top][i] = vMul(line_dir, i/(samplesCount/(float)LINE_LEN) - (LINE_LEN/2.0));
+  }
+
+  background.step();
+  camera.step();
+
+}
+
+export void render() {
+    setPerspective(125, visGetFloat(VIS_ASPECT), 1, 25);
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    Vector3 n;
+    Colour4 col = Colour4(1,1,1,1);
+
+    float size = getSizeMultiplier();
+
+    particles.start(historyCount*samplesCount);
+    for (int h=historyCount-1;h>=0;h--) {
+      int hn = history_top-h;
+      if (hn<0) hn+=historyCount;
+
+      float f = (historyCount-h) / (float)historyCount;
+      col.a = f*f;
+      /*col.r = 0.5+f/2;
+      col.g = 0.75+f/4;*/
+      particles.addTrail(&history[hn][0],samplesCount,0.5*size,col);
+    }
+    particles.end();
+
+    // draw shadow behind
+    if (background.maskStart()) {
+      shaderBind(shader);
+      texBind(0, tex);
+      glSetInt(GL_DEPTH_MASK, 0);
+      glBlendFunc(GL_SRC_ALPHA,GL_ONE);
+      glSetInt(GL_COLOR, 0x3FFFFFFF);
+      particles.render();
+      glSetInt(GL_DEPTH_MASK, 1);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    shaderBind(shader);
+    texBind(0, tex);
+    glSetInt(GL_DEPTH_MASK, 0);
+    glBlendFunc(GL_SRC_ALPHA,GL_ONE);
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+    particles.render();
+    glSetInt(GL_DEPTH_MASK, 1);
+    background.mainEnd();
+}

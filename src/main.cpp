@@ -49,7 +49,7 @@
 #include <QStyle>
 #include <QSurfaceFormat>
 #include <QSystemTrayIcon>
-#include <QTemporaryDir>
+
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWindow>
@@ -72,52 +72,36 @@ constexpr auto lockPath = "/ScreenSaver";
 constexpr int Random = -1;
 constexpr int legacyR4Preset = -2;
 constexpr int Crawler = 11;
-enum VisualizerSource { BuiltInSource, MilkDropSource, R4Source };
+enum VisualizerSource { BuiltInSource, MilkDropSource, PhospheneSource };
 constexpr auto noMilkFavorites =
     "Favorites only requires a favorite in this folder. Clear the checkbox and press F on a preset in Preview.";
 
-QString defaultR4Executable() {
-    const QDir application(QCoreApplication::applicationDirPath());
-    const auto local = QDir::cleanPath(application.filePath("../local-r4/R4.exe"));
-    return QFileInfo(local).isFile() ? local : QString();
+QDir phospheneDirectory() {
+    const QDir app(QCoreApplication::applicationDirPath());
+    const QDir installed(app.filePath("skreensaver-phosphene"));
+    if (installed.exists("phosphene-player"))
+        return installed;
+    return QDir(app.filePath("phosphene/player"));
 }
 
-QString r4ConfigurationError(const QString &executable) {
-    if (!QFileInfo(executable).isFile())
-        return "Choose R4.exe from the extracted R4 installation folder.";
-#ifndef Q_OS_WIN
-    if (QStandardPaths::findExecutable("wine").isEmpty())
-        return "R4 requires Wine on Linux.";
-    if (qEnvironmentVariableIsEmpty("DISPLAY"))
-        return "R4 requires an X11 or XWayland display on Linux.";
-#endif
+bool hasPhospheneData(const QString &path) {
+    return !path.isEmpty() && QDir(path).exists("scenes/bin/your_logo.pur3s");
+}
+
+QString defaultPhospheneData() {
+    const QDir app(QCoreApplication::applicationDirPath());
+    const QStringList candidates{
+        qEnvironmentVariable("R5_ROOT"), app.filePath("../share/skreensaver/local-r5"),
+        app.filePath("../local-r5"),
+        app.filePath("local-r5"), QDir::home().filePath("Code/Skreensaver/local-r5")};
+    for (const auto &path : candidates)
+        if (hasPhospheneData(path))
+            return QDir(path).absolutePath();
     return {};
 }
 
-bool validR4SceneId(const QString &id) {
-    static const QRegularExpression specialCharacters(QStringLiteral(R"([\[\]\\/\x00-\x1f])"));
-    return !id.isEmpty() && !id.contains(specialCharacters)
-        && QString::fromLatin1(id.toLatin1()) == id;
-}
-
-bool saveR4Preferences(const QString &path, const QByteArrayList &lines) {
-    const QByteArray contents = lines.join('\n');
-    QSaveFile file(path);
-    return file.open(QIODevice::WriteOnly) && file.write(contents) == contents.size() && file.commit();
-}
-
-QByteArray readR4SceneHeader(const QString &path) {
-    QFile input(path);
-    return input.open(QIODevice::ReadOnly) ? input.read(1024).trimmed() : QByteArray();
-}
-
-bool isR4ScenePreference(const QByteArray &line) {
-    constexpr auto prefix = "sys/scene/";
-    if (!line.startsWith(prefix))
-        return false;
-    const auto key = line.sliced(int(sizeof("sys/scene/") - 1)).split('\t').front();
-    return key == "count" || (!key.isEmpty() && std::all_of(key.begin(), key.end(),
-        [](char c) { return c >= '0' && c <= '9'; }));
+QString phosphenePlaylist(const QString &data) {
+    return phospheneDirectory().filePath(hasPhospheneData(data) ? "all.tsv" : "native.tsv");
 }
 
 struct Preferences {
@@ -132,8 +116,8 @@ struct Preferences {
     QString milkFolder = Milk::defaultFolder();
     QString milkPreset;
     bool milkFavoritesOnly = false;
-    QString r4Executable;
-    QString r4Scene;
+    QString phospheneData;
+    QString phospheneScene;
 
     static Preferences load() {
         QSettings settings;
@@ -144,8 +128,12 @@ struct Preferences {
         if (settings.value("milk/enabled", false).toBool())
             source = MilkDropSource;
 #endif
-        if (settings.value("r4/enabled", source == BuiltInSource && preset == legacyR4Preset).toBool())
-            source = R4Source;
+#ifdef SKREENSAVER_PHOSPHENE
+        const bool legacy = settings.value("r4/enabled",
+            source == BuiltInSource && preset == legacyR4Preset).toBool();
+        if (settings.value("phosphene/enabled", legacy).toBool())
+            source = PhospheneSource;
+#endif
         return {
             settings.value("enabled", false).toBool(),
             std::clamp(settings.value("timeoutSeconds", 300).toInt(), 5, 3600),
@@ -158,8 +146,16 @@ struct Preferences {
             Milk::existingFolder(settings.value("milk/folder").toString()),
             settings.value("milk/preset").toString(),
             settings.value("milk/favoritesOnly", false).toBool(),
-            settings.value("r4/executable", defaultR4Executable()).toString(),
-            settings.value("r4/scene").toString()
+            [&settings] {
+                const auto saved = settings.value("phosphene/data", defaultPhospheneData()).toString();
+                // AppImage mount directories change on every launch.
+                if (!saved.isEmpty() && !hasPhospheneData(saved) && saved.endsWith("/local-r5")) {
+                    const auto current = defaultPhospheneData();
+                    if (!current.isEmpty()) return current;
+                }
+                return saved;
+            }(),
+            settings.value("phosphene/scene", "liquid_genesis").toString()
         };
     }
 
@@ -172,9 +168,11 @@ struct Preferences {
         settings.setValue("rotate", rotate);
         settings.setValue("detectGamepad", detectGamepad);
         settings.setValue("reactToAudio", reactToAudio);
-        settings.setValue("r4/enabled", source == R4Source);
-        settings.setValue("r4/executable", r4Executable);
-        settings.setValue("r4/scene", r4Scene);
+#ifdef SKREENSAVER_PHOSPHENE
+        settings.setValue("phosphene/enabled", source == PhospheneSource);
+        settings.setValue("phosphene/data", phospheneData);
+        settings.setValue("phosphene/scene", phospheneScene);
+#endif
 #ifdef SKREENSAVER_PROJECTM
         settings.setValue("milk/enabled", source == MilkDropSource);
         settings.setValue("milk/folder",milkFolder);
@@ -313,16 +311,16 @@ public:
         connect(qApp, &QGuiApplication::screenRemoved, this, [this] { stop(); });
         connect(qApp, &QGuiApplication::screenAdded, this, [this] { stop(); });
         connect(qApp, &QCoreApplication::aboutToQuit, this, &Saver::stop);
-        r4Process_.setProcessChannelMode(QProcess::ForwardedChannels);
-        connect(&r4Process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
-            if (r4Running_ && error == QProcess::FailedToStart)
-                finishR4(r4Process_.errorString());
+        phospheneProcess_.setProcessChannelMode(QProcess::ForwardedChannels);
+        connect(&phospheneProcess_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+            if (phospheneRunning_ && error == QProcess::FailedToStart)
+                finishPhosphene(phospheneProcess_.errorString());
         });
-        connect(&r4Process_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
-            if (!r4Running_)
+        connect(&phospheneProcess_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+            if (!phospheneRunning_)
                 return;
-            finishR4(status == QProcess::CrashExit || code != 0
-                ? QString("R4 stopped with exit code %1.").arg(code) : QString());
+            finishPhosphene(status == QProcess::CrashExit || code != 0
+                ? QString("Phosphene stopped with exit code %1.").arg(code) : QString());
         });
         connect(&rotation_, &QTimer::timeout, this, [this] {
 #ifdef SKREENSAVER_PROJECTM
@@ -408,7 +406,9 @@ public slots:
 #ifdef SKREENSAVER_PROJECTM
             source_->addItem("MilkDrop", int(MilkDropSource));
 #endif
-            source_->addItem("R4", int(R4Source));
+#ifdef SKREENSAVER_PHOSPHENE
+            source_->addItem("Phosphene", int(PhospheneSource));
+#endif
             source_->setCurrentIndex(source_->findData(int(preferences_.source)));
             preset_ = new QComboBox;
             const auto names = Visual::names();
@@ -416,29 +416,27 @@ public slots:
                 preset_->addItem(names.at(i), i);
             preset_->addItem("Random", Random);
             preset_->setCurrentIndex(preset_->findData(preferences_.preset));
-            auto *r4Picker = new QWidget;
-            auto *r4Layout = new QHBoxLayout(r4Picker);
-            r4Layout->setContentsMargins(0, 0, 0, 0);
-            r4Executable_ = new QLineEdit(preferences_.r4Executable);
-            r4Executable_->setPlaceholderText("Path to R4.exe");
-            r4Scene_ = new QComboBox;
-            r4Scene_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-            r4Scene_->setMinimumContentsLength(24);
-            updateR4Scenes(preferences_.r4Scene);
-            connect(r4Executable_, &QLineEdit::editingFinished, this, [this] {
-                updateR4Scenes(r4Scene_->currentData().toString());
+            auto *dataPicker = new QWidget;
+            auto *dataLayout = new QHBoxLayout(dataPicker);
+            dataLayout->setContentsMargins(0, 0, 0, 0);
+            phospheneData_ = new QLineEdit(preferences_.phospheneData);
+            phospheneData_->setPlaceholderText("Optional local-r5 folder");
+            phospheneScene_ = new QComboBox;
+            phospheneScene_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+            phospheneScene_->setMinimumContentsLength(25);
+            updatePhospheneScenes(preferences_.phospheneScene);
+            connect(phospheneData_, &QLineEdit::editingFinished, this, [this] {
+                updatePhospheneScenes(phospheneScene_->currentData().toString());
             });
-            auto *r4Browse = new QPushButton("Browse…");
-            r4Layout->addWidget(r4Executable_);
-            r4Layout->addWidget(r4Browse);
-            connect(r4Browse, &QPushButton::clicked, this, [this] {
-                const auto current = r4Executable_->text().trimmed();
-                const auto path = QFileDialog::getOpenFileName(settings_, "Select R4 executable",
-                    current.isEmpty() ? defaultR4Executable() : current,
-                    "Windows executables (*.exe *.EXE);;All files (*)");
-                if (!path.isEmpty()) {
-                    r4Executable_->setText(path);
-                    updateR4Scenes(r4Scene_->currentData().toString());
+            auto *browse = new QPushButton("Browse…");
+            dataLayout->addWidget(phospheneData_);
+            dataLayout->addWidget(browse);
+            connect(browse, &QPushButton::clicked, this, [this] {
+                const auto folder = QFileDialog::getExistingDirectory(settings_,
+                    "Select local-r5 folder", phospheneData_->text().trimmed());
+                if (!folder.isEmpty()) {
+                    phospheneData_->setText(folder);
+                    updatePhospheneScenes(phospheneScene_->currentData().toString());
                 }
             });
             delay_ = new QSpinBox;
@@ -452,8 +450,8 @@ public slots:
             form->addRow(enabled_);
             form->addRow("Visualizer source", source_);
             form->addRow("Visualizer", preset_);
-            form->addRow("R4 executable", r4Picker);
-            form->addRow("R4 scene", r4Scene_);
+            form->addRow("Phosphene data", dataPicker);
+            form->addRow("Phosphene scene", phospheneScene_);
             rotate_ = new QCheckBox("Switch visualizers automatically");
             rotate_->setChecked(preferences_.rotate);
             interval_ = new QSpinBox;
@@ -472,20 +470,21 @@ public slots:
             milk_ = new Milk::Panel(preferences_.milkFolder, preferences_.milkPreset,
                                     preferences_.milkFavoritesOnly);
             columns->addWidget(milk_);
-            const auto updateSourceControls = [this, r4Picker, form] {
+            auto *controlsHint = new QLabel("F1 key for visualisator controls");
+            controlsHint->setAlignment(Qt::AlignCenter);
+            const auto updateSourceControls = [this, dataPicker, form, controlsHint] {
                 const int source = source_->currentData().toInt();
+                controlsHint->setVisible(source == MilkDropSource || source == PhospheneSource);
                 milk_->setVisible(source == MilkDropSource);
                 form->setRowVisible(preset_, source == BuiltInSource);
-                const bool r4Selected = source == R4Source;
-                form->setRowVisible(r4Picker, r4Selected);
-                form->setRowVisible(r4Scene_, r4Selected);
-                rotate_->setDisabled(r4Selected);
-                interval_->setDisabled(r4Selected);
-                playback_->setDisabled(r4Selected);
+                const bool showPhosphene = source == PhospheneSource;
+                form->setRowVisible(dataPicker, showPhosphene);
+                form->setRowVisible(phospheneScene_, showPhosphene);
             };
             connect(source_, &QComboBox::currentIndexChanged, this, updateSourceControls);
             updateSourceControls();
             layout->addLayout(columns);
+            layout->addWidget(controlsHint);
             layout->addWidget(status_);
             auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Close);
             auto *apply = buttons->button(QDialogButtonBox::Apply);
@@ -554,41 +553,51 @@ private:
                 preset_->currentData().isValid() ? preset_->currentData().toInt() : Crawler,
                 playback_->isChecked(), interval_->value(), rotate_->isChecked(),
                 gamepadOption_->isChecked(), VisualizerSource(source_->currentData().toInt()), milk_->folder(),
-                milk_->preset(), milk_->favoritesOnly(), r4Executable_->text().trimmed(),
-                r4Scene_->currentData().toString()};
+                milk_->preset(), milk_->favoritesOnly(), phospheneData_->text().trimmed(),
+                phospheneScene_->currentData().toString()};
     }
 
-    void updateR4Scenes(const QString &selected) {
-        r4Scene_->clear();
-        r4Scene_->addItem("Random", QString());
-        const QFileInfo executable(r4Executable_->text().trimmed());
-        if (!executable.isFile())
+    void updatePhospheneScenes(const QString &selected) {
+        phospheneScene_->clear();
+        phospheneScene_->addItem("Random", QString());
+        QFile list(phosphenePlaylist(phospheneData_->text().trimmed()));
+        if (!list.open(QIODevice::ReadOnly | QIODevice::Text))
             return;
-        const QDir folder(executable.dir().filePath("data/predefine"));
-        static const QRegularExpression sceneHeader(
-            QStringLiteral(R"(^\s*scene\s*\()"), QRegularExpression::CaseInsensitiveOption);
-        static const QRegularExpression displayName(
-            QStringLiteral("\"name\"\\s*=\\s*\"([^\"]+)\""), QRegularExpression::CaseInsensitiveOption);
-        for (const auto &file : folder.entryInfoList({"*.r4"}, QDir::Files | QDir::Readable,
-                                                      QDir::Name | QDir::IgnoreCase)) {
-            const auto id = file.completeBaseName();
-            if (!validR4SceneId(id))
-                continue;
-            const auto header = QString::fromLatin1(readR4SceneHeader(file.absoluteFilePath()));
-            if (!sceneHeader.match(header).hasMatch())
-                continue;
-            const auto name = displayName.match(header).captured(1);
-            r4Scene_->addItem(name.isEmpty() ? id : name, id);
+        while (!list.atEnd()) {
+            const auto row = QString::fromUtf8(list.readLine()).trimmed().split('\t');
+            const auto id = row.first();
+            if (id.isEmpty()) continue;
+            auto title = id;
+            if (id.startsWith("r4_")) {
+                title = row.value(1, id);
+            } else {
+                auto words = id.split('_');
+                for (auto &word : words)
+                    if (!word.isEmpty()) word[0] = word.at(0).toUpper();
+                title = words.join(' ');
+            }
+            phospheneScene_->addItem(title, id);
         }
-        r4Scene_->setCurrentIndex(qMax(0, r4Scene_->findData(selected)));
+        phospheneScene_->setCurrentIndex(qMax(0, phospheneScene_->findData(selected)));
+    }
+
+    QString phospheneError(const Preferences &options) const {
+        const QFileInfo player(phospheneDirectory().filePath("phosphene-player"));
+        if (!player.isFile() || !player.isExecutable())
+            return "Phosphene player is missing. Build and install the Linux renderer.";
+        if (!options.phospheneData.isEmpty() && !hasPhospheneData(options.phospheneData))
+            return "Choose the local-r5 folder or clear the path for the native scenes.";
+        if (!QFileInfo(phosphenePlaylist(options.phospheneData)).isReadable())
+            return "The Phosphene playlist is missing.";
+        return {};
     }
 
     void apply() {
         const auto next = draft();
-        if (next.source == R4Source) {
-            const auto error = r4ConfigurationError(next.r4Executable);
+        if (next.source == PhospheneSource) {
+            const auto error = phospheneError(next);
             if (!error.isEmpty()) {
-                QMessageBox::information(settings_, "R4", error);
+                QMessageBox::information(settings_, "Phosphene", error);
                 return;
             }
         }
@@ -665,7 +674,7 @@ private:
     }
 
     bool running() const {
-        if (r4Running_)
+        if (phospheneRunning_)
             return true;
 #ifdef SKREENSAVER_PROJECTM
         if (!milkWindows_.empty()) return true;
@@ -675,8 +684,8 @@ private:
 
     void start(const Preferences &options, bool preview) {
         if (running()) stop();
-        if (options.source == R4Source) {
-            startR4(options.r4Executable, options.r4Scene, preview);
+        if (options.source == PhospheneSource) {
+            startPhosphene(options, preview);
             return;
         }
         auto screens = QGuiApplication::screens();
@@ -743,116 +752,52 @@ private:
         animation_.start(10);
     }
 
-    void startR4(const QString &executable, const QString &scene, bool preview) {
+    void startPhosphene(const Preferences &options, bool preview) {
         preview_ = preview;
-        const auto error = r4ConfigurationError(executable);
+        const auto error = phospheneError(options);
         if (!error.isEmpty()) {
-            finishR4(error);
+            finishPhosphene(error);
             return;
         }
-        const QFileInfo file(executable);
-        if (!scene.isEmpty() && !configureR4StartupScene(file.dir(), scene)) {
-            finishR4("Could not set the selected R4 scene. Check that the scene exists and the R4 folder is writable.");
-            return;
-        }
-        r4Process_.setWorkingDirectory(file.absolutePath());
-#ifdef Q_OS_WIN
-        r4Process_.setProgram(file.absoluteFilePath());
-        r4Process_.setArguments({});
-#else
-        auto environment = QProcessEnvironment::systemEnvironment();
-        environment.remove("WAYLAND_DISPLAY");
-        environment.remove("WAYLAND_SOCKET");
-        environment.insert("__GLX_VENDOR_LIBRARY_NAME", "mesa");
-        environment.insert("LIBGL_ALWAYS_SOFTWARE", "1");
-        r4Process_.setProcessEnvironment(environment);
-        r4Process_.setProgram(QStandardPaths::findExecutable("wine"));
-        r4Process_.setArguments({file.absoluteFilePath()});
-#endif
-        r4Running_ = true;
-        r4Process_.start();
-    }
-
-    bool configureR4StartupScene(const QDir &folder, const QString &scene) {
-        if (!validR4SceneId(scene))
-            return false;
-        const QDir catalog(folder.filePath("data/predefine"));
-        const auto selected = catalog.filePath(scene + ".r4");
-        if (!QFileInfo(selected).isFile())
-            return false;
-        auto sceneFolder = std::make_unique<QTemporaryDir>(catalog.filePath("skreensaver-XXXXXX"));
-        if (!sceneFolder->isValid() || !QFile::copy(selected, sceneFolder->filePath(scene + ".r4")))
-            return false;
-        for (const auto &file : catalog.entryInfoList({"*.r4"}, QDir::Files | QDir::Readable)) {
-            const auto header = readR4SceneHeader(file.absoluteFilePath()).left(8).toLower();
-            if ((header.startsWith("fade") || header.startsWith("overlay")) &&
-                !QFile::copy(file.absoluteFilePath(), sceneFolder->filePath(file.fileName())))
-                return false;
-        }
-        const auto path = folder.filePath("data/prefs.txt");
-        QFile input(path);
-        QByteArrayList lines;
-        if (input.exists()) {
-            if (!input.open(QIODevice::ReadOnly))
-                return false;
-            lines = input.readAll().split('\n');
-            input.close();
-        }
-        QByteArrayList previous;
-        for (const auto &line : std::as_const(lines))
-            if (isR4ScenePreference(line))
-                previous.append(line);
-        lines.removeIf(isR4ScenePreference);
-        if (!lines.isEmpty() && lines.back().isEmpty())
-            lines.removeLast();
-        const auto directory = QFileInfo(sceneFolder->path()).fileName().toLatin1();
-        const auto setting = "sys/scene/0\t" + directory + "\\\t\r";
-        lines.append("sys/scene/count\t1\t\r");
-        lines.append(setting);
-        lines.append(QByteArray());
-        if (!saveR4Preferences(path, lines))
-            return false;
-        r4SceneFolder_ = std::move(sceneFolder);
-        r4StartupPath_ = path;
-        r4StartupSetting_ = setting;
-        r4PreviousSceneSettings_ = previous;
-        return true;
-    }
-
-    void restoreR4StartupScene() {
-        if (r4StartupPath_.isEmpty())
-            return;
-        QFile input(r4StartupPath_);
-        if (input.open(QIODevice::ReadOnly)) {
-            auto lines = input.readAll().split('\n');
-            input.close();
-            const auto setting = std::find_if(lines.begin(), lines.end(), [this](const QByteArray &line) {
-                return line.trimmed() == r4StartupSetting_.trimmed();
-            });
-            if (setting != lines.end()) {
-                lines.removeIf(isR4ScenePreference);
-                for (auto it = r4PreviousSceneSettings_.crbegin(); it != r4PreviousSceneSettings_.crend(); ++it)
-                    lines.prepend(*it);
-                if (!saveR4Preferences(r4StartupPath_, lines)) {
-                    qWarning() << "Could not restore the R4 startup scene in" << r4StartupPath_;
-                    return;
-                }
+        const auto dir = phospheneDirectory();
+        const QString root = options.phospheneData.isEmpty()
+            ? dir.absolutePath() : QDir(options.phospheneData).absolutePath();
+        QStringList args{root, "--playlist", phosphenePlaylist(options.phospheneData),
+                         "--cycle", "--seconds", QString::number(options.rotate ? options.switchSeconds : 0),
+                         "--fullscreen"};
+        if (!options.reactToAudio)
+            args << "--demo";
+        auto env = QProcessEnvironment::systemEnvironment();
+        env.remove("OPENMORPHYRE_FULLSCREEN_STATE");
+        env.remove("START_SCENE");
+        auto scene = options.phospheneScene;
+        if (scene.isEmpty()) {
+            QFile list(phosphenePlaylist(options.phospheneData));
+            if (list.open(QIODevice::ReadOnly)) {
+                const auto rows = list.readAll().trimmed().split('\n');
+                if (!rows.isEmpty())
+                    scene = QString::fromUtf8(rows.at(QRandomGenerator::global()->bounded(int(rows.size()))).split('\t').first());
             }
         }
-        r4StartupPath_.clear();
-        r4SceneFolder_.reset();
+        if (!scene.isEmpty()) env.insert("START_SCENE", scene);
+        phospheneProcess_.setWorkingDirectory(dir.absolutePath());
+        phospheneProcess_.setProcessEnvironment(env);
+        phospheneProcess_.setProgram(dir.filePath("phosphene-player"));
+        phospheneProcess_.setArguments(args);
+        phospheneRunning_ = true;
+        phospheneProcess_.start();
     }
 
-    void finishR4(const QString &error) {
+    void finishPhosphene(const QString &error) {
         const bool notify = preview_;
-        r4Running_ = false;
-        restoreR4StartupScene();
+        phospheneRunning_ = false;
+
         preview_ = false;
         if (error.isEmpty())
             return;
         qWarning().noquote() << error;
         if (notify)
-            QMessageBox::warning(settings_, "R4", error);
+            QMessageBox::warning(settings_, "Phosphene", error);
     }
 
 #ifdef SKREENSAVER_PROJECTM
@@ -1004,12 +949,14 @@ private:
     }
 
     void stop() {
-        r4Running_ = false;
-        if (r4Process_.state() != QProcess::NotRunning) {
-            r4Process_.kill();
-            r4Process_.waitForFinished(1000);
+        phospheneRunning_ = false;
+        if (phospheneProcess_.state() != QProcess::NotRunning) {
+            phospheneProcess_.terminate();
+            if (!phospheneProcess_.waitForFinished(450)) {
+                phospheneProcess_.kill();
+                phospheneProcess_.waitForFinished(1000);
+            }
         }
-        restoreR4StartupScene();
         rotation_.stop();
         animation_.stop();
 #ifdef SKREENSAVER_PROJECTM
@@ -1042,12 +989,9 @@ private:
     QSpinBox *interval_ = nullptr;
     bool preview_ = false;
     bool renderProblem_ = false;
-    QProcess r4Process_;
-    QString r4StartupPath_;
-    QByteArray r4StartupSetting_;
-    QByteArrayList r4PreviousSceneSettings_;
-    std::unique_ptr<QTemporaryDir> r4SceneFolder_;
-    bool r4Running_ = false;
+    QProcess phospheneProcess_;
+
+    bool phospheneRunning_ = false;
     Milk::Panel *milk_ = nullptr;
 #ifdef SKREENSAVER_PROJECTM
     std::vector<std::unique_ptr<Milk::Window>> milkWindows_;
@@ -1069,8 +1013,8 @@ private:
     QCheckBox *gamepadOption_ = nullptr;
     QComboBox *source_ = nullptr;
     QComboBox *preset_ = nullptr;
-    QLineEdit *r4Executable_ = nullptr;
-    QComboBox *r4Scene_ = nullptr;
+    QLineEdit *phospheneData_ = nullptr;
+    QComboBox *phospheneScene_ = nullptr;
     QSpinBox *delay_ = nullptr;
     QLabel *status_ = nullptr;
 };

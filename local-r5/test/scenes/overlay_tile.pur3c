@@ -1,0 +1,84 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+
+CSquare square;
+int shader;
+
+int tilesx, tilesy;
+bool mirror;
+float alpha;
+
+export void init() {
+  int i,j;
+
+  square.create();
+
+  shader = shaderLoad("vSimple.glsl", "fTexture.glsl");
+  tilesx = xmlInt("TilesX", 2);
+  tilesy = xmlInt("TilesY", 2);
+  mirror = xmlInt("Mirror", 0)!=0;
+  
+  alpha = 0;
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shader);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+
+  if (xmlInt("FadeOut", 0)) {
+    alpha -= timePass;
+    if (alpha<=0) {
+      alpha=0;
+      visSetInt(VIS_FINISHED,1); // this will force the overlay to be removed
+    }  
+  } else {
+    alpha += timePass;
+    if (alpha>1) alpha=1;
+  }
+}
+
+export void render() {
+ int i,j;
+
+ Matrix identity;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF); 
+ int sceneTex; 
+
+ // we render a smaller texture if we're shrinking down to get the speed better.
+ visRenderChildToTexture(0, timePass, (tilesx>1)?-2:-1, (tilesy>1)?-2:-1);
+ sceneTex = visGetRenderedTexture();
+
+ shaderBind(shader);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO); 
+ setIdentity(MAT_MODEL);
+
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ texBind(0, sceneTex);
+ glSetInt(GL_TEXTURE_WRAP, GL_REPEAT); // we need this (it should be default but can get screwed up by other scenes)
+
+ setOrtho(0,1+(tilesx-1)*alpha,0,1+(tilesy-1)*alpha);
+ for(int y=0;y<tilesy;y++) {
+   float ty = mirror ? (y&1) : 0; // flip odd rows
+   for(int x=0;x<tilesx;x++) {
+     float tx = mirror ? (x&1) : 0; // flip off columns
+     square.renderAt(x,y,x+1,y+1,
+                     tx,ty,1-tx,1-ty);
+   }
+ }
+
+ texUnBind(0);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+
+ // we're done with this texture
+ texRenderFinished(sceneTex);
+
+}

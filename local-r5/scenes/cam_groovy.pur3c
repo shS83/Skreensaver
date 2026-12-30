@@ -1,0 +1,115 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+#include "textureUtils.pur3h"
+
+CSquare square;
+int shaderNormal, shaderCombine, shaderDiff, shaderBlur, shaderColMap;
+int tex,  texColMap;
+int texBackground, texBlur; // renderables
+
+export void init() {
+  int i,j;
+
+  square.create();
+
+  shaderNormal = shaderLoad("vSimple.glsl", "fTexture.glsl");
+  shaderCombine = shaderLoad("vSimple.glsl", "fCombine.glsl");
+  shaderDiff = shaderLoad("vSimple.glsl", "fDifference.glsl");
+  shaderBlur = shaderLoad("vSimple.glsl", "fBlur8.glsl");
+  shaderColMap = shaderLoad("vSimple.glsl", "fColorMapBW.glsl");
+
+  tex = texLoad("xml://Texture");
+  texColMap = texLoad("xml://ColorMap");
+  texBackground = 0;
+  texBlur = 0;
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shaderNormal);
+  shaderDestroy(shaderCombine);
+  shaderDestroy(shaderDiff);
+  shaderDestroy(shaderBlur);
+  shaderDestroy(shaderColMap);
+  texDestroy(tex);
+  texDestroy(texColMap);
+  if (texBackground) texRenderFinished(texBackground);
+  if (texBlur) texRenderFinished(texBlur);
+}
+
+export void step() {
+}
+
+export void render() {
+ int i,j;
+
+ int xml[32];
+ xmlString(&xml, 32, "Type", "");
+ if (strequal(&xml, "overlay")) {
+ 
+   float timePass = visGetFloat(VIS_TIME_DIFF);
+   visRenderChildToScreen(0, timePass);
+ }
+ 
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ setOrtho(-1,1,1,-1);
+ setIdentity(MAT_MODEL);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+
+ shaderBind(shaderColMap);
+ texBind(0, texBlur);
+ texBind(1, texColMap);
+ square.render();
+ texUnBind(0);
+ texUnBind(1);
+
+ // Store+blur 
+ int texSize = 256;
+ float d = 1 - visGetFloat(VIS_TIME_DIFF)*2;
+ texRenderBegin(texSize,texSize,true /*float*/);
+ float z = 1 - visGetFloat(VIS_TIME_DIFF)*4;
+ setOrtho(-z,z,-z,z);
+ setIdentity(MAT_MODEL);
+ shaderBind(shaderBlur); 
+ shaderUniform2("step", 2.0/texSize, 2.0/texSize);
+ texBind(0, texBlur);
+ glSetInt(GL_COLOR, rgba(d,d,d,1));
+ square.render();
+ texUnBind(0);
+ if (texBlur) texRenderFinished(texBlur);
+ // add the diff
+ setOrtho(-1,1,-1,1);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+ glSetInt(GL_COLOR, rgba(1,1,1,1));
+ shaderBind(shaderDiff); 
+ shaderUniform1("offset", -0.1);
+ shaderUniform1("multiplier", 1);
+ texBind(0, texBackground);
+ texBind(1, tex);
+ square.render();
+ texUnBind(0);
+ texUnBind(1);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+
+ texBlur = texRenderEnd();
+
+ // Store what was on the screen last frame...
+ texRenderBegin(320,240,true /*float*/);
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+ glSetInt(GL_COLOR, rgba(1,1,1,0.05));
+ shaderBind(shaderCombine); 
+ texBind(0, tex);
+ texBind(0, texBackground);
+ square.render();
+ texUnBind(0);
+ texUnBind(1);
+ if (texBackground) texRenderFinished(texBackground);
+ texBackground = texRenderEnd();
+
+ glSetInt(GL_DEPTH_TEST, 1);
+}

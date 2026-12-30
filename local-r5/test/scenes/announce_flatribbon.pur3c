@@ -1,0 +1,147 @@
+#include "mathutils.pur3h"
+#include "string.pur3h"
+#include "Square.pur3h"
+#include "ColourParticles.pur3h"
+#include "FontSpacing.pur3h"
+#include "Tunnel.pur3h"
+
+
+const int TUNNEL_SECTIONS = 32;
+const int SECTION_LENGTH = 8;
+
+const float HSIZE = 1.0 / (SECTION_LENGTH);
+const float VSIZE = 1.5;
+const float TEXT_PADDING = 2.5;
+const int FONT_SLICES = 4; // how many slices do we have so text flows
+
+int shaderTex;
+int texFont;
+CColourParticles font_particles;
+CTunnel tunnel;
+
+float time;
+float movAmount;
+int tunnelOffset;
+float alpha;
+
+int text[1024];
+int text_length;
+float text_reallength;
+
+export void init() {
+  int i,j;
+
+  font_particles.create();
+  shaderTex = shaderLoad("vSimple.glsl", "fTexMono.glsl");
+  texFont = texLoad("pro/font.png");
+
+  text_length = 0;
+  time = 0;
+  movAmount = 0;
+  tunnelOffset = 0;
+  alpha = 0;
+  
+  tunnel.create(TUNNEL_SECTIONS, SECTION_LENGTH);
+  tunnel.twistAmount = 0.25;
+}
+
+export void kill() {
+  font_particles.destroy();
+  shaderDestroy(shaderTex);
+  texDestroy(texFont);
+  tunnel.destroy();
+}
+
+export void step() {
+ /* grab text - we can't do this on reset as the text won't have been set */
+ xmlString(&text, sizeof(text), "Text", "");
+ text_length = strlen(&text);
+ text_reallength = 0;
+ for (int i=0;i<text_length;i++)
+   text_reallength += HSIZE * FONT_CHAR_SPACING[text[i]];
+ 
+  float finalTime = xmlFloat("Time", 10);
+  float timepass = visGetFloat(VIS_TIME_DIFF);
+  if (timepass<0) timepass = 0;
+  time += timepass;
+  
+  movAmount += timepass*(text_reallength+TEXT_PADDING*1.5) / finalTime;
+  while (movAmount>=1) {
+     movAmount -= 1;
+     tunnelOffset++;
+     tunnel.nextSection();
+  }
+
+  alpha = min(min(time, finalTime-time), 1);
+  visSetInt(VIS_FINISHED, time>=finalTime);
+}
+
+export void render() {
+ 
+ Matrix mId, ma;
+ matIdentity(&mId);
+ 
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ visRenderChildToScreen(0, timePass);
+ glClear(0,0,0,1,GL_DEPTH_BUFFER_BIT);
+ 
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+  
+ setMatrix(MAT_MODEL, &mId);
+ setOrtho(-1,1,-1,1);
+
+ float o = 1;
+ Vector3 cEye = vAdd(tunnel.getPos(movAmount+o), vMul(tunnel.getSide(movAmount+o), 3));
+ Vector3 cObj = tunnel.getPos(movAmount+o+0.2);
+ Vector3 cUp = tunnel.getUp(movAmount+o);
+ matLookAt(&ma, &mId, &cEye, &cObj, &cUp);
+ setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 40);
+ setMatrix(MAT_MODEL,&ma);
+
+ Vector3 normal = Vector3(0,0,1);
+ Vector3 rect[4];
+ 
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ glSetInt(GL_DEPTH_MASK, 0);
+ glSetInt(GL_DEPTH_TEST, 0);
+ shaderBind(shaderTex);
+ texBind(0, texFont);
+ 
+ glSetInt(GL_COLOR, rgba(1,1,1,alpha));
+ Colour4 col = Colour4(1,1,1,alpha);
+ 
+ float offset = TEXT_PADDING + text_reallength - tunnelOffset;
+ if (text_length > 0) {
+   font_particles.start(text_length*FONT_SLICES);
+   for (int i=text_length-1;i>=0;i--) {
+     float hsize = HSIZE * FONT_CHAR_SPACING[text[i]];
+     offset -= hsize/2;
+     if ((offset > 0) & (offset < TUNNEL_SECTIONS-3) & (text[i]!=32)) {
+       for (int s=0;s<FONT_SLICES;s++) {
+         float sa = s/(float)FONT_SLICES;
+         float sb = (s+1)/(float)FONT_SLICES;
+         float oa = offset+HSIZE*(sa-0.5);
+         float ob = offset+HSIZE*(sb-0.5);
+         Vector3 posa = tunnel.getPos(oa);
+         Vector3 posb = tunnel.getPos(ob);
+         Vector3 dya = vMul(tunnel.getUp(oa), VSIZE);
+         Vector3 dyb = vMul(tunnel.getUp(ob), VSIZE);
+  
+         rect[0] = vAdd(posa, dya);
+         rect[1] = vAdd(posb, dyb);
+         rect[2] = vSub(posb, dyb);
+         rect[3] = vSub(posa, dya);
+         font_particles.addCharacterSlice(text[i], &rect, normal, col, 
+              sa, sb);
+       }
+     }
+     offset -= hsize/2;
+   }
+
+   font_particles.end();
+   font_particles.render();
+ }
+ glSetInt(GL_DEPTH_MASK, 1);
+ glSetInt(GL_DEPTH_TEST, 1);
+}

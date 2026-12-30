@@ -1,0 +1,10 @@
+<Customizer sourcefile="ledspectrum.pur3c">
+<Enum id="Style" value="0" name="Bottom" />
+<Enum id="Style" value="1" name="Top" />
+<Enum id="Style" value="2" name="Middle" />
+<Enum id="Style" value="3" name="Top and Bottom" />
+<Option id="BgColour" area="mid" sortorder="900" type="colour" default="0xFF000000" name="Background Colour"/>
+<Option id="Colour1" area="mid" sortorder="900" type="colour" default="0xFFFFFFFF" name="Colour 1"/>
+<Option id="Colour2" area="mid" sortorder="900" type="colour" default="0xFFFFFFFF" name="Colour 2"/>
+<Option id="Style" area="fg" sortorder="2000" type="enum" default="0" name="Style"/>
+</Customizer>

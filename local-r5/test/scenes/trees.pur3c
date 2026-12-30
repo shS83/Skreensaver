@@ -1,0 +1,271 @@
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "mathutils.pur3h"
+#include "VertexBuffer.pur3h"
+#include "Tunnel.pur3h"
+#include "ColourParticles.pur3h"
+#include "JumpCamera.pur3h"
+#include "Trees.pur3h"
+
+T2N3V3[16] VB_TRUNK = {
+{{0,0},{-0.707,0,0.707},{-0.1,0,0.1}},
+{{1,0},{0.707,0,0.707},{0.1,0,0.1}},
+{{1,1},{0.707,0,0.707},{0.1,1,0.1}},
+{{0,1},{-0.707,0,0.707},{-0.1,1,0.1}},
+
+{{0,0},{-0.707,0,-0.707},{-0.1,0,-0.1}},
+{{1,0},{0.707,0,-0.707},{0.1,0,-0.1}},
+{{1,1},{0.707,0,-0.707},{0.1,1,-0.1}},
+{{0,1},{-0.707,0,-0.707},{-0.1,1,-0.1}},
+
+{{0,0},{0.707,0,-0.707},{0.1,0,-0.1}},
+{{1,0},{0.707,0,0.707},{0.1,0,0.1}},
+{{1,1},{0.707,0,0.707},{0.1,1,0.1}},
+{{0,1},{0.707,0,-0.707},{0.1,1,-0.1}},
+
+{{0,0},{-0.707,0,-0.707},{-0.1,0,-0.1}},
+{{1,0},{-0.707,0,0.707},{-0.1,0,0.1}},
+{{1,1},{-0.707,0,0.707},{-0.1,1,0.1}},
+{{0,1},{-0.707,0,-0.707},{-0.1,1,-0.1}},
+};
+
+const int TREE_ELEMENTS = 128;
+
+const float MIN_CAM_HEIGHT = 1;
+const float MAX_CAM_HEIGHT = 20;
+const float ELEMENT_DIST = 80; // max dist of displayed elements
+const float ELEMENT_SPAWN_AREA = 30; // how spread out are elements when they are added
+
+const float ELEMENT_SIZE = 4;
+
+CTreeElement[TREE_ELEMENTS] elements;
+
+float amt;
+
+CTunnel camera_tunnel;
+CJumpCamera camera;
+CColourParticles particles;
+CVertexBuffer branch;
+CBackground background;
+CRandomRenderSolid solidRender;
+
+// Add leaves to trees!
+// #define LEAVES
+
+#ifdef LEAVES
+int shaderLeaf;
+int texLeaf;
+#endif
+
+/* new element - splatter them over an area */
+void newElement(CTreeElement *element, Vector3 centre, Vector3 dir) {
+  Vector3 p = {0,0,0};
+  while (vDot3(p, dir) <= 0) {
+    p.x = (rand()-0.5) * 2 * (ELEMENT_DIST+ELEMENT_SPAWN_AREA);
+    p.y = 0;
+    p.z = (rand()-0.5) * 2 * (ELEMENT_DIST+ELEMENT_SPAWN_AREA);
+  }
+  p = vAdd(p, centre)
+  p.y = 0; // on the ground!
+  element->construct(&branch, p, ELEMENT_SIZE);
+  element->alpha = 1;
+}
+
+/* Update element - add them far enough away that they won't be seen */
+void updateElement(CTreeElement *element, Vector3 centre, Vector3 dir) {
+  Vector3 side = vNorm(vCross(dir, Vector3(0,1,0)));
+
+  Vector3 d = vNorm(vAdd(dir, vMul(side, (rand()-0.5)*1.0)));
+  float range = ELEMENT_DIST + rand()*ELEMENT_SPAWN_AREA;
+  Vector3 p = vAdd(centre, vMul(d, range));
+  p.y = 0; // on the ground!
+  
+  element->construct(&branch, p, ELEMENT_SIZE);
+  element->alpha = 0;
+}
+
+/* Move the camera - but close to the ground */
+void nextCameraTunnelSection() {
+  CTunnelSection *previous = camera_tunnel.getSection(-1);
+  Vector3 pos = vAdd(vMul(previous->dir, camera_tunnel.sectionSpacing), previous->pos);
+  Vector3 up = {0, 1, 0};
+  Vector3 side = vNorm(vCross(previous->dir, up));
+  pos = vAdd(pos, vMul(side, (rand()-0.5)*16));
+
+  float cam_mid = (MIN_CAM_HEIGHT + MAX_CAM_HEIGHT) / 2;
+  pos.y += ((rand()-0.5)*4) + (cam_mid - pos.y)*0.2;
+  if (pos.y < MIN_CAM_HEIGHT) pos.y = MIN_CAM_HEIGHT;
+  if (pos.y > MAX_CAM_HEIGHT) pos.y = MAX_CAM_HEIGHT;
+
+  camera_tunnel.nextSectionAt(pos);
+  /* try and force the camera to have up in the correct location! */
+  CTunnelSection *current = camera_tunnel.getSection(-1);
+  current->up = vNorm(vAdd(current->up, vMul(up, 0.3)));
+  current->side = vNorm(vCross(current->dir, current->up));
+}
+
+export void init() {
+    background.create();
+    solidRender.create();
+
+    branch.createFrom(&VB_TRUNK, sizeof(VB_TRUNK));
+    branch.setDefaultRenderType(VB_QUADS);
+
+#ifdef LEAVES
+    texLeaf = texLoad("particle.png");
+    shaderLeaf = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+#endif
+
+
+    int i;
+
+    particles.create();
+    camera_tunnel.create(6, /* spacing */20);
+    for (i=0;i<=camera_tunnel.sectionCount+8;i++)
+      nextCameraTunnelSection();
+
+    camera.create(Vector3(-5,0,-2), Vector3(5,5,2),
+                  Vector3(-2,0,-10), Vector3(2,2,-10),
+                  Vector3(0,1,0));
+    camera.upRotation *= 0.5;
+
+    Vector3 centre = camera_tunnel.getPos(1);
+    Vector3 dir = camera_tunnel.getDir(0);
+    for (i=0;i<TREE_ELEMENTS;i++) {
+      elements[i].create();
+    }
+    for (i=0;i<TREE_ELEMENTS;i++)
+      newElement(&elements[i], centre, dir);
+
+    amt = 0; /* force calculation of new locations */
+}
+
+export void kill() {
+    particles.destroy();
+
+    camera_tunnel.destroy();
+    camera.destroy();
+#ifdef LEAVES
+    texDestroy(texLeaf);
+    shaderDestroy(shaderLeaf);
+#endif
+
+    for (int i=0;i<TREE_ELEMENTS;i++)
+      elements[i].destroy();
+    branch.destroy();
+
+    background.destroy();
+    solidRender.destroy();
+}
+
+export void step() {
+    int i;
+
+    float timePass = visGetFloat(VIS_TIME_DIFF);
+    float bass = visGetFloat(VIS_SOUND_BASS) * 0.25;
+
+    amt = soundSync(amt);
+    while (amt >= 1) {
+      nextCameraTunnelSection();
+      amt -= 1;
+    }
+
+    camera.step();
+
+    Vector3 cEye = camera_tunnel.getPos(amt);
+    Vector3 cUp = camera_tunnel.getUp(amt);
+    Vector3 cSide = camera_tunnel.getSide(amt);
+    Vector3 cObj = camera_tunnel.getPos(amt+1);
+    Vector3 cDir = camera_tunnel.getDir(amt+1);
+
+    /* Update any elements too far away to new locations */
+    for (i=0;i<TREE_ELEMENTS;i++) {
+      CTreeElement *el = &elements[i];
+      float dist = vDot3(vSub(el->pos, cEye), cDir);
+      if (dist < -ELEMENT_DIST/4)
+        updateElement(el, cObj, cDir);
+
+      el->alpha += timePass;
+      if (el->alpha > 1) el->alpha = 1;
+    }
+
+#ifdef LEAVES
+    /* Setup leaves */
+    int pcount = 0;
+    for (i=0;i<TREE_ELEMENTS;i++)
+      pcount += elements[i].particle_count;
+
+    float mainalpha = 0.35;
+    Colour4 col = Colour4(0.2,0.5,0.2,mainalpha);
+    particles.start(cDir, pcount);
+    for (i=0;i<TREE_ELEMENTS;i++) {
+      CTreeElement *el = &elements[i];
+      col.a = el->alpha * mainalpha;
+      for (int j=0;j<el->particle_count;j++)
+        particles.add(vAdd(el->particles[j], el->pos),
+                      cDir, ELEMENT_SIZE/*leaf texture size*/, col);
+    }
+    particles.end();
+#endif
+
+    background.step();
+}
+
+void renderTrees(Matrix *ma) {
+    for (int i=0;i<TREE_ELEMENTS;i++) {
+        Matrix m;
+        matTranslatev(&m, ma, elements[i].pos);
+        setMatrix(MAT_MODEL, &m);
+
+        glSetInt(GL_COLOR, rgba(1,1,1,elements[i].alpha));
+        elements[i].render();
+    }
+}
+
+export void render() {
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 120);
+    Vector3 cEye = camera_tunnel.getPos(amt);
+    Vector3 cObj = camera_tunnel.getPos(amt+1);
+    Vector3 cUp = camera_tunnel.getUp(amt);
+
+    Matrix ma, mb, mc;
+    matIdentity(&mb);
+    matLookAt(&mc, &mb, &cEye, &cObj, &cUp);
+    matMul(&ma, &camera.matrix, &mc);
+    setMatrix(MAT_MODEL, &ma);
+
+    int pcount = 0;
+    for (int i=0;i<TREE_ELEMENTS;i++)
+      pcount += elements[i].particle_count;
+
+    if (background.feedbackStart(pcount)) {
+      float mainalpha = 1;
+      for (int i=0;i<TREE_ELEMENTS;i++) {
+        CTreeElement *el = &elements[i];
+        for (int j=0;j<el->particle_count;j++)
+          background.feedbackPoint(vAdd(el->particles[j], el->pos), ELEMENT_SIZE*el->alpha/2);
+      }
+      background.feedbackEnd();
+    }
+
+    if (background.maskStart()) {
+      renderTrees(&ma);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    renderTrees(&ma);
+    solidRender.renderEnd();
+    background.mainEnd();
+
+#ifdef LEAVES
+    /* render leaves - see step() */
+    shaderBind(shaderLeaf);
+    texBind(0, texLeaf);
+    setMatrix(MAT_MODEL, &ma);
+    glSetInt(GL_DEPTH_MASK, 0);
+    particles.render();
+    glSetInt(GL_DEPTH_MASK, 1);
+#endif
+}

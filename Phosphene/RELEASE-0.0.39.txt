@@ -1,0 +1,5 @@
+HDR + bloom in the generic rotation player. Three scales, audio glow,
+ACES fitted composite, configurable exposure and bypass. Native raytrace
+outputs untone-mapped radiance when HDR is enabled. Camera unchanged.
+Build and native raytrace offscreen readback tested with Mesa llvmpipe,
+HDR enabled and disabled. External R5 assets and RTX performance untested.

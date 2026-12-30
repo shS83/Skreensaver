@@ -1,0 +1,17 @@
+OpenMorphyre 0.0.34.2 – flow background fix
+Bind colormap and warp samplers to the second texture. Previously the
+palette lookup sampled the flow field itself, producing bright debris.
+
+By default, foreground scenes with BG_FLOW now use a black background
+without flow edges. Their foreground and mask passes are still enabled.
+BioTunnel2 keeps mapped flow to avoid black frames. Other background types
+and the standalone background scene are preserved.
+The original local-r5 files are not changed.
+
+  START_SCENE=metamorph bash run-rotation.sh
+  PUR3_FLOW=map bash run-rotation.sh
+
+The second command enables mapped flow backgrounds with corrected texture
+bindings. The 1.png;hue(-1); palette uses the base image without hue adjustment.
+For the exact test preset after building, with local-r5 two levels up:
+  ./any-scene ../../local-r5 metamorph --scheme metamorph_scheme37

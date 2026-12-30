@@ -1,0 +1,70 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+#include "textureUtils.pur3h"
+
+CSquare square;
+int shaderCombine, shaderDiff;
+int tex, texBackground;
+
+export void init() {
+  int i,j;
+
+  square.create();
+
+  shaderCombine = shaderLoad("vSimple.glsl", "fCombine.glsl");
+  shaderDiff = shaderLoad("vSimple.glsl", "fDifference.glsl");
+
+  tex = texLoad("xml://Texture");
+  texBackground = 0;
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shaderCombine);
+  shaderDestroy(shaderDiff);
+  texDestroy(tex);
+  if (texBackground) texRenderFinished(texBackground);
+}
+
+export void step() {
+}
+
+export void render() {
+ int i,j;
+ 
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ setOrtho(-1,1,1,-1);
+ setIdentity(MAT_MODEL);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+
+ shaderBind(shaderDiff); 
+ shaderUniform1("offset", -0.1);
+ shaderUniform1("multiplier", 2);
+ texBind(0, texBackground);
+ texBind(1, tex);
+
+ square.render();
+
+ texUnBind(0);
+ texUnBind(1);
+
+ // Store what was on the screen last frame...
+ texRenderBegin(320,240,true /*float*/);
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+ glSetInt(GL_COLOR, rgba(1,1,1,0.05));
+ shaderBind(shaderCombine); 
+ texBind(0, tex);
+ texBind(0, texBackground);
+ square.render();
+ texUnBind(0);
+ texUnBind(1);
+ if (texBackground) 
+   texRenderFinished(texBackground);
+ texBackground = texRenderEnd();
+
+ glSetInt(GL_DEPTH_TEST, 1);
+}

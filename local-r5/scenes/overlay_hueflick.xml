@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Hue Flicker">
+    <Filename>bin/overlay_hueflick.pur3s</Filename>
+    <Data>
+      <Name>Hue Flicker</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_hueflick</SceneId>
+      <Mirror>0</Mirror>
+      <TilesX>1</TilesX>
+      <TilesY>1</TilesY>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>     
+  <Scene id="Hue Flicker 2x2">
+    <Filename>bin/overlay_hueflick.pur3s</Filename>
+    <Data>
+      <Name>Hue Flicker 2x2</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_hueflick_22</SceneId>
+      <Mirror>0</Mirror>
+      <TilesX>2</TilesX>
+      <TilesY>2</TilesY>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>     
+  <Scene id="Hue Flicker 2x2 Mirror">
+    <Filename>bin/overlay_hueflick.pur3s</Filename>
+    <Data>
+      <Name>Hue Flicker 2x2 Mirror</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_hueflick_22m</SceneId>
+      <Mirror>1</Mirror>
+      <TilesX>2</TilesX>
+      <TilesY>2</TilesY>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>     
+
+</SceneList>

@@ -20,7 +20,7 @@ case "$machine_arch" in
     *) die "AppImage tooling is configured for x86_64 and aarch64; found $machine_arch." ;;
 esac
 
-for command_name in cmake makepkg zstd tar ldd; do
+for command_name in cmake makepkg zstd tar ldd pkg-config; do
     command -v "$command_name" >/dev/null 2>&1 || die "Missing required command: $command_name"
 done
 image_magick_bin="$(command -v magick || command -v convert || true)"
@@ -54,6 +54,7 @@ cleanup() {
 trap cleanup EXIT
 source "$project_dir/packaging/presets.sh"
 stage_presets
+stage_visual_content
 
 stage_dir="$work_dir/pkgroot"
 appdir="$work_dir/Skreensaver-${app_version}-${machine_arch}.AppDir"
@@ -64,6 +65,7 @@ mkdir -p "$stage_dir" "$appdir" "$pkgbuild_dir" "$out_dir" "$plugin_path_dir"
 
 cmake -S "$project_dir" -B "$build_dir" \
     -DCMAKE_BUILD_TYPE=Release -DSKREENSAVER_PACKAGE_VERSION="$app_version" -DSKREENSAVER_MILKDROP=ON -DSKREENSAVER_REQUIRE_PROJECTM=ON \
+    -DSKREENSAVER_PHOSPHENE=ON -DSKREENSAVER_PROJECTM_ARCHIVE= \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_BINDIR=bin \
     -DCMAKE_INSTALL_DATADIR=share
@@ -83,10 +85,18 @@ appimage_icon="$work_dir/skreensaver.png"
 
 projectm_soname="$(ldd "$binary" | awk '/libprojectM-4[.]so/ && $3 ~ /^\// {print $1}')"
 [[ -n "$projectm_soname" ]] || die "Expected dynamic linkage to libprojectM-4."
-install -m 0644 "$project_dir/presets/Skreensaver-Aurora.milk" "$pkgbuild_dir/"
-starter_sha="$(sha256sum "$pkgbuild_dir/Skreensaver-Aurora.milk" | awk '{print $1}')"
+player_dir="$stage_dir/usr/bin/skreensaver-phosphene"
+[[ -x "$player_dir/phosphene-player" && -s "$player_dir/all.tsv" ]] ||
+    die "Missing installed Phosphene player or playlist."
+# Use the same tree for makepkg, the portable tarball and AppImage.
+content="$work_dir/content"
+mkdir -p "$content/usr/bin" "$content/usr/share/skreensaver"
+cp -R "$player_dir" "$content/usr/bin/"
+cp -R "$work_dir/local-r5" "$content/usr/share/skreensaver/"
+cp -R "$work_dir/MilkDrop" "$content/usr/share/projectM"
+tar -C "$content" -cf "$pkgbuild_dir/visuals.tar" usr
+visuals_sha="$(sha256sum "$pkgbuild_dir/visuals.tar" | awk '{print $1}')"
 
-# Build a standard Arch package from the just-built binary and generated desktop entry.
 install -m 0755 "$binary" "$pkgbuild_dir/skreensaver"
 install -m 0644 "$desktop_file" "$pkgbuild_dir/skreensaver.desktop"
 install -m 0644 "$project_dir/README.md" "$pkgbuild_dir/README.md"
@@ -101,16 +111,18 @@ pkgver=${app_version}
 pkgrel=1
 pkgdesc='Audio-reactive visual screensaver for KDE Plasma 6'
 arch=('${machine_arch}')
-license=('MIT')
-options=('!debug')
-depends=('glibc' 'gcc-libs' 'qt6-base' 'qt6-wayland' 'wayland' 'libxcb' 'libglvnd' 'libpulse' 'sdl3' 'libprojectm')
+license=('MIT' 'custom:ThirdPartyVisuals')
+options=('!debug' '!strip')
+depends=('glibc' 'gcc-libs' 'qt6-base' 'qt6-wayland' 'wayland' 'libxcb' 'libglvnd' 'sdl3' 'libprojectm' 'sdl2-compat' 'gdk-pixbuf2' 'libpulse')
 optdepends=('pulse-native-provider: enable system audio capture')
-source=('skreensaver' 'skreensaver.desktop' 'README.md' 'LICENSE' 'Skreensaver-Aurora.milk')
-sha256sums=('${binary_sha}' '${desktop_sha}' '${readme_sha}' '${license_sha}' '${starter_sha}')
+source=('skreensaver' 'skreensaver.desktop' 'README.md' 'LICENSE' 'visuals.tar')
+sha256sums=('${binary_sha}' '${desktop_sha}' '${readme_sha}' '${license_sha}' '${visuals_sha}')
 
 package() {
-    install -Dm644 "\$srcdir/Skreensaver-Aurora.milk" "\$pkgdir/usr/share/skreensaver/MilkDrop/Skreensaver-Aurora.milk"
+    cp -a "\$srcdir/usr" "\$pkgdir/"
     install -Dm755 "\$srcdir/skreensaver" "\$pkgdir/usr/bin/skreensaver"
+    # Only these two files are ELF binaries. Skip makepkg's full-tree strip pass.
+    strip --strip-unneeded "\$pkgdir/usr/bin/skreensaver" "\$pkgdir/usr/bin/skreensaver-phosphene/phosphene-player"
     install -Dm644 "\$srcdir/skreensaver.desktop" "\$pkgdir/usr/share/applications/skreensaver.desktop"
     install -Dm644 "\$srcdir/README.md" "\$pkgdir/usr/share/doc/skreensaver/README.md"
     install -Dm644 "\$srcdir/LICENSE" "\$pkgdir/usr/share/licenses/skreensaver/LICENSE"
@@ -208,9 +220,18 @@ export REAL_QMAKE="$real_qmake"
 export QT_PLUGIN_ROOT="$qt_plugins_staged"
 export QMAKE="$qmake_wrapper"
 
+# Only stage the player during dependency discovery.
+mkdir -p "$appdir/usr"
+cp -a "$content/usr/bin" "$appdir/usr/"
+# The player dynamically loads gdk-pixbuf, so ldd alone cannot discover it.
+sdl2="$(ldd "$player_dir/phosphene-player" | awk '/libSDL2-2[.]0[.]so/ && $3 ~ /^\// {print $3}')"
+[[ -f "$sdl2" ]] || die "Missing SDL2 runtime for Phosphene."
+pixbuf="$(pkg-config --variable=libdir gdk-pixbuf-2.0)/libgdk_pixbuf-2.0.so.0"
+[[ -f "$pixbuf" ]] || die "Missing gdk-pixbuf2 runtime."
 "$linuxdeploy_bin" \
     --appdir "$appdir" \
     --executable "$binary" \
+    --library "$sdl2" --library "$pixbuf" \
     --desktop-file "$app_desktop" \
     --icon-file "$appimage_icon" \
     --plugin qt
@@ -219,8 +240,14 @@ export QMAKE="$qmake_wrapper"
 [[ -f "$appdir/usr/lib/$projectm_soname" ]] || die "linuxdeploy omitted $projectm_soname from AppDir."
 missing="$(LD_LIBRARY_PATH="$appdir/usr/lib" ldd "$appdir/usr/bin/skreensaver" | awk '/not found/')"
 [[ -z "$missing" ]] || die "Unresolved AppDir dependencies: $missing"
+player="$appdir/usr/bin/skreensaver-phosphene/phosphene-player"
+[[ -x "$player" ]] || die "Missing AppDir Phosphene player."
+missing="$(LD_LIBRARY_PATH="$appdir/usr/lib" ldd "$player" | awk '/not found/')"
+[[ -z "$missing" ]] || die "Missing Phosphene dependencies: $missing"
+# makepkg has already consumed visuals.tar. Move the data without recopying it.
 mkdir -p "$appdir/usr/share/skreensaver"
-cp -R "$stage_dir/usr/share/skreensaver/MilkDrop" "$appdir/usr/share/skreensaver/"
+mv "$content/usr/share/projectM" "$appdir/usr/share/"
+mv "$content/usr/share/skreensaver/local-r5" "$appdir/usr/share/skreensaver/"
 install -m 0644 "$project_dir/README.md" "$appdir/README.md"
 install -m 0644 "$project_dir/LICENSE" "$appdir/LICENSE"
 

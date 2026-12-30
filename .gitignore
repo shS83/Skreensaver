@@ -3,10 +3,9 @@ release
 .venv
 env
 build
+build-phosphene
 build-milkdrop
 .env
 dist
 dist-windows
 dist-linux
-/local-r4/
-/local-r5/

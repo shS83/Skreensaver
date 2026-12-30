@@ -19,3 +19,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Third-party visualization credits and licensing
+-----------------------------------------------
+The MIT license above covers Skreensaver's own code. Third-party scenes,
+presets, shaders, models, textures, fonts and libraries retain their own
+copyrights and license terms. These acknowledgements grant no additional
+rights to use or redistribute that material.
+
+Morphyre / R5 and R4
+Thanks to Gordon Williams, Pur3 Ltd and the original Morphyre and R4
+contributors. R4 scene credits include Chris Griffiths, John Baker,
+Gordon Williams, Michelle Taylor and Rob Shaw. See R4-credits.tsv in
+skreensaver-phosphene for the individual scene credits.
+https://www.morphyre.com/
+
+MilkDrop / projectM
+Thanks to Ryan Geiss for MilkDrop, the projectM team for the open-source
+visualization engine and their work maintaining preset collections, and
+the original preset artists, remixers, texture creators and curators.
+Individual works remain credited to their respective authors.
+https://github.com/projectM-visualizer

@@ -31,3 +31,55 @@ stage_presets() {
     ((total>0)) || die "No .milk files in PRESETS_DIR."
     printf 'Staged %s additional presets.\n' "$total"
 }
+
+# Stage trusted local assets only. Redistribution requires separate permission.
+stage_visual_content() {
+    local archive="${PROJECTM_ARCHIVE:-$project_dir/projectM.tar.gz}"
+    local r5="${R5_ROOT:-$project_dir/local-r5}"
+    local unpack="$work_dir/projectM-data" data count dir
+    [[ -s "$archive" ]] || die "Missing projectM preset archive: $archive"
+    [[ -s "$r5/scenes/bin/your_logo.pur3s" ]] || die "Missing R5 scene data in $r5"
+    mkdir -p "$unpack" "$work_dir/local-r5"
+    tar -xzf "$archive" --no-same-owner --no-same-permissions -C "$unpack"
+    [[ -z "$(find "$unpack" ! -type d ! -type f -print -quit)" ]] ||
+        die "Unexpected links or special files in projectM archive."
+    data="$unpack"
+    if [[ -d "$unpack/usr/share/projectM" ]]; then
+        data="$unpack/usr/share/projectM"
+    elif [[ -d "$unpack/projectM" ]]; then
+        data="$unpack/projectM"
+    elif [[ -e "$unpack/usr" || -e "$unpack/etc" || -e "$unpack/home" ]]; then
+        die "Unexpected projectM archive root."
+    fi
+    count="$(find "$data" -type f -iname '*.milk' -printf . | wc -c)"
+    ((count > 0)) || die "Archive contains no MilkDrop presets."
+    [[ -z "$(find "$data" -type f \( -iname '*.exe' -o -iname '*.dll' \) -print -quit)" ]] ||
+        die "Unexpected executable in projectM archive."
+    cp -R "$data/." "$work_dir/MilkDrop/"
+    # Copy only the runtime resources, never the Windows installation.
+    (
+        cd "$r5"
+        find scenes/bin -type f -name '*.pur3s' -print0
+        find scenes -maxdepth 1 -type f -name '*.xml' -print0
+        find shaders -type f -name '*.glsl' -print0
+        find tex -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0
+        find data -type f -name '*.t2n3v3' -print0
+    ) > "$work_dir/r5-files"
+    tar -C "$r5" --null -T "$work_dir/r5-files" -cf - | tar -xf - -C "$work_dir/local-r5"
+    for dir in scenes/bin shaders tex data; do
+        [[ -d "$work_dir/local-r5/$dir" ]] || die "Missing R5 resources: $dir"
+    done
+    printf 'Bundling %s presets and local R5 data. Verify redistribution rights before publishing.\n' "$count"
+}
+
+stage_windows_visuals() {
+    local dest="$1" resources="$1/skreensaver-phosphene" src="$project_dir/phosphene"
+    mkdir -p "$resources"
+    cp -R "$work_dir/MilkDrop" "$work_dir/local-r5" "$dest/"
+    cp -R "$src"/{*.frag,*.vert,*.tsv,*.t2n3v3,R4-assets} "$resources/"
+    if [[ -f "$build_dir/phosphene/player/phosphene-player.exe" ]]; then
+        cp "$build_dir/phosphene/player/phosphene-player.exe" "$resources/"
+    else
+        printf 'Phosphene data included. This build has no native Windows renderer.\n' >&2
+    fi
+}

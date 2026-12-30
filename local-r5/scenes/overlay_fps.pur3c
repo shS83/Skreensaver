@@ -1,0 +1,45 @@
+#include "mathutils.pur3h"
+#include "Font.pur3h"
+
+CFont font;
+int texFont;
+int shaderTex;
+
+float timePassAvr;
+
+
+export void init() {
+    texFont = texLoad("UI/font.png");
+    shaderTex = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+    font.create(NULL);
+    font.alignX = 1; // right
+
+    timePassAvr = 1;
+}
+
+export void kill() {
+    font.destroy();
+}
+
+export void step() {
+    timePassAvr = timePassAvr*0.9 + visGetFloat(VIS_TIME_DIFF)*0.1;
+    float fps = 1;
+    if (timePassAvr > 0) fps = 1 / timePassAvr;
+
+    int buf[64];
+    strcpy(buf,"");
+    strcatnum(buf, fps);
+    font.setText(buf, 1,-0.98, 0.08);    
+}
+
+export void render() {
+    float timePass = visGetFloat(VIS_TIME_DIFF);
+    visRenderChildToScreen(0, timePass);
+
+    pushOrtho(-1,1,1,-1);
+    shaderBind(shaderTex);
+    texBind(0, texFont);
+    font.render();
+    popOrtho();
+}

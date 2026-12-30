@@ -1,0 +1,121 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "Square.pur3h"
+
+float time;
+CSquare square;
+int shaderPixel, shaderMix;
+int texParticle;
+
+bool beat;
+bool lastBeat;
+bool hasBeated;
+
+const int MAX_PARTICLES = 32;
+Vector3 particles[MAX_PARTICLES];
+int particleCount;
+
+export void init() {
+  int i,j;
+  square.create();
+
+  shaderPixel = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+  shaderMix = shaderLoad("vSimple.glsl", "fMix.glsl");
+
+  texParticle = texLoad("xml://Particle");
+
+  time = 0;
+  particleCount = 0;
+  beat = false;
+  lastBeat = false;
+  hasBeated = false;
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shaderPixel);
+  shaderDestroy(shaderMix);
+  texDestroy(texParticle);
+}
+
+export void step() {
+ float timepass = visGetFloat(VIS_TIME_DIFF);
+ if (timepass<0) timepass = 0;
+ time += timepass * 0.5;
+ if (time>=1) time=1;
+
+ float t = visGetFloat(VIS_SOUND_TREBLE);
+ // hysterisis
+ lastBeat = beat;
+ if (t > 0.2) beat = true;
+ if (t < 0.1) beat = false;
+
+ // expand particles
+ float beaty =  max(visGetFloat(VIS_SOUND_BASS),0);
+ beaty = 1.5+beaty*2;
+ for (int i=0;i<particleCount;i++) {
+   particles[i].z += timepass*2*beaty;
+ }
+}
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+ visRenderChildToTexture(1, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneBTex = visGetRenderedTexture();
+
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render the swirl
+ texRenderBegin(OFFSCREEN_RES,OFFSCREEN_RES);
+ float c = clip((time-0.8)*5 ,0,1); // go to white right at the end
+ glClear(c,c,c,1,GL_COLOR_BUFFER_BIT);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+ glSetInt(GL_COLOR, rgba(1,1,1,1));
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+
+ // render the existing texture with blur
+
+ if ((beat && !lastBeat) || (time>0.5 && !hasBeated)) {
+   hasBeated = true;
+   
+   if (particleCount < MAX_PARTICLES)
+     particles[particleCount++] = Vector3((rand()-0.5)*2, (rand()-0.5)*2, 0.1);   
+ }
+
+ shaderBind(shaderPixel);
+ texBind(0, texParticle);
+ glSetInt(GL_COLOR, rgba(1,1,1,1));
+ for (int i=0;i<particleCount;i++) {
+   Vector3 v = particles[i];
+   square.renderAt(v.x-v.z, v.y+v.z, v.x+v.z, v.y-v.z);
+ }
+
+ int renderTex = texRenderEnd();
+
+ // render actual visible stuff
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ shaderBind(shaderMix);
+ texBind(0, sceneATex);
+ texBind(1, sceneBTex);
+ texBind(2, renderTex);
+ square.renderAt(-1,-1,1,1);
+
+/* shaderBind(shaderPixel);
+ texBind(0, renderTex);
+ square.renderAt(-1,-1,1,1);*/
+
+
+ // we're done with the two scene textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+ texRenderFinished(renderTex);
+
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

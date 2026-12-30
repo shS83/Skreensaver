@@ -1,0 +1,66 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+CVertexBuffer vbSquare;
+int shader;
+float alpha;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shader = shaderLoad("vSimple.glsl", "fRadialBlur.glsl");
+  alpha = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shader);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  if (xmlInt("FadeOut", 0)) {
+    alpha -= timePass;
+    if (alpha<=0) {
+      alpha=0;
+      visSetInt(VIS_FINISHED,1); // this will force the overlay to be removed
+    }  
+  } else {
+    alpha += timePass;
+    if (alpha>1) alpha=1;
+  }  
+}
+
+export void render() {
+ int i,j;
+
+ Matrix identity;
+ matIdentity(identity);
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, -1, -1);
+ int sceneATex = visGetRenderedTexture();
+
+ shaderBind(shader);
+ shaderUniform1("amount", alpha);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, identity);
+
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ texBind(0, sceneATex);
+ vbSquare.render(VB_QUADS);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+
+ // we're done with this texture
+ texRenderFinished(sceneATex);
+}

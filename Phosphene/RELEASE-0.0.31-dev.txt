@@ -1,0 +1,1 @@
+Afterglow development build: depth attachments for offscreen FBOs, depth clear write mask, default step uniform for postprocessing (explicit scene uniforms override it). Compiled build-any.sh; cubic_tunnel and your_logo scheme100 tested for 12 frames with SDL offscreen and llvmpipe. No full feedback or visual parity claim. No new scenes.

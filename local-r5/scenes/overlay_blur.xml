@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Radial Blur">
+    <Filename>bin/overlay_blur.pur3s</Filename>
+    <Data>
+      <Type>overlay</Type>
+      <SceneId>overlay_blur</SceneId>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>     
+</SceneList>

@@ -1,0 +1,124 @@
+#include "mathutils.pur3h"
+#include "Tunnel.pur3h"
+#include "SuperTunnel.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+const int TUNNEL_SECTIONS = 8;
+
+float pos;
+Vector3 cUp; // The up vector for the camera
+
+CSuperTunnel tunnel;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+CVertexBuffer vb1;
+
+export void init() {
+    pos = TUNNEL_SECTIONS; // we we'll go and generate everything on the first call
+
+    background.create();
+    tunnel.create(5, 4, 48, 24, 32);
+    // camera
+    tunnel.subtunnel[0].repulsiveness = 8;
+    tunnel.subtunnel[0].friction = 0.9;
+    tunnel.subtunnel[0].targetAttraction = 24;    
+
+    tunnel.element[0].type = STET_CHAIN_OBJECT;
+    tunnel.element[0].subtunnelCount = 4;   
+    for (int i=0;i<4;i++) 
+      tunnel.element[0].subtunnel[i] = 1+i;   
+    tunnel.element[0].spiralLength = 2;
+    tunnel.element[0].size *= 1.5;
+    tunnel.element[0].spread = vMul(tunnel.element[0].spread,2);
+
+    for (int i=0;i<3;i++) {
+      tunnel.element[1+i].type = STET_BIOTUNNEL_N3V3;
+      tunnel.element[1+i].subtunnelCount = 5;
+      tunnel.element[1+i].colour.a = 0.33;
+      for (int j=0;j<5;j++) {
+        tunnel.element[1+i].subtunnel[j] = j;
+        tunnel.element[1+i].subtunnelSize[j] = (4+i) / 4.0;
+      }
+    }
+    // models
+    int filename[256];
+    xmlString(&filename, 256, "Model", "");
+    /*<Option id="Model" area="fg" type="model" name="Model" />*/
+    if (filename[0]) {
+      vb1.createFromFile(&filename);
+      tunnel.element[0].setGeometry(&vb1);
+    } else vb1.create(VB_T2_N3_V3, 0);
+
+    tunnel.prepare();
+    cUp = tunnel.tunnel.getUp(tunnel.getTunnelAmt(pos)); // get first 'up'
+
+
+
+    solidRender.create();
+    camera.create(Vector3(-0.7,-0.7,-1), Vector3(0.7,0.7,1),
+                  Vector3(-3,-3,-5), Vector3(3,3,-5),
+                  Vector3(0,1,0));
+}
+
+export void kill() {
+    tunnel.destroy();
+    solidRender.destroy();
+    background.destroy();
+    camera.destroy();
+  vb1.destroy();
+}
+
+export void step() {
+  // stepping
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+
+  int speed = tunnel.sectionsPerTunnel/4;
+  pos = soundSyncInc(pos/speed)*speed;
+  if (pos<0) pos=0;
+  if (pos > 1) {
+    pos--;
+    tunnel.newSection();
+    if (pos>1) pos = 1; 
+  } 
+  background.step();
+  camera.step();
+}
+
+export void render() {
+    Vector3 cEye = tunnel.getPos(0, pos);
+    Vector3 cObj = tunnel.getPos(0, pos+8);
+
+    Vector3 dz = vSub(cObj, cEye);
+    Vector3 dx = vCross(cUp, dz);
+    cUp = vNorm(vCross(dz, dx));
+
+    // set the proper viewer matrix
+    Matrix ma, mc, mId;
+    matIdentity(&mId);
+    matLookAt(&ma, &mId, &cEye, &cObj, &cUp);
+    matMul(&mc, &camera.matrix, &mc);
+
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 100);
+    setMatrix(MAT_MODEL, &ma);
+
+    if (background.maskStart()) {
+      // only use chains for masking - NOT the biotunnel too
+      tunnel.render(0, 0, pos); // chains
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart( background.getBackgroundTexture() );
+    tunnel.render(0, 0, pos); // chains
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glSetInt(GL_DEPTH_MASK, 0);
+    tunnel.render(1, tunnel.elementCount-1, pos); // biotunnel
+    glSetInt(GL_DEPTH_MASK, 1);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

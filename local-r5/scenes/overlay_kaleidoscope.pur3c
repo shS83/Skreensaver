@@ -1,0 +1,177 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+#include "AnimatedPoint.pur3h"
+
+CSquare square;
+int shader;
+
+float alpha;
+int facets;
+
+bool bass_state;
+
+CAnimatedPoint triPos;
+float triRotate;
+float triRadius;
+
+float kalRotate;
+float kalRotateDir;
+float kalSize;
+
+CVertexBuffer kaleido; // actual kaleidoscope pattern
+
+export void init() {
+  int i,j;
+
+  square.create();
+
+  shader = shaderLoad("vSimple.glsl", "fTexColorNoAlpha.glsl");
+
+  facets = xmlInt("Facets", 0);
+  if (facets<=0)
+    facets = randint(3,6)*2;
+
+  alpha = 0;
+  bass_state = false;
+
+  triPos.create();
+  triRotate = 0;
+  triRadius = 0.5;
+  kaleido.create(VB_T2_N3_V3, 0);
+
+  kalRotate = 0;
+  kalRotateDir = 1;
+  kalSize = 1;
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shader);
+  triPos.destroy();
+  kaleido.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+
+  if (xmlInt("FadeOut", 0)) {
+    alpha -= timePass;
+    if (alpha<=0) {
+      alpha=0;
+      visSetInt(VIS_FINISHED,1); // this will force the overlay to be removed
+    }  
+  } else {
+    alpha += timePass;
+    if (alpha>1) alpha=1;
+  }
+
+  float bass = visGetFloat(VIS_SOUND_BASS);
+  // hysterisis
+  if (bass > 0.6 && !bass_state) { 
+    bass_state = true;
+    kalRotateDir = (kalRotateDir>0)?-1:1;
+  }
+  if (bass < 0.3 && bass_state) bass_state = false;
+
+  triPos.step(timePass);
+  triRotate += timePass;
+  triRadius = (2+triPos.pos.z) / 6;
+  triPos.pos.z = 0;
+
+  kalRotate += kalRotateDir*timePass;
+  float kalSizeAmt = timePass*2;
+  if (bass<-0.5) bass=-0.5;
+  kalSize = kalSize*(1-kalSizeAmt) + (1+bass*0.5)*kalSizeAmt;
+  
+
+  // work out kaleidoscope tri positions
+  //print("foo", triRadius);
+  float mmul = 0.5-triRadius;
+  Vector2 trimid = Vector2(triPos.pos.x*mmul+mmul+triRadius, triPos.pos.y*mmul+mmul+triRadius);
+  Vector2 tria = Vector2(trimid.x+triRadius*sin(triRotate), trimid.y+triRadius*cos(triRotate));
+  Vector2 trib = Vector2(trimid.x+triRadius*sin(triRotate+PI*2/3), trimid.y+triRadius*cos(triRotate+PI*2/3));
+  Vector2 tric = Vector2(trimid.x+triRadius*sin(triRotate+PI*4/3), trimid.y+triRadius*cos(triRotate+PI*4/3));
+  // work out kaleidoscope pattern
+  T2N3V3 *v = kaleido.lockT2N3V3(3*4*facets);
+  for (int i=0;i<facets;i++) {
+    int in = i&1;
+    float a = kalRotate + (i)*PI*2/facets;
+    float b = kalRotate + (i+1)*PI*2/facets;
+    float c = kalRotate + (i+2)*PI*2/facets;
+    Vector3 pm = Vector3(0,0,0);
+    Vector3 pa = Vector3(kalSize*sin(a),kalSize*cos(a),0);
+    Vector3 pb = Vector3(kalSize*sin(b),kalSize*cos(b),0);
+    Vector3 pc = Vector3(kalSize*sin(c),kalSize*cos(c),0);
+    Vector2 tb,tc;
+    if (in) {
+      tb = trib;
+      tc = tric;
+    } else {
+      tb = tric;
+      tc = trib;
+    }
+ 
+    *(v++) = T2N3V3(tria, Vector3(0,0,1), pm);
+    *(v++) = T2N3V3(tb, Vector3(0,0,1), pa);
+    *(v++) = T2N3V3(tc, Vector3(0,0,1), pb);   
+
+    *(v++) = T2N3V3(tb, Vector3(0,0,1), pa);
+    *(v++) = T2N3V3(tc, Vector3(0,0,1), pb);
+    *(v++) = T2N3V3(tria, Vector3(0,0,1), vAdd(pa,pb));
+
+    *(v++) = T2N3V3(tria, Vector3(0,0,1), vAdd(pa,pb));
+    *(v++) = T2N3V3(tb, Vector3(0,0,1), vAdd(vAdd(pa,pb),vAdd(pb,pc)));    
+    *(v++) = T2N3V3(tc, Vector3(0,0,1), pb);
+
+    *(v++) = T2N3V3(tria, Vector3(0,0,1), vAdd(pb,pc));
+    *(v++) = T2N3V3(tb, Vector3(0,0,1), vAdd(vAdd(pa,pb),vAdd(pb,pc)));
+    *(v++) = T2N3V3(tc, Vector3(0,0,1), pb);
+  }
+  kaleido.unlock();
+}
+
+export void render() {
+ int i,j;
+
+ Matrix identity;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF); 
+ int sceneTex; 
+
+ visRenderChildToTexture(0, timePass, -1, -1);
+ sceneTex = visGetRenderedTexture();
+
+ shaderBind(shader);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ // render actual visible stuff
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); 
+ setIdentity(MAT_MODEL);
+
+
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ texBind(0, sceneTex);
+
+ if (alpha<1) {
+   setOrtho(-1,1,-1,1);
+   square.render();
+ }
+
+ glSetInt(GL_COLOR, rgba(1,1,1,alpha));
+
+ 
+ float s = sqrt(2);
+ float aspect = visGetFloat(VIS_ASPECT);
+ setOrtho(-s,s,-s/aspect,s/aspect);
+ kaleido.renderDefault();
+
+ texUnBind(0);
+
+ 
+
+ glSetInt(GL_DEPTH_TEST, 1);
+
+ // we're done with this texture
+ texRenderFinished(sceneTex);
+
+}

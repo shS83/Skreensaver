@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="HDR">
+    <Filename>bin/overlay_hdr.pur3s</Filename>
+    <Data>
+      <Type>overlay</Type>
+      <SceneId>overlay_hdr</SceneId>
+    </Data>
+  </Scene>     
+</SceneList>

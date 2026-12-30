@@ -1,0 +1,154 @@
+#include "mathutils.pur3h"
+#include "Tunnel.pur3h"
+#include "ColourParticles.pur3h"
+#include "JumpCamera.pur3h"
+
+const int TUNNEL_SECTIONS = 5;
+const int SECTION_LENGTH = 6;
+const int SECTION_DIVISIONX = 32;
+const int SECTION_DIVISIONY = 32;
+
+const int TRAILS = 4;
+
+CJumpCamera camera;
+
+float movAmount;
+CColourParticles particles;
+int shader;
+int texCell;
+float cell_size;
+
+CTunnel tunnel;
+CTunnel[TRAILS] trails; // trail 0 is camera!
+
+Colour4[TRAILS] trailCols;
+
+
+export void init() {
+  texCell = texLoad("xml://Particle");
+  /*<Option id="Particle" area="fg" type="texture" name="Particle Texture"/>*/
+  cell_size = xmlFloat("Size", 1);
+  trailCols[0] = toColour4(xmlInt("ColourWall", 0xFFFFFFFF));
+  /*<Option id="ColourWall" area="fg" type="colour" name="Wall Colour"/>*/
+  trailCols[1] = toColour4(xmlInt("Colour1", 0xFFFFFFFF));
+  /*<Option id="Colour1" area="fg" type="colour" name="Colour 1"/>*/
+  trailCols[2] = toColour4(xmlInt("Colour2", 0xFFFFFFFF));
+  /*<Option id="Colour2" area="fg" type="colour" name="Colour 2"/>*/
+  trailCols[3] = toColour4(xmlInt("Colour3", 0xFFFFFFFF));
+  /*<Option id="Colour3" area="fg" type="colour" name="Colour 3"/>*/
+
+  particles.create();
+  tunnel.create(TUNNEL_SECTIONS, SECTION_LENGTH);
+  for (int i=0;i<TRAILS;i++)
+      trails[i].create(TUNNEL_SECTIONS, SECTION_LENGTH);
+
+  shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+  float s = 0.3;
+  float t = 1;
+  camera.create(Vector3(-s,-s,-0.2), Vector3(s,s,0.2),
+                Vector3(-t,-t,-5), Vector3(t,t,-5),
+                Vector3(0,1,0));
+
+
+  movAmount = 5; // just to getus to calculate everything properly
+}
+
+export void kill() {
+    int i;
+    tunnel.destroy();
+    for (i=0;i<TRAILS;i++)
+      trails[i].destroy();
+    texDestroy(texCell);
+    particles.destroy();
+    shaderDestroy(shader);
+    camera.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  movAmount = soundSync(movAmount);
+  if (movAmount<0) movAmount=0;
+
+  while (movAmount>=1) {
+      movAmount -= 1;
+      tunnel.nextSection();
+      trails[0].nextSectionAt(Vector3((rand()-0.5)*0.5, (rand()-0.5)*0.5, 0));
+      for (int i=1;i<TRAILS;i++)
+          trails[i].nextSectionAt(Vector3((rand()-0.5)*1.25, (rand()-0.5)*1.25, 0));
+  }
+
+  camera.step();
+}
+
+export void render() {
+    Matrix mold,ma,mb,mc;
+
+    getMatrix(MAT_MODEL, &mold);
+
+    Vector3 cObj,cEye,cUp;
+    cEye = tunnel.getPos(movAmount+0.25);
+    cObj = tunnel.getPos(movAmount+1.25);
+    cUp = tunnel.getUp(movAmount);
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 20);
+    matIdentity(&mb);
+    matLookAt(&mc, &mb, &cEye, &cObj, &cUp);
+    matMul(&ma, &camera.matrix, &mc);
+
+    shaderBind(shader);
+
+    texBind(0, texCell);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glSetInt(GL_DEPTH_MASK, 0);
+
+    float size = getSizeMultiplier();
+
+    Vector3 camDir = {0,0,1};
+    particles.start(tunnel.getDir(movAmount), (TUNNEL_SECTIONS-3)*SECTION_DIVISIONY*(SECTION_DIVISIONX+(TRAILS-1)));
+    for (int sec=TUNNEL_SECTIONS-4;sec>=0;sec--) {
+        int ystart = 0;
+        if (sec == 0)
+            ystart = (int)(movAmount*SECTION_DIVISIONY);
+        for (int y=SECTION_DIVISIONY-1;y>=ystart;y--) {
+            float yamt = sec + (y / (float)SECTION_DIVISIONY);
+            Vector3 pos = tunnel.getPos(yamt);
+            Vector3 up = tunnel.getUp(yamt);
+            Vector3 side = tunnel.getSide(yamt);
+            // fade out!
+            float colAlpha = clip((TUNNEL_SECTIONS-4) - (yamt-movAmount), 0, 1);
+            for (int i=0;i<TRAILS;i++)
+                trailCols[i].a = colAlpha;
+            if (colAlpha > 0) {
+                float thetaAdvance = 0.25 * sin(movAmount*PI*2) * sin(y*PI*2/SECTION_DIVISIONY);
+                for (int x=0;x<SECTION_DIVISIONX;x++) {
+                    float theta = thetaAdvance + ((2*PI/SECTION_DIVISIONX)*x);
+                    float mx = cos(theta)*0.8;
+                    float my = sin(theta)*0.8;
+                    Vector3 norm = vAdd( vMul(side, mx), vMul(up, my));
+                    particles.add( vAdd(pos, norm ) , vNorm(norm), 0.4*cell_size*size, trailCols[0] );
+                }
+
+                for (int i=1;i<TRAILS;i++) {
+                    Vector3 tPos = trails[i].getPos(yamt);
+                    Vector3 tOffs = vAdd( vMul(side, tPos.x), vMul(up, tPos.y));
+                    Vector3 tFinal = vAdd(pos, tOffs );
+                    // if it gets too close, then fade it out...
+                    trailCols[i].a = colAlpha;
+                    float tDist = vMag(vSub(tFinal, cEye));
+                    if (tDist<1)
+                        trailCols[i].a = tDist;
+                    // finally draw!
+                    particles.add(  tFinal , side, 0.3*cell_size*size, trailCols[i] );
+                }
+            }
+        }
+    }
+    particles.end();
+
+    setMatrix(MAT_MODEL, &ma);
+    particles.render();
+
+    setMatrix(MAT_MODEL, &mold);
+    glSetInt(GL_DEPTH_MASK, 1);
+}

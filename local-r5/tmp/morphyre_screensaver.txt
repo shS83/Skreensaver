@@ -1,0 +1,24 @@
+.
+├── $LOCALAPPDATA
+│   └── MorphyreScreensaver
+│       ├── morphyre-data-41.morpharch
+│       ├── morphyre-models-32.morpharch
+│       ├── morphyre-scenes-bin-53.morpharch
+│       ├── morphyre-scenes-xml-50.morpharch
+│       ├── morphyre-shader-32.morpharch
+│       ├── morphyre-tex-26.morpharch
+│       └── morphyre-ui-38.morpharch
+├── $PLUGINSDIR
+│   ├── LangDLL.dll
+│   ├── modern-header.bmp
+│   ├── modern-wizard.bmp
+│   ├── nsDialogs.dll
+│   └── System.dll
+├── $SYSDIR
+│   └── MorphyreScreensaver.scr
+├── morphyre.jpg
+├── morphyre_screensaver.txt
+├── Readme.html
+└── uninstall.exe
+
+5 directories, 17 files

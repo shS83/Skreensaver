@@ -1,0 +1,4 @@
+<Customizer sourcefile="ledburst.pur3c">
+<Option id="BgColour" area="mid" sortorder="900" type="colour" default="0xFF000000" name="Background Colour"/>
+<Option id="ObjectType" area="bg" type="int" min="0" max="1" default="0" name="Object Type" />
+</Customizer>

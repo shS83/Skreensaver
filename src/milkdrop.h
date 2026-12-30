@@ -24,7 +24,12 @@ namespace Milk {
 inline QString defaultFolder() {
     const auto user=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/MilkDrop";
     const auto bin=QCoreApplication::applicationDirPath();
-    for (const auto &path : {user,bin+"/MilkDrop",bin+"/../share/skreensaver/MilkDrop"}) {
+    QStringList folders{user,bin+"/MilkDrop"};
+#ifdef Q_OS_LINUX
+    folders << bin+"/../share/projectM" << "/usr/share/projectM" << "/usr/local/share/projectM";
+#endif
+    folders << bin+"/../share/skreensaver/MilkDrop";
+    for (const auto &path : folders) {
         QDirIterator it(path,{"*.milk"},QDir::Files|QDir::Readable,QDirIterator::Subdirectories);
         if (it.hasNext()) return QDir::cleanPath(path);
     }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="simple_logo_white">
+  <Filename>bin/shadowed_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>shadowed_logo</SceneId>
+   <SchemeId>white</SchemeId>
+   <Weight>2.0</Weight>
+   <BgType>BG_NONE</BgType>
+   <BgTexture></BgTexture>
+   <MidType>MD_NONE</MidType>
+   <MidTexture/>
+   <FgType>FG_ENVMAP_SOLID</FgType>
+   <FgTexture>envmap_gold.jpg</FgTexture>
+   <BgColour>0xFFFFFFFF</BgColour>
+   <MaskColour>0</MaskColour>
+   <Model>yourlogo.t2n3v3</Model>
+  </Data>  
+ </Scene>
+</SceneList>

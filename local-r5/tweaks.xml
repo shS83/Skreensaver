@@ -1,0 +1,50 @@
+<!-- 
+
+<Value> attributes:
+   id = depends on tweak. for 'X' tweaks this is 'X' or 'Enabled', for 'XY' you have 'X', 'Y' and 'Enabled'
+   min/max = range of slider
+   default = startup value (usually 0)
+   tweak = the number of the tweak (from interface.h)
+
+Adding an 'Enabled' value makes the slider selectable/deselectable. If the tweak number is the same as an existing
+one, when the slider is deselected, the 'default' value for enable will be used.
+
+-->
+<Tweaks>
+	<Tweak name="Tunnel" type="XY">
+	 	<Comment>Force the direction of tunnels</Comment>
+	 	<Value id="X" min="-1" max="1" default="0" tweak="308"/><!-- VIS_TWEAK_X -->
+	 	<Value id="Y" min="-1" max="1" default="0" tweak="309"/><!-- VIS_TWEAK_Y -->
+	 	<Value id="Enable" min="0" max="1" default="0" tweak="311"/><!-- VIS_TWEAK_XYZ_AMT -->
+	</Tweak>
+	<Tweak name="Size" type="X">
+	 	<Comment>Size of objects/particles</Comment>
+	 	<Value id="X" min="-1" max="1" default="0" tweak="318"/><!-- VIS_TWEAK_SIZE -->
+                <Value id="Enable" default="0" tweak="318"/>
+	</Tweak>
+	<Tweak name="Speed" type="X">
+	 	<Comment>The speed of movement down tunnels. Deselected means move based on BPM</Comment>
+	 	<Value id="X" min="0.001" max="4" default="0" tweak="321"/><!-- VIS_TWEAK_SPEED_OVERRIDE -->
+                <Value id="Enable" default="0" tweak="321"/>
+	</Tweak>
+	<Tweak name="FOV" type="X">
+	 	<Comment>The Field of View</Comment>
+	 	<Value id="X" min="-2" max="2" default="0" tweak="319"/><!-- VIS_TWEAK_FOV -->
+	</Tweak>
+	<Tweak name="Stereo Effect" type="X">
+		<Comment>Amount to split view of each eye by. You need a stereo overlay on for this</Comment>
+	 	<Value id="X" min="-0.25" max="0.25" default="0.125" tweak="316"/><!-- VIS_TWEAK_STEREO_SEP -->
+	</Tweak>	
+        <Tweak name="Hue (Hue Overlay)" type="X">
+		<Comment>Amount to change hue by. You need the hue overlay on for this</Comment>
+	 	<Value id="X" min="-1.0" max="1.0" default="0.0" tweak="320"/><!-- VIS_TWEAK_HUE -->
+	</Tweak>
+	<Tweak name="Saturation (Hue Overlay)" type="X">
+		<Comment>Amount to change saturation by. You need the hue overlay on for this</Comment>
+	 	<Value id="X" min="-1.0" max="1.0" default="0.0" tweak="323"/><!-- VIS_TWEAK_SATURATION -->
+	</Tweak>
+        <Tweak name="Brightness (Hue Overlay)" type="X">
+		<Comment>Amount to change brightness by. You need the hue overlay on for this</Comment>
+	 	<Value id="X" min="-1.0" max="1.0" default="0.0" tweak="322"/><!-- VIS_TWEAK_BRIGHTNESS -->
+	</Tweak>		
+</Tweaks>

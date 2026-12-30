@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+ <Scene id="Low Res">
+    <Filename>bin/overlay_lowres.pur3s</Filename>
+    <Data>
+      <Name>Low Res</Name>
+      <SceneId>overlay_lowres</SceneId>
+      <SchemeId>overlay_lowres</SchemeId>
+      <Type>overlay</Type>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>                     
+</SceneList>

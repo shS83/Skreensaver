@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Kaleidoscope">
+    <Filename>bin/overlay_kaleidoscope.pur3s</Filename>
+    <Data>
+      <Name>Kaleidoscope</Name>
+      <Type>overlay</Type>
+      <SceneId>kaleidoscope</SceneId>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>     
+</SceneList>

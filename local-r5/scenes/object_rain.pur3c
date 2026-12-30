@@ -1,0 +1,77 @@
+#include "mathutils.pur3h"
+#include "RandomShape.pur3h"
+#include "RainObjects.pur3h"
+#include "Background.pur3h"
+#include "JumpCamera.pur3h"
+#include "RandomRenderSolid.pur3h"
+
+CRandomShape shape;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+CRainObjects rain;
+
+const float EYEMOV = 7;
+const float OBJMOV = 5;
+
+export void init() {
+  background.create();
+
+  shape.create();  
+  int objects = getTrisPerFrame() / shape.buffer.used;
+  if (objects>getObjectsPerFrame()) objects = getObjectsPerFrame();  
+  objects = randintsqr(64, objects);
+  print("OBJECTS",objects);
+  rain.create(objects);
+  float s = (rand()+1)*5.0 / sqrt(objects);
+  shape.buffer.scale(s,s,s);
+
+  rain.objectData.stretched = xmlInt("ObjectStretched",1)!=0;
+  /*<Option id="ObjectStretched" area="fg" type="bool" default="1" name="Stretch Objects"/>*/
+
+  solidRender.create();
+  camera.create(Vector3(-EYEMOV,-EYEMOV,0), Vector3(EYEMOV, EYEMOV, 0),
+                Vector3(-OBJMOV,-OBJMOV,OBJMOV), Vector3(OBJMOV, OBJMOV, OBJMOV*2),
+                Vector3(0,1,0));
+}
+
+export void kill() {
+  // free what we allocatd
+  solidRender.destroy();
+  rain.destroy();
+  shape.destroy();
+  camera.destroy();
+  background.destroy();
+}
+
+export void step() {
+  rain.step(visGetFloat(VIS_TIME_DIFF));
+  camera.step();
+  background.step();
+}
+
+export void render() {
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 100);
+
+    rain.viewerPos = camera.eye;
+    rain.viewerDir = vSub(camera.target, camera.eye);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    // do background
+    if (background.feedbackStart(rain.count)) {
+      for (int i=0;i<rain.count;i++)
+        background.feedbackPoint(rain.objects[i].pos, 0.2 + rain.objects[i].amount * vMag(rain.objects[i].size) * 0.5);
+      background.feedbackEnd();
+    }
+
+    if (background.maskStart()) {
+      rain.render(&shape.buffer);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    rain.render(&shape.buffer);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

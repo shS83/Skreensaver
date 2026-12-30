@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="FPS Meter">
+    <Filename>bin/overlay_fps.pur3s</Filename>
+    <Data>
+      <Name>FPS Meter</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_fps</SceneId>
+    </Data>
+  </Scene>        
+</SceneList>

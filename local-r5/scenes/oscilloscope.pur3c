@@ -1,0 +1,107 @@
+#include "mathutils.pur3h"
+#include "Oscilloscope.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+COscilloscope osc;
+CBackground background;
+CRandomRenderSolid solidRender;
+CVertexBuffer buffer;
+CJumpCamera camera;
+
+Vector3[OSCILLISCOPE_SAMPLES] positions;
+
+export void init() {
+  background.create();
+  osc.create();
+
+  solidRender.create();
+  buffer.create(VB_N3_V3, 0);
+
+  float d = 1;
+  float e = d/4;
+  camera.create(Vector3(-d,-d,-d*2), Vector3(d,d,-d/2),
+                Vector3(-e,-e,-e), Vector3(e,e,e),
+                Vector3(0,1,0));
+}
+
+export void kill() {
+  // free what we allocatd
+  osc.destroy();
+  solidRender.destroy();
+  buffer.destroy();
+  background.destroy();
+  camera.destroy();
+}
+
+export void step() {
+  // calc positions
+  for (int i=0;i<OSCILLISCOPE_SAMPLES;i++)
+     positions[i] = Vector3( 2 * i / (float)OSCILLISCOPE_SAMPLES - 1, osc.values[i], 0 );
+  osc.step();
+  background.step();
+
+  float size = getSizeMultiplier();
+  // create oscilloscope
+  Vector3 zVec = { 0, 0, 1 };
+  N3V3 *vPtr = buffer.lockN3V3((OSCILLISCOPE_SAMPLES-1)*8);
+  Vector3 lastPos, lastSide;
+  for (int i=0;i<OSCILLISCOPE_SAMPLES;i++) {
+    Vector3 thisPos = positions[i];
+    Vector3 dir = vNorm(vSub(thisPos, lastPos));
+    Vector3 side = vMul(vCross(dir, zVec), 0.02*size); // no need for norm, as it will always be 1
+    if (i>0) {
+        // top quad
+      vPtr[0].pos = vSub(lastPos, lastSide);
+      vPtr[0].normal = vMul(lastSide,-1);
+      vPtr[1].pos = vSub(thisPos, side);
+      vPtr[1].normal = vMul(side,-1);
+      vPtr[2].pos = thisPos;
+      vPtr[2].normal = zVec;
+      vPtr[3].pos = lastPos;
+      vPtr[3].normal = zVec;
+      // bottom quad
+      vPtr[4].pos = lastPos;
+      vPtr[4].normal = zVec
+      vPtr[5].pos = thisPos;
+      vPtr[5].normal = zVec
+      vPtr[6].pos = vAdd(thisPos, side);
+      vPtr[6].normal = side;
+      vPtr[7].pos = vAdd(lastPos, lastSide);
+      vPtr[7].normal = lastSide;
+      vPtr += 8;
+    }
+    lastSide = side;
+    lastPos = thisPos;
+  }
+  buffer.unlock();
+  camera.step();
+}
+
+export void render() {
+    setOrtho(-1,1,-1,1);
+    setIdentity(MAT_MODEL);
+
+    if (background.feedbackStart(OSCILLISCOPE_SAMPLES)) {
+      for (int i=0;i<OSCILLISCOPE_SAMPLES;i++)
+          background.feedbackPoint(positions[i], 0.06);
+      background.feedbackEnd();
+    }
+
+    // render oscilloscope
+    setMatrix(MAT_MODEL, &camera.matrix);
+    if (background.maskStart()) {
+      setIdentity(MAT_MODEL);
+      buffer.render(VB_QUADS);
+      background.maskEnd();
+    }
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+    background.mainStart();
+    setIdentity(MAT_MODEL);
+    solidRender.renderStart(background.getBackgroundTexture());
+    buffer.render(VB_QUADS);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

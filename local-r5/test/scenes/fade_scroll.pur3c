@@ -1,0 +1,96 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+
+float time;
+CSquare square;
+int shader;
+int direction;
+const int DIR_LR = 0;
+const int DIR_RL = 1;
+const int DIR_UD = 2;
+const int DIR_DU = 3;
+
+const float FADETIME = 1;
+
+export void init() {
+  int i,j;
+
+  square.create();
+
+  shader = shaderLoad("vSimple.glsl", "fTexColorNoAlpha.glsl");
+  direction = xmlInt("Direction", DIR_LR);
+
+  time = 0;
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shader);
+}
+
+export void step() {
+  float timepass = visGetFloat(VIS_TIME_DIFF);
+  if (timepass<0) timepass = 0;
+  time += timepass;
+  if (time>=FADETIME) time=FADETIME;
+}
+
+export void render() {
+ Matrix identity;
+ matIdentity(&identity);
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, &identity);
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+ visRenderChildToTexture(1, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneBTex = visGetRenderedTexture();
+
+ float move = (1-cos(time * PI / FADETIME)) * 0.5;
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ glSetInt(GL_DEPTH_MASK, 0);
+
+ // render actual visible stuff
+ glClear(0,0,0,1,GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+ glBlendFunc(GL_ONE, GL_ZERO);
+
+ // work out offsets
+ float ax=0;
+ float ay=0;
+ float bx=0;
+ float by=0;
+ if (direction == DIR_LR) {
+   ax = move*2;
+   bx = move*2-2;
+ } else if (direction == DIR_RL) {
+   ax = -move*2;
+   bx = 2-move*2;
+ } else if (direction == DIR_UD) {
+   ay = move*2;
+   by = move*2-2;
+ } else if (direction == DIR_DU) {
+   ay = -move*2;
+   by = 2-move*2;
+ }
+
+ shaderBind(shader);
+ glSetInt(GL_COLOR, rgba(1,1,1,1));
+ texBind(0, sceneATex); 
+ square.renderAt(ax-1,ay-1,ax+1,ay+1);
+ texBind(0, sceneBTex);
+ square.renderAt(bx-1,by-1,bx+1,by+1);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+ glSetInt(GL_DEPTH_MASK, 1);
+
+ // we're done with these two textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+ visSetInt(VIS_FINISHED, time>=(FADETIME-0.01));
+}

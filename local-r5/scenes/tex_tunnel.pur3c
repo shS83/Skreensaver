@@ -1,0 +1,113 @@
+#include "mathutils.pur3h"
+#include "SuperTunnel.pur3h"
+#include "JumpCamera.pur3h"
+
+const int SECTION_TRAILS = 5;
+const int SECTION_MESH = 32;
+const int SECTIONS = 40;
+
+float pos;
+Vector3 cUp; // The up vector for the camera
+
+CSuperTunnel tunnel;
+CJumpCamera camera;
+
+int tex, bump;
+int shader;
+
+export void init() {
+    pos = 0;
+
+     int renderStyle = xmlInt("RenderStyle", 1);
+/*<Enum id="RenderStyle" value="0" name="Texture"/>*/
+/*<Enum id="RenderStyle" value="1" name="Texture and Bump Map"/>*/
+/*<Option id="RenderStyle" area="fg" sortorder="-1" type="enum" name="Rendering Style" default="1"/>*/
+
+
+    /*<Option id="Texture" area="fg" type="texture" name="Texture"/>*/
+    /*<Option id="Bump" area="fg" type="texture" name="Bump Map"/>*/
+    if (xmlExists("Bump") && renderStyle==1) {
+      shader = shaderLoad("vParallax.glsl", "fParallax.glsl");
+      tex = texLoad("xml://Texture");
+      bump = texLoad("xml://Bump");
+    } else {
+      shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+      tex = texLoad("xml://Texture");
+      bump = 0;
+    }
+
+    tunnel.create(SECTION_TRAILS, 1, SECTIONS, 12, SECTION_MESH);
+    // camera
+    tunnel.subtunnel[0].repulsiveness = 8;
+    tunnel.subtunnel[0].friction = 0.9;
+    tunnel.subtunnel[0].targetAttraction = 24;    
+    // rendering
+    tunnel.element[0].type = bump ? STET_BIOTUNNEL_T3T3T3N3V3 : STET_BIOTUNNEL_T2N3V3;
+    tunnel.element[0].subtunnelCount = SECTION_TRAILS;   
+    tunnel.element[0].subtunnelSize[0] = 2; // ensure camera's hole is bigger
+    for (int i=1;i<SECTION_TRAILS;i++)
+      tunnel.element[0].subtunnel[i] = i;
+    tunnel.prepare();
+    cUp = tunnel.tunnel.getUp(tunnel.getTunnelAmt(pos)); // get first 'up'
+
+    camera.create(Vector3(-0.7,-0.7,-1), Vector3(0.7,0.7,1),
+                  Vector3(-3,-3,-5), Vector3(3,3,-5),
+                  Vector3(0,1,0));
+}
+
+export void kill() {
+    tunnel.destroy();
+    camera.destroy();
+
+    shaderDestroy(shader);
+    texDestroy(tex);
+    if (bump)
+      texDestroy(bump);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+  int i;
+
+  float speed = tunnel.sectionsPerTunnel * 0.25;
+  pos = soundSyncInc(pos/speed)*speed;
+  if (pos<0) pos=0;
+  if (pos > 1) {
+    pos--;
+    tunnel.newSection();
+    if (pos>1) pos = 1; 
+  } 
+
+  camera.step();
+}
+
+export void render() {
+    int i;
+
+    Vector3 cEye = tunnel.getPos(0, pos);
+    Vector3 cObj = tunnel.getPos(0, pos+8);
+
+    Vector3 dz = vSub(cObj, cEye);
+    Vector3 dx = vCross(cUp, dz);
+    cUp = vNorm(vCross(dz, dx));
+
+    
+    glClear(0,0,0,1, GL_DEPTH_BUFFER_BIT);
+
+    Matrix ma, mb, mc, mId;
+    matIdentity(&mId);
+    matScale(&ma, &mId, 20,20,20); /* Tone down the setero effect */
+    matLookAt(&mc, &ma, &cEye, &cObj, &cUp);
+    matMul(&mb, &camera.matrix, &mc);
+    
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 1200); /* Tone down the setero effect */
+    setMatrix(MAT_MODEL, &mb);
+
+    shaderBind(shader);
+    texBind(0, tex);
+    texBind(1, bump);
+    tunnel.render(pos);
+
+}

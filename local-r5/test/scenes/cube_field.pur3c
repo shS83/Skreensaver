@@ -1,0 +1,165 @@
+#include "mathutils.pur3h"
+#include "JumpCamera.pur3h"
+#include "VertexBuffer.pur3h"
+#include "Particles.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "RandomShape.pur3h"
+#include "Kicker.pur3h"
+
+const float SPACING = 4;
+float ELEMENT_OFFS;
+int ELEMENTS;
+
+CBackground background;
+CRandomRenderSolid solidRender;
+CRandomShape shape;
+
+float amt;
+Vector3 pa,pb,pc,pd,pe;
+
+export void init() {
+    background.create();
+    solidRender.create();
+
+    ELEMENTS = 9;
+
+    shape.create(); // any old shape
+    shape.buffer.rotate(PI, 0,1,0); // we were on the wrong side of it, so rotate by 180!
+
+    int objects = getTrisPerFrame() / shape.buffer.used;
+    if (objects > getObjectsPerFrame()) objects = getObjectsPerFrame();
+    int minobjects = 6*6*6;
+/*    if (objects > minobjects)
+      objects = randintsqr(minobjects, objects);
+    else
+      objects = minobjects;*/
+    if (objects<minobjects) objects = minobjects;
+    ELEMENTS = 0.5 + (pow(objects, 1/3.0)/2);
+    ELEMENTS=ELEMENTS*2+1; // ensure that element number is always odd 
+    print("ELEMENTS ",ELEMENTS);
+    
+    ELEMENT_OFFS = (ELEMENTS-2) / 2.0;
+
+    amt = 2;
+
+    pa = Vector3(0,0,-2*SPACING);
+    pb = Vector3(0,0,-SPACING);
+    pc = Vector3(0,0,0);
+    pd = Vector3(0,0,SPACING);
+    pe = Vector3(0,0,2*SPACING);
+}
+
+export void kill() {
+    solidRender.destroy();
+    shape.destroy();
+    background.destroy();
+}
+
+void renderMain(Matrix cameraMatrix, Vector3 vEye, Vector3 zVec) {
+  float size = getSizeMultiplier();
+  Colour4 col = toColour4(glGetInt(GL_COLOR));
+  for (int z=0;z<ELEMENTS;z++) {
+      for (int y=0;y<ELEMENTS;y++) {
+          for (int x=0;x<ELEMENTS;x++) {
+              Vector3 pos = Vector3((x-ELEMENT_OFFS)*SPACING, (y-ELEMENT_OFFS)*SPACING, (z-ELEMENT_OFFS)*SPACING);
+              float alpha = (ELEMENTS/2.0) - (vMag(vSub(pos, vEye))/SPACING);
+              if ((alpha > 0) & vDot3(vSub(pos,vEye),zVec)<0) {
+                  Matrix mat, ms;
+                  alpha = alpha*2;
+                  if (alpha>1) alpha=1;
+                  matTranslate(&mat, &cameraMatrix, pos.x, pos.y, pos.z);
+                  matScale(&ms, &mat, 0.7*size, 0.7*size, 0.7*size);
+                  setMatrix(MAT_MODEL, &ms);
+
+                  glSetInt(GL_COLOR, rgba(col.r,col.g,col.b,col.a*alpha));
+                  shape.render();
+              }
+          }
+      }
+  }
+}
+
+export void step() {
+  // move to the music...
+  amt = soundSync(amt*2)/2;
+
+  while (amt > 1) {
+      amt -= 1;
+      // move back and go to the centre
+      Vector3 centre = pe;
+      pa = vSub(pb, centre);
+      pb = vSub(pc, centre);
+      pc = vSub(pd, centre);
+      pd = Vector3(0,0,0);
+      // subtract so we're in the centre
+      // now we have 4 choices for where to go next
+   //   if ((pe.x==0) & (pe.y==0)) {
+          int choice = randint(0,11);
+          if (choice==0)  pe = Vector3(SPACING,0,SPACING);
+          if (choice==1)  pe = Vector3(-SPACING,0,SPACING);
+          if (choice==2)  pe = Vector3(0,SPACING,SPACING);
+          if (choice==3)  pe = Vector3(0,-SPACING,SPACING);
+          if (choice==4)  pe = Vector3(SPACING,0,SPACING*2);
+          if (choice==5)  pe = Vector3(-SPACING,0,SPACING*2);
+          if (choice==6)  pe = Vector3(0,SPACING,SPACING*2);
+          if (choice==7)  pe = Vector3(0,-SPACING,SPACING*2);
+          if (choice==8)  pe = Vector3(SPACING*2,0,SPACING);
+          if (choice==9)  pe = Vector3(-SPACING*2,0,SPACING);
+          if (choice==10) pe = Vector3(0,SPACING*2,SPACING);
+          if (choice==11) pe = Vector3(0,-SPACING*2,SPACING);
+     /* } else {
+          pd = Vector3(0,0,SPACING);
+        }*/
+
+  }
+
+  background.step();
+}
+
+export void render() {
+
+    Vector3 vEye = vInterp(pa,pb,pc,pd,amt);
+    Vector3 vObj = vInterp(pb,pc,pd,pe,amt);
+    Vector3 vUp = Vector3(0,1,0);
+    Matrix identityMatrix, cameraMatrix;
+    matIdentity(&identityMatrix);
+    matLookAt(&cameraMatrix, &identityMatrix, &vEye, &vObj, &vUp);
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, (ELEMENTS*2)*SPACING);
+    setMatrix(MAT_MODEL, &cameraMatrix);
+    Vector3 zVec = getZVec(&cameraMatrix);
+    Matrix mat;
+    Vector3 pos;
+    float alpha;
+
+    // do background
+    if (background.feedbackStart(ELEMENTS*ELEMENTS*ELEMENTS)) {
+      for (int z=0;z<ELEMENTS;z++)
+          for (int y=0;y<ELEMENTS;y++)
+              for (int x=0;x<ELEMENTS;x++) {
+                  pos = Vector3((x-ELEMENT_OFFS)*SPACING, (y-ELEMENT_OFFS)*SPACING, (z-ELEMENT_OFFS)*SPACING);
+                  alpha = (ELEMENTS/2.0) - (vMag(vSub(pos, vEye))/SPACING);
+                  if ((alpha > 0) & vDot3(vSub(pos,vEye),zVec)<0) {
+                      if (alpha>1) alpha=1;
+                      background.feedbackPoint(pos, alpha);
+                  }
+              }
+      background.feedbackEnd();
+    }
+
+    setMatrix(MAT_MODEL, &cameraMatrix);
+    if (background.maskStart()) {
+      glSetInt(GL_COLOR, 0x3FFFFFFF);
+      renderMain(cameraMatrix, vEye, zVec);
+      background.maskEnd();
+    }
+
+    // draw real
+    setMatrix(MAT_MODEL, &cameraMatrix);
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    renderMain(cameraMatrix, vEye, zVec);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

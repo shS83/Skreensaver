@@ -1,0 +1,180 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "medusa.pur3h"
+#include "VertexBuffer.pur3h"
+#include "Background.pur3h"
+#include "JumpCamera.pur3h"
+#include "AnimatedPoint.pur3h"
+#include "TrailTexture.pur3h"
+#include "Particles.pur3h"
+
+const float CAMBOUNDS = 60;
+const float MEDBOUNDS = 8;
+
+CParticles particles;
+float bass, lastBass;
+CKicker kicker;
+CMedusa medusa;
+CAnimatedPoint medusaOffset;
+CBackground background;
+CJumpCamera camera;
+
+CTrailTexture texture;
+
+int texStatic;
+int shader;
+float trailWidth;
+
+const int RT_ANIMATED = 0;     /*<Enum id="MedusaType" value="RT_ANIMATED"             name="Animated Trail"  />*/
+const int RT_PARTICLES = 1;    /*<Enum id="MedusaType" value="RT_PARTICLES"             name="Particles"  />*/
+const int RT_PARTICLES_SIZED = 2;        /*<Enum id="MedusaType" value="RT_PARTICLES_SIZED"             name="Sized Particles"  />*/
+const int RT_TRAIL = 3;        /*<Enum id="MedusaType" value="RT_TRAIL"             name="Textured Trail"  />*/
+int xmlMedusaType;
+
+export void init() {
+    int str[32];
+    xmlString(str, 32, "MedusaType", "");
+    /*<Option id="MedusaType" area="fg" type="enum" default="RT_ANIMATED" name="Medusa Type"/>*/
+    xmlMedusaType = RT_ANIMATED;
+    if (strequal(str, "RT_ANIMATED")) xmlMedusaType = RT_ANIMATED;
+    if (strequal(str, "RT_PARTICLES")) xmlMedusaType = RT_PARTICLES;
+    if (strequal(str, "RT_PARTICLES_SIZED")) xmlMedusaType = RT_PARTICLES_SIZED;
+    if (strequal(str, "RT_TRAIL")) xmlMedusaType = RT_TRAIL;
+
+ 
+    texStatic = 0;
+    if (xmlMedusaType!=RT_ANIMATED) {
+      texStatic = texLoad("xml://MedusaTexture");
+      /*<Option id="MedusaTexture" area="fg" type="texture" name="Medusa Texture" if="MedusaType!='0'"/>*/
+    }
+
+
+    background.create();
+    kicker.create();
+
+    bool tails = randintsqr(3,64);
+    int tailElements = getTrisPerFrame() / ((2+tails)*300);
+    if (tailElements<30) tailElements=30;
+    if (tailElements>250) tailElements=250;
+
+
+
+    int t;
+    t = xmlInt("Tails", 0); if (t>0) tails = t;
+    /*<Option id="Tails" area="fg" type="int" min="0" max="20" default="0" name="Tails" zeroMeansRandom="1" />*/
+    t = xmlInt("TailLength", 0); if (t>0) { if (t<3) t=3; tailElements = t; }
+    /*<Option id="TailLength" area="fg" type="int" min="0" max="200" default="0" name="Tail Length" zeroMeansRandom="1" />*/
+    float tailSpacing = 1.0/pow(tailElements, 1.5);
+    float tf = xmlInt("TailSpacing", 0); if (tf>0) { tailSpacing = tf; }
+    /*<Option id="TailSpacing" area="fg" type="float" min="0" max="4" default="0" name="Tail Spacing" zeroMeansRandom="1" />*/
+    print("TAILS",tails);
+    print("TAIL ELEMENTS",tailElements);    
+    
+    medusa.create(tails, tailElements, tailSpacing, 0.5); // tails, tailElements, spacing, halfLife
+    trailWidth = (rand()+0.5)*24.0 / sqrt(medusa.tails);
+    if (xmlMedusaType != RT_ANIMATED)
+      trailWidth *= 0.5;
+    medusaOffset.create();
+    particles.create();
+
+    if (xmlMedusaType == RT_PARTICLES_SIZED)
+      for (int i=0;i<medusa.tailElements;i++) 
+        medusa.sizes[i] = cos(3.14159*0.5*i/(medusa.tailElements-1));
+
+    shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+    camera.create(Vector3(-CAMBOUNDS, -CAMBOUNDS, CAMBOUNDS*0.5), Vector3(CAMBOUNDS, CAMBOUNDS, CAMBOUNDS*2),
+                  Vector3(-MEDBOUNDS, -MEDBOUNDS, -MEDBOUNDS), Vector3(MEDBOUNDS, MEDBOUNDS, MEDBOUNDS),
+                  Vector3(0,1,0));
+    texture.create();
+}
+
+export void kill() {
+    medusa.destroy();
+    medusaOffset.destroy();
+    particles.destroy();
+    background.destroy();
+    shaderDestroy(shader);
+    camera.destroy();
+    texture.destroy();
+    if (texStatic) texDestroy(texStatic);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float bass = visGetFloat(VIS_SOUND_BASS) * 0.5;
+
+  kicker.step(timePass, bass);
+  medusaOffset.step();//(timePass * (visGetFloat(VIS_SOUND_MID)+0.5));
+  background.step();
+
+  Matrix mat, mId, mTrans;
+  matIdentity(&mId);
+  matTranslate(&mTrans, &mId, medusaOffset.pos.x*MEDBOUNDS, medusaOffset.pos.y*MEDBOUNDS, medusaOffset.pos.z*MEDBOUNDS);
+  matMul(&mat, &mTrans, &kicker.matrix);
+  medusa.tailHalfLife = 0.5+0.1*bass;
+  medusa.step(&mat, timePass );
+  camera.step();
+
+  if (!texStatic) texture.step(/*timePass, bass*/);
+}
+
+export void render() {
+    setPerspective(90, visGetFloat(VIS_ASPECT), 5, 200);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    float size = getSizeMultiplier();
+
+    if (background.feedbackStart(medusa.tailElements*medusa.tails)) {
+      for (int j=0;j<medusa.tails;j++)
+          for (int i=0;i<medusa.tailElements;i++)
+              background.feedbackPoint(medusa.getPosition(j, i), medusa.sizes[i]*size);
+      background.feedbackEnd();
+    }
+
+    particles.start(medusa.tails * medusa.tailElements);
+    if (xmlMedusaType==RT_PARTICLES || xmlMedusaType==RT_PARTICLES_SIZED) {
+      for (int i=0;i<medusa.tails;i++) {
+        Vector3 *tail = medusa.getTail(i);
+        for (int y=0;y<medusa.tailElements;y++)
+          particles.add(*(tail++), trailWidth*size*medusa.sizes[y]);
+      }
+    } else { // trail
+      for (int i=0;i<medusa.tails;i++) {
+        Vector3 *tail = medusa.getTail(i);
+        particles.addTrail(&tail[1], medusa.tailElements-1, trailWidth*size);
+      }
+    }
+    particles.end();
+
+    if (background.maskStart()) {
+      if (texStatic)
+        texBind(0, texStatic);
+      else
+        texBind(0, texture.texture);
+      shaderBind(shader);
+      glSetInt(GL_DEPTH_MASK, 0);
+      glSetInt(GL_COLOR, rgba(1,1,1,0.5));
+      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+      particles.render();
+      glSetInt(GL_COLOR, 0xFFFFFFFF);
+      background.maskEnd();
+    }
+
+    // render medusa!
+    background.mainStart();
+    if (texStatic)
+      texBind(0, texStatic);
+    else
+      texBind(0, texture.texture);
+    shaderBind(shader);
+    glSetInt(GL_DEPTH_MASK, 0);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+    particles.render();
+    glSetInt(GL_DEPTH_MASK, 1);
+    background.mainEnd();
+
+ /*   pushOrtho();
+    texture.render();
+    popOrtho();*/
+}

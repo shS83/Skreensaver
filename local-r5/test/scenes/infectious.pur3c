@@ -1,0 +1,162 @@
+#include "mathutils.pur3h"
+#include "Tunnel.pur3h"
+#include "SuperTunnel.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+#include "Metaball.pur3h"
+
+const int TUNNEL_SECTIONS = 8;
+const int TRAIL_LENGTH = 8;
+
+float pos;
+Vector3 cUp; // The up vector for the camera
+
+CSuperTunnel tunnel;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+CVolume meta;
+CMetaBallLookup metaLookup;
+Vector3 volCentre;
+float volScale;
+float metaMovement;
+Vector3 *metaPositions;
+
+export void init() {
+    pos = TUNNEL_SECTIONS; // we we'll go and generate everything on the first call
+
+    background.create();
+    tunnel.create(5/*subtunnels*/, 3/*elements*/, 48, 24, 32);
+    // camera
+    tunnel.subtunnel[0].repulsiveness = 8;
+    tunnel.subtunnel[0].friction = 0.9;
+    tunnel.subtunnel[0].targetAttraction = 24;    
+
+    for (int i=0;i<3;i++) {
+      tunnel.element[i].type = STET_BIOTUNNEL_N3V3;
+      tunnel.element[i].subtunnelCount = 5;
+      tunnel.element[i].colour.a = 0.33;
+      for (int j=0;j<5;j++) {
+        tunnel.element[i].subtunnel[j] = j;
+        tunnel.element[i].subtunnelSize[j] = (4+i) / 4.0;
+      }
+    }
+
+    tunnel.prepare();
+    cUp = tunnel.tunnel.getUp(tunnel.getTunnelAmt(pos)); // get first 'up'
+
+    solidRender.create();
+    camera.create(Vector3(-0.7,-0.7,-1), Vector3(0.7,0.7,1),
+                  Vector3(-3,-3,-5), Vector3(3,3,-5),
+                  Vector3(0,1,0));
+
+    meta.create(28,28,28);
+    metaLookup.create(3);
+    metaPositions = new Vector3[tunnel.subtunnelCount * TRAIL_LENGTH];
+    metaMovement = 0;
+}
+
+export void kill() {
+    tunnel.destroy();
+    solidRender.destroy();
+    background.destroy();
+    camera.destroy();
+    meta.destroy();
+    metaLookup.destroy();
+    delete metaPositions;
+}
+
+export void step() {
+  // stepping
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+
+  int speed = tunnel.sectionsPerTunnel/4;
+  pos = soundSyncInc(pos/speed)*speed;
+  if (pos<0) pos=0;
+  if (pos > 1) {
+    pos--;
+    tunnel.newSection();
+    if (pos>1) pos = 1; 
+  } 
+  background.step();
+  camera.step();
+
+  float hl = halfLife(timePass, 0.2);
+  metaMovement = metaMovement*hl - visGetFloat(VIS_SOUND_BASS)*8*(1-hl);
+  
+  float tunnelOffset = 10+pos+metaMovement;
+  volScale = meta.vol.sx / 8.0;
+  volCentre = Vector3(0,0,0);
+  int n=0;  
+  for (int i=0;i<tunnel.subtunnelCount;i++) {
+    for (int j=0;j<TRAIL_LENGTH;j++) {     
+      metaPositions[n] = tunnel.getPos(i, tunnelOffset+j*2);
+      volCentre = vAdd(volCentre, metaPositions[n]);
+     // printv("V",tunnel.getPos(i, pos+8));
+      n++;
+    }
+  }
+  volCentre = vMul(volCentre, 1.0 / n);
+  //volCentre = vSub(volCentre, meta.getCentre());
+  //printv("V",volCentre);
+
+  Vector3 mid = meta.getCentre();
+  meta.clear(-40000);
+  n=0;
+  for (int i=0;i<tunnel.subtunnelCount;i++) {
+    for (int j=0;j<TRAIL_LENGTH;j++) {     
+      Vector3 p;
+      p = vAdd(vMul(vSub(metaPositions[n], volCentre), volScale), mid);
+      meta.lookupBall(&metaLookup, p, 0.5);
+      n++;
+    }
+  }
+  meta.calculate();
+}
+
+void renderMeta(Matrix *ma) {
+  Matrix mt, ms;
+  Vector3 v = vSub(volCentre, vMul(meta.getCentre(), 1.0/volScale));
+  matTranslate(&mt, ma, v.x, v.y, v.z);
+  matScale(&ms, &mt, 1.0/volScale, 1.0/volScale, 1.0/volScale);
+  setMatrix(MAT_MODEL, &ms);
+  meta.render();
+   setMatrix(MAT_MODEL, ma);
+}
+
+export void render() {
+    Vector3 cEye = tunnel.getPos(0, pos);
+    Vector3 cObj = tunnel.getPos(0, pos+8);
+
+    Vector3 dz = vSub(cObj, cEye);
+    Vector3 dx = vCross(cUp, dz);
+    cUp = vNorm(vCross(dz, dx));
+
+    // set the proper viewer matrix
+    Matrix ma, mc, mId;
+    matIdentity(&mId);
+    matLookAt(&ma, &mId, &cEye, &cObj, &cUp);
+    matMul(&mc, &camera.matrix, &mc);
+
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 100);
+    setMatrix(MAT_MODEL, &ma);
+
+    if (background.maskStart()) {
+      // only use chains for masking - NOT the biotunnel too
+      renderMeta(&ma);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart( background.getBackgroundTexture() );
+    renderMeta(&ma);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glSetInt(GL_DEPTH_MASK, 0);
+    tunnel.render(pos); 
+    glSetInt(GL_DEPTH_MASK, 1);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

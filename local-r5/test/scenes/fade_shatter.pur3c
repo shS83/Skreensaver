@@ -1,0 +1,88 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+#include "ShatterFragment.pur3h"
+
+
+float time;
+CVertexBuffer vbSquare;
+int shaderPixel, shaderEnvmap;
+int texLight;
+CShatterFragment[SHATTER_FRAGMENTS] fragments;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  initialiseFragments(&fragments);
+
+  texLight = texLoad("envmap_white.png");
+  shaderPixel = shaderLoad("vSimple.glsl", "fTexColorNoAlpha.glsl");
+  shaderEnvmap = shaderLoad("vEnvMap.glsl", "fTexColorNoAlpha.glsl");
+
+  time = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  texDestroy(texLight);
+  shaderDestroy(shaderEnvmap);
+  shaderDestroy(shaderPixel);
+
+  for (int i=0;i<SHATTER_FRAGMENTS;i++)
+      fragments[i].destroy();
+}
+
+export void step() {
+ float timepass = visGetFloat(VIS_TIME_DIFF)*0.5;
+ if (timepass<0) timepass = 0;
+ time += timepass;
+ if (time>=1) time=1;
+}
+
+export void render() {
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ // render second scene (flat)
+ visRenderChildToScreen(1, timePass);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+
+ shaderBind(shaderPixel);
+
+ // render actual visible stuff
+ glClear(0,0,0,1, GL_DEPTH_BUFFER_BIT);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+
+ // render first scene as fragments (of glass?)...
+ // set 3d matrix
+ Matrix mIdentity, mEye;
+ matIdentity(&mIdentity);
+ Vector3 vEye = Vector3(0,0,2.4);
+ Vector3 vObj = Vector3(0,0,0);
+ Vector3 vUp = Vector3(0,1,0);
+ Matrix mTrans, mScale;
+
+ setPerspective(90, 1, 0.1, 20); // intentional aspect of 1
+ matLookAt(&mEye, &mIdentity, &vEye, &vObj, &vUp);
+
+ // draw fragments of texture
+ glSetInt(GL_COLOR, rgba(1,1,1,1-time));
+ texBind(0, sceneATex);
+ for (int i=0;i<SHATTER_FRAGMENTS;i++)
+     fragments[i].render(&mEye, 1-cos(time*PI));
+ // draw fragments (lit)
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+ shaderBind(shaderEnvmap);
+ texBind(0, texLight);
+ for (int i=0;i<SHATTER_FRAGMENTS;i++)
+     fragments[i].render(&mEye, 1-cos(time*PI));
+
+ // we're done with these two textures
+ texRenderFinished(sceneATex);
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

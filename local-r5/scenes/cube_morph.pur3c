@@ -1,0 +1,108 @@
+#include "RandomShape.pur3h"
+#include "OrientedMorph.pur3h"
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+float MyShapeSize;
+
+CRandomShape shape;
+CRandomRenderSolid solidRender;
+COrientedMorph morph;
+CBackground background;
+CKicker kicker;
+CJumpCamera camera;
+
+export void init() {
+  background.create();
+  
+  shape.create();  
+  int objects = getTrisPerFrame() / shape.buffer.used;
+  if (objects>getObjectsPerFrame()) objects = getObjectsPerFrame();
+  objects = randintsqr(128, objects);
+  // try and make something that is made of 2 ints
+  int a=1, b=1;
+  while (a*b < objects) {
+    a++;
+    if (a*b < objects) b++;
+  }
+  objects = a*b;
+  
+  
+  MyShapeSize = (0.5+rand()) / (2.0*pow(objects, 1/3.0));
+  morph.create(objects);
+
+  kicker.create();
+
+  solidRender.create();
+
+  float d = 2;
+  float e = d/4;
+  camera.create(Vector3(-d,-d,-d*2), Vector3(d,d,-d/2),
+                Vector3(-e,-e,-e), Vector3(e,e,e),
+                Vector3(0,1,0));
+}
+
+export void kill() {
+  shape.destroy();
+  morph.destroy();
+  kicker.destroy();
+  solidRender.destroy();
+  background.destroy();
+  camera.destroy();
+}
+
+export void step() {
+  kicker.step(visGetFloat(VIS_TIME_DIFF), visGetFloat(VIS_SOUND_BASS)*0.8);
+  morph.step(/*visGetFloat(VIS_TIME_DIFF)*(1+visGetFloat(VIS_SOUND_MID))*/);
+
+  background.step();
+  camera.step();
+}
+
+export void render() {
+    Matrix m;
+    matMul(&m, &camera.matrix, &kicker.matrix);
+
+    setPerspective(125, visGetFloat(VIS_ASPECT), 0.1, 10);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    morph.sort(getZVec(&m));
+
+    float size = getSizeMultiplier();
+
+    // draw background
+    if (background.feedbackStart(morph.points)) {
+      for (int i=0;i<morph.points;i++)
+        background.feedbackPoint(
+            vTransform(
+                morph.current.data[morph.sortIndices[i]].pos,
+                &kicker.matrix), 0.2*size);
+      background.feedbackEnd();
+    }
+
+    // draw shadow behind
+    if (background.maskStart()) {
+      for (int i=0;i<morph.points;i++) {
+        Matrix mq;
+        morph.current.data[i].setMatrix(&mq, &m, MyShapeSize*size); //size of shape 0.07 default MyShapeSize
+        setMatrix(MAT_MODEL, &mq);
+        shape.render();
+      }
+      background.maskEnd();
+    }
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    for (int i=0;i<morph.points;i++) {
+      Matrix mq;
+      morph.current.data[i].setMatrix(&mq, &m, MyShapeSize*size); //size of shpae default 0.07 MyShapeSize
+      setMatrix(MAT_MODEL, &mq);
+      shape.render();
+    }
+    solidRender.renderEnd();
+    background.mainEnd();
+}

@@ -1,0 +1,184 @@
+#include "mathutils.pur3h"
+#include "Metaball.pur3h"
+//#include "FeedbackBackground.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "Medusa.pur3h"
+#include "Background.pur3h"
+#include "JumpCamera.pur3h"
+#include "AnimatedPoint.pur3h"
+#include "Particles.pur3h"
+
+CVolume vol;
+float pos;
+CBackground background;
+CRandomRenderSolid solidRender;
+CParticles pRender;
+CJumpCamera camera;
+
+const int METABALLS = 8;
+const int MESH = 24;
+const int MESH_HALF = MESH/2;
+
+const int TRAILS = 64;
+const int TRAIL_LENGTH = 15;
+
+
+float[METABALLS] mbSpeed;
+float[METABALLS] mbSize;
+float[METABALLS] mbSound;
+CAnimatedPoint[METABALLS] mbPos;
+Vector3[METABALLS] mbVector;
+
+Vector3[TRAILS] trails;
+CMedusa medusa;
+
+int particleTex;
+int shader;
+
+export void init() {
+  background.create();
+
+    particleTex = texLoad(/*"xml://Particle"*/"biotrail.png");//"particle_simple.png");
+    shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+
+    pos = 0;
+    vol.create(MESH,MESH,MESH);
+
+    int i,j;
+    for (i=0;i<METABALLS;i++) {
+        mbSpeed[i] = rand()+0.5;
+        mbSize[i] = (rand()+0.5)*5000;
+        mbSound[i] = (rand()+0.3)*2;
+        mbPos[i].create();
+    }
+
+
+
+    solidRender.create();
+    pRender.create();
+    medusa.create(TRAILS, TRAIL_LENGTH, 0.4/*spacing*/, 0.5);
+    for (i=0;i<medusa.tailElements;i++)
+        medusa.sizes[i] = 30.0 / (i+40);
+     for (i=0;i<medusa.tails;i++) {
+        trails[i] = Vector3( 3 + rand()*(MESH-8), 3 + rand()*(MESH-8), 3 + rand()*(MESH-8));
+        Vector3 *tailPos = medusa.getTail(i);
+        for (j=0;j<medusa.tailElements;j++)
+            tailPos[j] = trails[i];
+     }
+
+
+
+    camera.create(Vector3(-MESH,-MESH,MESH*3/2), Vector3(MESH*2, MESH*2, MESH*2),
+                  Vector3(MESH/4,MESH/4,MESH/4), Vector3(MESH*3/4, MESH*3/4, MESH*3/4),
+                  Vector3(0,1,0));
+}
+
+export void kill() {
+    solidRender.destroy();
+    vol.destroy();
+    background.destroy();
+    pRender.destroy();
+    int i;
+    for (i=0;i<METABALLS;i++)
+        mbPos[i].destroy();
+    medusa.destroy();
+
+    texDestroy(particleTex);
+    shaderDestroy(shader);
+    camera.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+
+  pos += timePass;
+  vol.clear(-1000);
+  int i,j;
+  for (i=0;i<METABALLS;i++) {
+      mbPos[i].step();//timePass * (mbSpeed[i] + sound * mbSound[i]));
+
+      mbVector[i] = vAdd(Vector3(MESH_HALF,MESH_HALF,MESH_HALF),vMul(mbPos[i].pos, 7));
+      vol.ball(mbVector[i], mbSize[i], 2);
+  }
+
+  // move particles!
+  for (i=0;i<medusa.tails;i++) {
+      Vector3 tpos = trails[i];
+      float a = vol.getValueAt(tpos);
+      Vector3 norm = vNorm(vol.getGradientAt(tpos));
+      Vector3 gradient = vMul(norm, -clip(a*0.2, -20, 20));
+
+
+      Vector3 attrac = Vector3(0,0,0);
+      for (j=0;j<medusa.tails;j++)
+          if (i!=j) {
+              Vector3 diff = vSub(tpos, trails[j]);
+              float r = vMag(diff);
+              attrac = vAdd(attrac, vMul(vNorm(diff), 16/(r*r) - r*0.004));
+          }
+
+
+      trails[i] = vAdd(tpos, vMul(vAdd(gradient, attrac), timePass));
+
+
+      Vector3 *mTail = medusa.getTail(i);
+      mTail[0] = trails[i];
+      mTail[1] = vSub(trails[i], vMul(norm, medusa.tailSpacing));
+  }
+  medusa.step((Matrix*)NULL, timePass);
+
+  camera.step();
+  background.step();
+}
+
+export void render() {
+    vol.calculate();
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 75);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    if (background.maskStart()) {
+      vol.render();
+      background.maskEnd();
+    }
+
+    // background
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    // draw a black inner
+    glSetInt(GL_COLOR, 0xFF000000);
+    vol.buffer.explode(-2);
+    vol.render();
+    // now draw 2 shells
+    glSetInt(GL_DEPTH_MASK, 0); // don't write to depth buffer
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glSetInt(GL_COLOR, 0x3FFFFFFF);
+    vol.buffer.explode(1);
+    vol.render();
+    vol.buffer.explode(1);
+    vol.render();
+
+    glSetInt(GL_DEPTH_MASK, 1);
+    solidRender.renderEnd();
+
+    float size = getSizeMultiplier();
+
+    pRender.start(medusa.tails*medusa.tailElements);
+    for (int i=0;i<medusa.tails;i++) {
+        Vector3 *p = medusa.getTail(i);
+        pRender.addTrail(p, medusa.tailElements, 0.2*size);
+    }
+    pRender.end();
+
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glSetInt(GL_DEPTH_MASK, 0);
+    texBind(0, particleTex);
+    shaderBind(shader);
+    pRender.render();
+    glSetInt(GL_DEPTH_MASK, 1);
+    background.mainEnd();
+
+}

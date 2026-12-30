@@ -1,0 +1,164 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+#include "textureUtils.pur3h"
+#include "modelCube.pur3h"
+#include "grapher.pur3h"
+
+CSquare square;
+int shaderNormal, shaderDiff;
+int shaderLit;
+int tex, texLast;
+CGrapher graph;
+CVertexBuffer world;
+float time;
+
+Vector3 playPos, playVel, playVelAvr, playDir;
+
+export void init() {
+  int i,j;
+  Matrix mId;
+  matIdentity(&mId);
+
+  square.create();
+  graph.create();
+
+  shaderNormal = shaderLoad("vSimple.glsl", "fTexture.glsl");
+  shaderDiff = shaderLoad("vSimple.glsl", "fDifference.glsl");
+  shaderLit = shaderLoad("vLit.glsl", "fSimple.glsl");
+
+  tex = texLoad("xml://Texture");
+  texLast = 0;
+
+  CVertexBuffer cube;
+  int ncube = 3000;
+  cube.createFrom(&VB_CUBE, sizeof(VB_CUBE));
+  world.create(VB_T2_N3_V3, cube.used*ncube);
+  world.setDefaultRenderType(VB_QUADS);
+  for (i=0;i<ncube;i++) {
+    Matrix mat, mS;
+    float s = 200;
+    float t = 0.1;    
+    matTranslate(&mS, &mId, (rand()-0.5)*s, 0, (rand()-0.5)*s);
+    matScale(&mat, &mS, t,t,t);
+    world.append(&cube, &mat);
+  }
+  cube.destroy();
+
+  playDir = Vector3(1,0,0);
+  playPos = Vector3(0,0,0);
+  playVel = Vector3(0,0,0);
+  playVelAvr = Vector3(0,0,0);
+  time = 0;
+}
+
+export void kill() {
+  world.destroy();
+  square.destroy();
+  shaderDestroy(shaderNormal);
+  shaderDestroy(shaderDiff);
+  texDestroy(tex);
+  if (texLast) texRenderFinished(texLast);
+}
+
+float getLevel(int v) {
+ texRenderBegin(64,64);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ setOrtho(-1+v,0+v,1,-1);
+ setIdentity(MAT_MODEL);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ shaderBind(shaderDiff); 
+ shaderUniform1("offset", -0.25);
+ shaderUniform1("multiplier", 2);
+ texBind(0, texLast);
+ texBind(1, tex);
+ square.render();
+ texUnBind(0);
+ texUnBind(1);
+ float rgb[3];
+ sumViewport(&rgb);
+ int n = texRenderEnd();
+ texRenderFinished(n);
+
+ return (rgb[0]+rgb[1]+rgb[2])*20;
+}
+
+export void step() {
+
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  time += timePass;
+  Vector3 playAcc = Vector3(0,-1,0);
+
+  // get acceleration from hand-waving
+  float input1 = clip(getLevel(0)-0.1, 0,1);
+  float input2 = clip(getLevel(1)-0.1, 0,1);  
+  graph.step(input1, input2, 0, 0);
+  if (time < 3) {
+      input1 = 0;
+      input2 = 0;
+  }
+
+  Vector3 side = vCross(Vector3(0,1,0), playDir);
+  playVel = vAdd(playVel, vMul(side, input1-input2));
+  playVel = vAdd(playVel, vMul(vAdd(playDir, Vector3(0,0.25,0)), input1+input2));
+  playVel = vMul(playVel, halfLife(timePass, 0.5));
+
+  playVelAvr = vInterp(playVelAvr, playVel, timePass*5);
+
+  playDir = vNorm(vAdd(playDir, vMul(Vector3(playVel.x,0,playVel.z), timePass)));
+  playVel = vAdd(playVel, vMul(playAcc, timePass));
+  playPos = vAdd(playPos, vMul(playVel, timePass));
+  // hit ground
+  if (playPos.y < 0) {
+    playPos.y = 0;
+    playVel.y = abs(playVel.y)/2;
+ }
+
+ // Store what was on the screen last frame...
+  if (texLast) 
+     texRenderFinished(texLast);
+  texRenderBegin(64,64);
+  glSetInt(GL_DEPTH_TEST, 0);
+  setOrtho(-1,1,-1,1);
+  setIdentity(MAT_MODEL);
+  glSetInt(GL_COLOR, 0xFFFFFFFF);
+  shaderBind(shaderNormal); 
+  texBind(0, tex);
+  square.render();
+  texUnBind(0);
+  texLast = texRenderEnd();
+}
+
+export void render() {
+ int i,j;
+ 
+
+
+ 
+ glSetInt(GL_DEPTH_TEST, 1);
+ // Draw world...
+ setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 200);
+ Vector3 cEye = playPos;
+ Vector3 cObj = vAdd(playPos, vAdd(playDir, playVelAvr));
+ Vector3 cUp =  Vector3(0,1,0);
+ Matrix mId, mat;
+ matIdentity(&mId);
+ matLookAt(&mat, &mId, &cEye, &cObj, &cUp);
+ setMatrix(MAT_MODEL, &mat);
+
+ shaderBind(shaderLit);
+ world.renderDefault();
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ // preview
+ setOrtho(-5,1,5,-1);
+ setIdentity(MAT_MODEL);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ shaderBind(shaderNormal); 
+ texBind(0, tex);
+ square.render();
+
+ graph.render();
+
+
+ glSetInt(GL_DEPTH_TEST, 1);
+}

@@ -1,7 +1,7 @@
-# Skreensaver 1.3.3
+# Skreensaver 1.3.5
 =======
 
-Skreensaver brings 19 visualizers to KDE Plasma 6 on Wayland. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
+Skreensaver brings 19 native visualizers to KDE Plasma 6 on Wayland + an option of using Milkdrop and our newest prodigy Phosphene (with 50+ presets). Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
 
 ## Install on Arch Linux
 

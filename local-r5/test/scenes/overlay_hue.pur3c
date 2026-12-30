@@ -1,0 +1,68 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+
+CSquare square;
+int shaderHue;
+
+export void init() {
+  int i,j;
+
+  square.create();
+
+  shaderHue = shaderLoad("vSimple.glsl", "fHue.glsl");
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shaderHue);
+}
+
+export void step() {
+}
+
+export void render() {
+ int i,j;
+
+ Matrix identity;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ 
+ visRenderChildToTexture(0, timePass, -1, -1);
+ int sceneTex = visGetRenderedTexture();
+
+ shaderBind(shaderHue);
+
+ // work out the hue values
+ float hueVal = visGetFloat(VIS_TWEAK_HUE);
+ float brightVal = visGetFloat(VIS_TWEAK_BRIGHTNESS)+1;
+ float satVal = visGetFloat(VIS_TWEAK_SATURATION)+1;
+ float hue[3] = {0,0,0};
+ if (hueVal>0) {
+   hue[0] = 1-hueVal;
+   hue[1] = hueVal;
+ } else {
+   hue[0] = 1+hueVal;
+   hue[2] = -hueVal;
+ } 
+ hue[0] = (hue[0]*satVal + 0.333*(1-satVal))*brightVal;
+ hue[1] = (hue[1]*satVal + 0.333*(1-satVal))*brightVal;
+ hue[2] = (hue[2]*satVal + 0.333*(1-satVal))*brightVal; 
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+
+ shaderUniform4("hsb",hue[0],hue[1],hue[2],0);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ texBind(0, sceneTex);
+ square.render();
+ texUnBind(0);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+
+ // we're done with this texture
+ texRenderFinished(sceneTex);
+
+}

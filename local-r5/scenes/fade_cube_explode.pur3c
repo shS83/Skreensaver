@@ -1,0 +1,168 @@
+#include "mathutils.pur3h"
+#include "VertexBuffer.pur3h"
+#include "modelCube.pur3h"
+#include "modelSquare.pur3h"
+
+const int DIV_X = 8;
+const int DIV_Y = 8;
+
+
+float time, timepass;
+CVertexBuffer vbCube, vbQuad;
+int shaderTexPixel;
+int mode;
+
+export void init() {
+  int i,j;
+  timepass = 0.2;
+
+  vbCube.createFrom(&VB_CUBE, sizeof(VB_CUBE));
+  vbCube.setDefaultRenderType(VB_QUADS);
+  vbQuad.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+  vbQuad.setDefaultRenderType(VB_QUADS);
+
+  shaderTexPixel = shaderLoad("vSimple.glsl", "fTexColorNoAlpha.glsl");
+
+  mode = randint(0,3);
+
+  time = 0;
+}
+
+export void kill() {
+  vbCube.destroy();
+  vbQuad.destroy();
+  shaderDestroy(shaderTexPixel);
+}
+
+void setTexMatrix(Matrix *mTex, int x, int y, int flip) {
+    Matrix tTrans;
+/*    if (flip)
+        matTranslate(&tTrans, mTex, (DIV_X-1)-x, (DIV_Y-1)-y, 0)
+    else*/
+        matTranslate(&tTrans, mTex, x, y, 0);
+    setMatrix(MAT_TEXTURE, &tTrans);
+}
+
+void setModMatrix(Matrix *mModel, int x, int y) {
+    float ang = time*2;
+    Matrix mTrans, mRotateX, mRotateY;
+    float dx = x-((DIV_X-1)/2.0);
+    float dy = y-((DIV_Y-1)/2.0);
+    if (mode==0) { /* twist in place */
+      matTranslate(&mTrans, mModel, (x*2)+1, (y*2)+1, 0);
+      matRotate(&mRotateX, &mTrans, ang * dy, 1, 0, 0);
+      matRotate(&mRotateY, &mRotateX, ang * dx, 0, 1, 0);
+      setMatrix(MAT_MODEL, &mRotateY);
+    }
+    if (mode==1) { /* blown outwards */
+      matTranslate(&mTrans, mModel,
+          (x*2)+1 + time*dx*2,
+          (y*2)+1 + time*dy*2,
+          time*4);
+      matRotate(&mRotateX, &mTrans, ang * dy, 1, 0, 0);
+      matRotate(&mRotateY, &mRotateX, ang * dx, 0, 1, 0);
+      setMatrix(MAT_MODEL, &mRotateY);
+    }
+    if (mode==2) { /* twist and fold */
+      matTranslate(&mTrans, mModel,
+          (x*2)+1 + time*dy*2,
+          (y*2)+1 + time*dx*2,
+          time*4);
+      matRotate(&mRotateX, &mTrans, ang * dx, 1, 0, 0);
+      matRotate(&mRotateY, &mRotateX, ang * dy, 0, 1, 0);
+      setMatrix(MAT_MODEL, &mRotateY);
+    }
+    if (mode==3) { /* twist out clockwise */
+      matTranslate(&mTrans, mModel,
+          (x*2)+1 + time*dx + time*dy*2,
+          (y*2)+1 + time*dy - time*dx*2,
+          time*4);
+      matRotate(&mRotateX, &mTrans, ang * dx, 1, 0, 0);
+      matRotate(&mRotateY, &mRotateX, -ang * dy, 0, 1, 0);
+      setMatrix(MAT_MODEL, &mRotateY);
+    }
+}
+
+void renderBlocks(Matrix mScale) {
+  Matrix mIdentity;
+  matIdentity(&mIdentity);
+  Matrix tScale; // fiddle with texture matrix to allow us to shrink it all down
+  matScale(&tScale, &mIdentity, 1.0 / DIV_X, 1.0 / DIV_Y, 1);
+
+
+  setMatrix(MAT_TEXTURE, &mIdentity);
+  setMatrix(MAT_MODEL, &mIdentity);
+  for (int y=0;y<DIV_Y;y++)
+     for (int x=0;x<DIV_X;x++) {
+        setModMatrix(&mScale, x, y);
+        setTexMatrix(&tScale, x, y, 0);
+        vbCube.renderDefault();
+     }
+}
+
+export void step() {
+  timepass = visGetFloat(VIS_TIME_DIFF);
+  if (timepass<0) timepass = 0;
+  time += timepass;
+  if (time>=1) time=1;
+}
+
+export void render() {
+ int i,j;
+
+ Matrix mIdentity, mEye;
+ matIdentity(&mIdentity);
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+ visRenderChildToTexture(1, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneBTex = visGetRenderedTexture();
+
+ float zoomOut = (1-cos(time*2*PI)) * 0.5;
+ float alpha = (1-cos(time * PI)) * 0.5;
+
+ glClear(0,0,0,0,GL_DEPTH_BUFFER_BIT);
+
+ // render background (2nd scene)
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, &mIdentity);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ shaderBind(shaderTexPixel);
+ texBind(0, sceneBTex);
+
+ glSetInt(GL_DEPTH_MASK, 0);
+ vbQuad.renderDefault();
+ glSetInt(GL_DEPTH_MASK, 1);
+
+ // render cubes
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+ // setup initial matrices
+ Vector3 vEye = Vector3(0,0,2.4);
+ Vector3 vObj = Vector3(0,0,0);
+ Vector3 vUp = Vector3(0,1,0);
+ Matrix mTrans, mScale;
+ setPerspective(90, 1, 0.1, 40); // intentional aspect of 1
+
+ matLookAt(&mEye, &mIdentity, &vEye, &vObj, &vUp);
+ matTranslate(&mTrans, &mEye, -1, -1, 0);
+ matScale(&mScale, &mTrans, 1.0 / DIV_X, 1.0 / DIV_Y, 0);
+
+ glSetInt(GL_COLOR, rgba(1,1,1,1-alpha));
+ texBind(0, sceneATex);
+
+ renderBlocks(mScale);
+
+ // reset stuff
+ setMatrix(MAT_TEXTURE, &mIdentity);
+ setMatrix(MAT_MODEL, &mIdentity);
+
+ // we're done with these two textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

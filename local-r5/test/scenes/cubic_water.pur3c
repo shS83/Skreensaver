@@ -1,0 +1,146 @@
+#include "modelCube.pur3h"
+#include "JumpCamera.pur3h"
+#include "mathutils.pur3h"
+#include "RandomShape.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+const int RSIZE = 24;
+
+CRandomShape shape;
+CJumpCamera camera;
+CBackground background;
+CRandomRenderSolid solidRender;
+
+float[RSIZE][RSIZE] pos, vel;
+int [RSIZE][RSIZE] draw_item;
+
+export void init() {
+    background.create();
+    shape.create(RSI_SLIM_Z, RSI_C5 | RSI_C6 | RSI_C7); //just very simple shapes C1 & C2
+    shape.buffer.scale(0.3, 0.3, 0.3);
+
+    // swap y and z in our model - we want it flat in the Y axis, not in Z
+    Matrix swapyz = {
+       1, 0, 0, 0,
+       0, 0,-1, 0,
+       0, 1, 0, 0,
+       0, 0, 0, 1,
+    };
+    shape.buffer.multiply(&swapyz);
+
+    solidRender.create();
+
+    for (int i=0;i<RSIZE;i++)
+        for (int j=0;j<RSIZE;j++) {
+          pos[j][i] = 0;
+          vel[j][i] = 0;
+          float dx = i-(RSIZE/2.0);
+          float dy = j-(RSIZE/2.0);
+          float d = dx*dx + dy*dy;
+
+          draw_item[j][i] = 1;
+          d -= RSIZE*RSIZE*0.1;
+          if (d > 1) {
+            if (d*0.01 > rand())
+                draw_item[j][i] = 0;
+          }
+        }
+
+    camera.create(
+                Vector3(-RSIZE*1.5,RSIZE/4,-RSIZE*1.5), Vector3(RSIZE*1.5,RSIZE,RSIZE*1.5), // eye
+                Vector3(-RSIZE/3,-RSIZE/8,-RSIZE/3), Vector3(RSIZE/3,RSIZE/8,RSIZE/3), // target
+                Vector3(0,1,0)); 
+}
+
+export void kill() {
+    solidRender.destroy();
+    shape.destroy();
+    camera.destroy();
+    background.destroy();
+}
+
+void calculate(float timePass) {
+    int i,j;
+
+    if (timePass > 0.05)
+        timePass = 0.05;
+
+    j = RSIZE / 2;
+     i = RSIZE / 2;
+     pos[j][i] = visGetFloat(VIS_SOUND_MID)*10;
+     vel[j][i] = 0;
+
+
+     float fric = halfLife(timePass, 0.2);
+
+     for (i=1;i<RSIZE-1;i++)
+        for (j=1;j<RSIZE-1;j++) {
+            vel[j][i] = (vel[j][i] * fric) -
+                ((( ( pos[j-1][i] + pos[j+1][i] + pos[j][i-1] + pos[j][i+1] ) *0.25) - pos[j][i]) * timePass*10);
+        }
+
+     for (i=1;i<RSIZE-1;i++)
+        for (j=1;j<RSIZE-1;j++)
+            pos[j][i] -= vel[j][i] * timePass * 20;
+
+     j = RSIZE / 2;
+     i = RSIZE / 2;
+     pos[j][i] = (pos[j-1][i]+pos[j+1][i]+pos[j][i-1]+pos[j][i+1]) / 4;
+}
+
+export void step() {
+  camera.step();
+  calculate(visGetFloat(VIS_TIME_DIFF));
+  background.step();
+}
+
+void renderMain(Matrix mat) {
+  float size = getSizeMultiplier();
+  Vector3 xaxis = {1, 0, 0};
+  for (int i=1;i<RSIZE-1;i++)
+      for (int j=1;j<RSIZE-1;j++)
+          if (draw_item[j][i]) {
+
+              Vector3 yvec = vNorm(Vector3(pos[j][i-1] - pos[j][i+1], 1, pos[j-1][i] - pos[j+1][i]));
+              Vector3 zvec = vNorm(vCross(xaxis, yvec));
+              Vector3 xvec = vNorm(vCross(yvec, zvec));
+              Vector3 offs = { i-((RSIZE-1)/2.0), pos[j][i], j-((RSIZE-1)/2.0) };
+
+              Matrix cubeMat;
+              orient(&cubeMat, &mat, xvec, yvec, zvec, offs, size);
+              setMatrix(MAT_MODEL, &cubeMat);
+              shape.render();
+          }
+}
+
+export void render() {
+    int i,j;
+
+    Matrix mat;
+    mat = camera.matrix;
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 5, 100);
+    setMatrix(MAT_MODEL, &mat);
+
+    // draw background
+    if (background.feedbackStart((RSIZE-2)*(RSIZE-2))) {
+      for (i=1;i<RSIZE-1;i++) // don't do every square to give us some speed
+          for (j=1;j<RSIZE-1;j++)
+              if (draw_item[j][i]) {
+                  Vector3 pa = {i-((RSIZE-1)/2.0), pos[j][i], j-((RSIZE-1)/2.0) };
+                  background.feedbackPoint(pa, 1);
+              }
+      background.feedbackEnd();
+    }
+
+    if (background.maskStart()) {
+      renderMain(mat);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    renderMain(mat);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

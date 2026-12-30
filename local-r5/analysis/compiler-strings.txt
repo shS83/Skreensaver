@@ -1,0 +1,890 @@
+!This program cannot be run in DOS mode.
+Rich
+.text
+`.rdata
+@.data
+.rsrc
+@.reloc
+PQVW
+|$ W
+SUVW
+D$(P
+Rh~f
+t7=3'
+D$LQ@P
+T$<RP
+~,+~(
+Y_^][
+SRQP
+L$@Q
+T$@R
+L$@Q
+T$Dh
+D$<h
+T$Dh
+D$Dh
+L$$Q
+T$<h 
+D$ P
+L$DhT
+T$<h
+D$ P
+L$@Q
+T$<h
+D$<h
+L$ Q
+Y^][
+D$|d
+L$ hh
+D$$P
+T$@R
+L$|d
+F,+F(
+N,+N(;
+L$ Q
+V,+V(G
+F,+F(WP
++F(t&
+N,+N(;
+N,+N(G;
+_^][
+F,+F(WPj
+_^][
+SUVW
+N,+N(
+T$HR
+D$ P
+PWPS
+Y_^][
+D$$SUVW
+D$<d
+l$L3
+T$$R
+L$<d
+Y_^][
+L$$3
+SUVW
+<9~X<a|
+<z~P<A|
+<Z~H<.tD<_t@< u
+T$ j
+L$,j%Q
+D$(P
+Y_^][
+PWPQ
+PSVW
+t$ 3
+Y_^[
+QRPW
+|$,+
+_^][
+T$ ;^
+URSP
+_^][
+L$,+
+D$$QRP
+D$$+
+PQPV
+T$$+
+PRPQ
+_^][Y
+D$$+
+_^][Y
+PRPW
+PQP+
+_^][Y
+SVWP
+Q8WRP
+Y_^[
+L1(WR
+Y_^[
+L0(R
+Y_^[
+Y_^[
+Y_^[
+T$ R
+Y^][
+SUVW
+t$<j
+t$0Vh
+L$,+L$(
+L$,+L$(
+D$hP
+d$\P
+T$4QR
+Y_^][
+d$0hT
+;0t~
+T$ R
+D$ P
+t=Pj
+T$ R
+d$0P
+d$0R
+d$lP
+L$PQ
+L$ Q
+T$DR
+Y_^[
+PSUVW
+\$$3
+Y_^][
+QRPW
+L$,+
+D$$QRP
+SVWP
+PQRW
+Y_^[
+D$Hd
+Y_^[
+SVWP
+Y_^[
+SUVW
+L$XQ
+L$ Q
+Y_^][
+H@;H8}
+F@;F8}
+F@;F8}
+F@;F8}
+<*ur
+F@;F8}
+<Z~	<_
+	w/P
+F@;F8
+tM<0|
+F@;F8
+uUj.
+	w/P
+F@;F8
+F@;F8
+<"to<\u=
+F@;F8}
+F@;F8}
+F@;F8}
+.<0|2<7
+F@;F8
+=u'8
+>=u#
+<u'8
+>u88
+>=u	
+>=u	
+>=u	
+D$ SUW
+D$4d
+l$DG;~8
+L$4d
+Y_][
+L$ 3
+F;w8jD}2
+tOVSWP
+O8QSWP
+]RWh
+D$ 3
+h<	A
+h<	A
+PSVW
+Y_^[
+PSUVW
+t-9M
+t+9M
+Y_^][
+PQSVW
+Y_^[
+ SUVW
+D$4d
+D$<;
+L$4d
+Y_^][
+u*jH
+PSUVW
+u*jH
+h<	A
+Y_^][
+PQUVW
+Y_^]
+0,0<	w"
+D$DV
+D$Pd
+V(Rh
+D$8j P
+L$Pd
+L$D3
+SUVW
+u|jH
+T$8R
+D$th,
+D$(@
+D$TP
+L$th,
+D$ hp
+D$$P
+D$TP
+L$th,
+D$ hp
+D$$P
+D{@3
+T$TR
+D$th,
+D$$8
+F83G8
+Y_^][
+PQSVW
+W83V8
+Y_^[
+D$@SUVW
+D$Xd
+T$l9
+T$lVPQRh
+D$lP
+L$@Q
+d$8R
+L$Xd
+Y_^][
+L$@3
+D$0d
+\$8h
+t/h 	A
+t/h(	A
+@8 t/h4	A
+L$0d
+h<	A
+(SUVW
+D$<d
+D$$P
+L$$Q
+D$L	V
+T$$R
+h`	A
+D$ P
+hh	A
+hp	A
+T$ R
+L$<d
+Y_^][
+SUVW
+D$$d
+SQWP
+h<	A
+h<	A
+h<	A
+h<	A
+L$$d
+Y_^][
+WRQP
+hx	A
+K0+K,
+Y_^[
+SVWP
+WRQP
+t*8X<t
+h<	A
+Y_^[
+hx	A
+K0+K,
+4UVW
+D$Dd
+h<	A
+L$Dd
+Y_^]
+D$hSUVW
+tfjH
+D$,P
+L$`QU
+D$DP
+Y_^][
+L$h3
+SVWP
+P<QW
+N0+N,
+)t1S
+Y_^[
+SUVW
+t$ ;
+L$dQS
+T$hR
+D$$0
+T$dRW
+ukj,
+t=jH
+T$$R
+T$$U
+M$WQS
+t	WP
+t	WP
+L$,QV
+u$W3
+|$ W
+D$,P
+L$0Q
+T$dRW
+1	\$ 
+D$0P
+trUh
+T$dRW
+8	\$ 
+L$,QV
+T$0R
+D$dP
+T$ WP
+T$HR
+L$,Q
+Y_^][
+D$lSVW
+D$8P
+8^(u	
+D$4P
+Y_^[
+L$l3
+$SUVW
+D$8d
+M$VR
+h<	A
+l$@;
+L$8d
+Y_^][
+SUVW
+u	j-
+O$j-Q
+w$9k
+h<	A
+T$(RW
+L$ PQ
+O$VP
+h<	A
+L$`QW
+L	+Q
+D$DP
+h<	A
+Y_^][
+QSUVW
+_^][Y
+_^][Y
+$SUVW
+D$8d
+M$VR
+h<	A
+l$@;
+L$8d
+Y_^][
+lSUVW
+D$$&
+D$$|
+h<	A
+T$,R
+D$ t
+h<	A
+D$HP
+D$ Q
+h<	A
+L$dQ
+D$ t
+Y_^][
+uaj?
+_][Y
+_][Y
+O$j+Q
+h<	A
+N$j-R
+`SVW
+D$pd
+L$pd
+Y_^[
+=u2j=
+L$pd
+Y_^[
+L$4Q
+d$Ph
+T$4R
+t%h|
+D$4P
+L$0t)
+D$4P
+d$Ph
+L$4Q
+t)h|
+T$4R
+D$0hp
+D$4P
+L$pd
+Y_^[
+L$pd
+Y_^[
+8UVW
+D$Hd
+T$`R
+D$,P
+l$`U
+L$Hd
+Y_^]
+L$Hd
+Y_^]
+L$Hd
+Y_^]
+PSUVW
+t$$j
+PUPQ
+Y_^][
+SUWP
+_^][
+PSPR
+_^][
+_^][
+\$,+
+L$$RPQ
+QWQR
+D$Hd
+D$(<
+WQWV
+_^][
+_^][
+QPQ+
+_^][
+QWQR
+QWQR
+t%Vhj
+$$QA
+5TTA
+5,QA
+=0PA
+=,PA
+5(RA
+=$RA
+8csm
+Y__^[
+8csm
+_^[]
+Y_^[
+Y_^[
+VVVVV
+5 PA
+<$Xf
+bad allocation
+SHttp: unable to create socket
+IHttp: Looking up host '%s'
+WHttp: Unable to locate host %s
+IHost %d.%d.%d.%d:%d
+WHttp: connect failed
+SConnection Timed out in SEND at %d ms
+SNETWORK ERROR - REQ_SEND
+SConnection Timed out in RECEIVE at %d ms
+SCHttp: Unknown state %d!
+SCHttp: Starting another request before this one is finished!
+POST /
+GET /
+ HTTP/1.0
+Host: 
+Connection: close
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 
+upload
+WCannot write to file '%s'
+Content-Disposition:
+filename="
+%02X
+vector<T> too long
+1.01
+File not found - %s
+#include
+Expecting to find statement of the form #include "filename" - but couldn't find both quotes
+Including '%s'...
+Morphyre Pur3c Compiler, Version %s
+                              Copyright 2010 Pur3 Ltd
+USAGE:
+    morphyre_compiler scene_file.pur3c
+Loading key file...
+key.js
+user.name
+user.pass_md5
+&filename=
+&password=
+username=
+user/compile.php
+www.morphyre.com
+Done.
+File saved to %s
+false
+true
+ at 
+ expected 
+Got 
+FLOAT
+STRING
+else
+while
+break
+continue
+function
+return
+null
+undefined
+(line: %d, col: %d)
+ not supported on the Int datatype
+Operation 
+ not supported on the Double datatype
+ not supported on the Array datatype
+ not supported on the Object datatype
+ not supported on the string datatype
+prototype
+%s'%s' = '%s' %s
+FUNCTION 
+OBJECT 
+ARRAY 
+NATIVE 
+DOUBLE 
+INTEGER 
+STRING 
+OMFG, we have unreffed too far!
+String
+Array
+Object
+Error 
+Expecting '
+' to be a function
+this
+ from 
+length
+Functions not defined at statement-level are not meant to have a name
+%s is not a valid class name
+Trying to assign to an un-named type
+WHILE Loop exceeded %d iterations at %s
+LOOP_ERROR
+FOR Loop exceeded %d iterations at %s
+RETURN statement, but not in a function.
+Functions defined at statement-level are meant to have a name
+invalid vector<T> subscript
+RSDS0
+c:\workspace\r5\utils\morphyre_compiler\morphyre_compiler.pdb
+GetTickCount
+Sleep
+KERNEL32.dll
+??$?6DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@@Z
+	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB
+?uncaught_exception@std@@YA_NXZ
+?sputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHPBDH@Z
+?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEXXZ
+?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEXXZ
+?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEXXZ
+?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHD@Z
+?allocate@?$allocator@D@std@@QAEPADI@Z
+?deallocate@?$allocator@D@std@@QAEXPADI@Z
+?str@?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+??0?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z
+?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+??0?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z
+?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ
+??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@I@Z
+?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z
+?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z
+?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIDI@Z
+?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDI@Z
+?clear@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
+??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@ABV01@@Z
+??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z
+??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z
+??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
+??_D?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
+??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
+??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
+??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
+?swap@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXAAV12@@Z
+?find_last_of@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDI@Z
+?find_first_of@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIDI@Z
+?find_first_of@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDI@Z
+??A?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAADI@Z
+??$?PDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBD@Z
+??$?9DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?9DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBD@Z
+??$?ODU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?NDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??$?MDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z
+?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHABV12@@Z
+??Y?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@D@Z
+??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@PBD@Z
+MSVCP90.dll
+WS2_32.dll
+memmove_s
+?what@exception@std@@UBEPBDXZ
+??1exception@std@@UAE@XZ
+??0exception@std@@QAE@XZ
+??0exception@std@@QAE@ABQBD@Z
+??0exception@std@@QAE@ABV01@@Z
+sprintf_s
+atoi
+vsprintf_s
+_invalid_parameter_noinfo
+fopen
+??_V@YAXPAX@Z
+??3@YAXPAX@Z
+fwrite
+fclose
+??2@YAPAXI@Z
+feof
+fgets
+printf
+exit
+_stat64i32
+strtod
+free
+strtol
+_strdup
+MSVCR90.dll
+_unlock
+__dllonexit
+_encode_pointer
+_lock
+_onexit
+_decode_pointer
+_amsg_exit
+__getmainargs
+_cexit
+_exit
+_XcptFilter
+__initenv
+_initterm
+_initterm_e
+_configthreadlocale
+__setusermatherr
+_adjust_fdiv
+__p__commode
+__p__fmode
+__set_app_type
+_crt_debugger_hook
+?terminate@@YAXXZ
+?_type_info_dtor_internal_method@type_info@@QAEXXZ
+_except_handler4_common
+_invoke_watson
+_controlfp_s
+InterlockedExchange
+InterlockedCompareExchange
+TerminateProcess
+GetCurrentProcess
+UnhandledExceptionFilter
+SetUnhandledExceptionFilter
+IsDebuggerPresent
+QueryPerformanceCounter
+GetCurrentThreadId
+GetCurrentProcessId
+GetSystemTimeAsFileTime
+__CxxFrameHandler3
+memset
+_CxxThrowException
+.?AVtype_info@@
+.?AVexception@std@@
+.?AVlogic_error@std@@
+.?AVlength_error@std@@
+.?AVbad_alloc@std@@
+.?AVout_of_range@std@@
+.PAVCScriptException@@
+.PAX
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"></requestedExecutionLevel>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.VC90.CRT" version="9.0.21022.8" processorArchitecture="x86" publicKeyToken="1fc8b3b9a1e18e3b"></assemblyIdentity>
+    </dependentAssembly>
+  </dependency>
+</assembly>PAPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDING
+0h0n0v0
+1#1?1h1|1
+132@2j2{2
+3C3Y3k3
+4"4G4a4w4
+6'6A6
+6;7U7#8i8
+9/9C9^9v9
+:,:A:K:i:
+<*<><S<\<z<
+=$=`=u=
+=S>g>
+	0b0
+1!1/1E1i1w1
+232B2Q2j2z2
+3$3*3=3O3
+7E7Y7m7
+8C8U8
+839@9_9k9
+9&:D:w:
+:A;a;
+;s?x?
+0"0v0
+0#1J1w1
+262H2
+2"3F3R3
+4&484o4
+5C5P5r5
+6M6^6
+7?7h7o7
+8!868s8
+9)909A9N9T9l9
+:;:N:o:
+:7;=;g;
+;,<=<O<d<y<
+=/=D=
+>;>A>s>x>
+?#?(?=?K?S?`?g?
+0/0A0X0
+1 1(1>1b1m1
+2*2j2|2
+333a3v3
+3	4S4a4
+6&6c6u6
+8=9v9
+:":4:>:P:f:l:q:
+:0;F;X;
+<5<A<d<
+<C=P=i=~=
+=3>@>Z>
+>#?9?o?
+050G0r0
+0&1B1J1T1\1w1|1
+2&20282B2J2T2\2f2n2x2
+3"3,343>3F3P3X3b3j3t3|3
+4(4D4X4r4
+5 5$5{5
+787S7n7
+8+8F8a8|8
+839p9
+:5;<;\;c;
+=S>b>p>
+0/0C0s0
+0!1Q1W1s1
+2"2>2I2b2
+3$3@3S3d3
+3#414M4X4q4
+5C5V5
+636A6
+838C8
+:":':5:::`:m:
+;?;s;
+>2>:>Y>
+?<?C?}?
+&0m0
+1!2G2
+6@6G6
+9%9D9j98:<:@:D:H:L:P:T:<;@;D;H;L;P;T;X;\;`;d;h;l;p;t;`<d<h<l<p<t<x<|<
+=C>R>a>
+?1?O?a?
+0&0B0P0_0{0
+1&141C1_1m1
+1)232t2
+263T3^3
+4*4S4f4
+4	5(5
+6,6O6b6
+7[7g7x7
+7	8!8Q8]8
+;,;Z;`;~;
+<9<n<
+=>=|=
+>">(>E>
+"030H0v0
+1"111>1n1
+2 2)2K2
+2(363I3f3v3
+3%4I4
+4e5q5
+5c6u6
+;+<2<k<x<
+=$=^=h=
+>	?p?z?
+0 1*1l1
+1Z2d2
+2!3'3P3Z3
+3B4f4p4
+667@7|7
+9c9u9
+:H:R:
+::;@;u;
+;D<N<f<~<
+=I>U>#?6?
+,060H0]0
+0Q3W3
+304:4{4
+687>7)8;8
+<'<P<V<c<
+?!?:?c?i?v?
+0D0U0[0
+0d1y1
+292S2]2{2
+253X3
+4$4D4
+:&:,:1:C:
+;+<0<=<j<
+= =&=,=2=8=>=D=J=P=V=f=l=r=x=
+>.>D>Q>
+?!?4?>?C?H?j?o?x?}?
+0'0-050A0S0^0d0
+1$1B1H1N1T1Z1`1g1n1u1|1
+2/262?2
+3.3{3
+5!5'5
+6)6M6U6`6f6l6r6x6~6
+6~738U8_8h8q8z8
+9(9>9U9k9
+:5:?:b:u:
+;@;W;h;~;
+<4<d<
+=4=E=^=m=|=
+>'>J>}>
+?(?D?X?d?p?|?
+0%0.0N0z0
+1 1f1x1
+2(2G2Y2k2}2
+323W3a3j3s3
+4)454A4M4Y4{4
+5$5M5
+;*;Q;v;
+<0<E<t<~<
+=	>f>
+>)?3?e?
+0H0{0
+0*1N1
+2G2p2z2
+2 373[3n3
+4%4I4S4w4
+585R5u5
+6*666B6N6Z6f6r6~6
+2$2(2,2\2`2d2h2
+48;<;@;
+<,<<<@<P<T<X<\<d<|<
+=$=(=0=H=X=\=l=p=t=x=
+? ?<?@?H?\?d?x?
+0 0(000L0h0l0|0
+1 1@1L1l1x1
+2$202P2\2|2
+3 3,3T3l3
+4 4(4@4X4h4|4
+5<5D5P5p5x5
+6,6H6h6p6x6
+70787D7d7l7t7|7
+888P8`8p8
+949<9T9h9t9|9
+:0:8:D:d:l:t:|:
+;$;,;4;<;D;L;T;\;d;l;t;|;
+<$<,<4<<<D<L<T<`<
+=$=,=4=<=D=L=T=\=d=l=t=|=
+>$>,>4><>D>L>T>\>d>l>t>|>
+?$?,?4?<?D?L?T?\?d?l?t?|?
+040<0D0L0T0\0d0l0t0|0
+1$1<1D1L1T1\1d1l1x1
+2$2,242<2D2L2T2\2d2l2t2|2
+3$3,343<3D3L3T3\3d3l3t3|3
+4,444<4D4L4T4\4d4l4t4|4
+5$5,545<5D5L5X5|5
+6 6,646L6T6\6d6l6t6|6
+7$7,747<7D7X7d7l7
+8$8,848<8D8L8T8\8d8l8t8|8
+04080<0@0D0`0

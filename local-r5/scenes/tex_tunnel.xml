@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="tex_tunnel_greybricks">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>greybricks</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>chilled</Styles>
+   <Texture>parallax_tex.png</Texture>
+   <Bump>parallax_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_greyrocks">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>greyrocks</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>jazzy,chilled</Styles>
+   <Texture>parallax2_tex.png</Texture>
+   <Bump>parallax2_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_rainbowbricks">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>rainbowbricks</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>pop</Styles>
+   <Texture>huemap.png</Texture>
+   <Bump>parallax_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_turquoise">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>turquoise</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>chilled</Styles>
+   <Texture>marianne.png</Texture>
+   <Bump>bump_marianne.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_green">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>green</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>jazzy</Styles>
+   <Texture>Image435.jpg</Texture>
+   <Bump>bump_marianne.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_purplebricks">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>purplebricks</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>jazzy,romance</Styles>
+   <Texture>parallax_tex2.png</Texture>
+   <Bump>parallax_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_green2">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>green2</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>chilled</Styles>
+   <Texture>parallax_tex3.png</Texture>
+   <Bump>parallax_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_yellow">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>yellow</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>heat</Styles>
+   <Texture>parallax2_tex2.png</Texture>
+   <Bump>parallax_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_pink">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>pink</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>romance,heat</Styles>
+   <Texture>parallax2_tex3.png</Texture>
+   <Bump>parallax2_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_fabricred">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>fabricred</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>romance</Styles>
+   <Texture>parallax1_tex2.png</Texture>
+   <Bump>parallax1_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_fabricgreen">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>fabricgreen</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>jazzy</Styles>
+   <Texture>parallax1_tex3.png</Texture>
+   <Bump>parallax1_bump.png</Bump>
+  </Data>
+ </Scene>
+ <Scene id="tex_tunnel_blackwhite">
+  <Filename>bin/tex_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>tex_tunnel</SceneId>
+   <SchemeId>blackwhite</SchemeId>
+   <Weight>10.0</Weight>
+   <Styles>blackwhite</Styles>
+   <Texture>parallax_tex4.png</Texture>
+   <Bump>parallax_bump.png</Bump>
+  </Data>
+ </Scene>
+</SceneList>

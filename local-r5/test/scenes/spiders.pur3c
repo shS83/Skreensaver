@@ -1,0 +1,105 @@
+#include "modelCube.pur3h"
+#include "mathutils.pur3h"
+#include "SpaceObjects.pur3h"
+#include "Background.pur3h"
+#include "Kicker.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "Spider.pur3h"
+
+
+CVertexBuffer shape;
+CBackground background;
+CRandomRenderSolid solidRender;
+CSpaceObjects space;
+CKicker kicker;
+CSpider *spiders;
+
+int spiderShader;
+
+export void init() {
+  background.create();
+
+  shape.createFrom(&VB_CUBE, sizeof(VB_CUBE));
+  shape.setDefaultRenderType(VB_QUADS);
+  space.create(256);
+  
+  spiders = new CSpider[space.count];
+  for (int i=0;i<space.count;i++)
+    spiders[i].create();
+  spiderShader = shaderLoad("vLit.glsl", "fSimple.glsl");
+
+  solidRender.create();
+
+  kicker.create();
+}
+
+export void kill() {
+    for (int i=0;i<space.count;i++)
+      spiders[i].destroy();
+    delete spiders;
+    // free what we allocatd
+    solidRender.destroy();
+    space.destroy();
+    shape.destroy();
+    kicker.destroy();
+    background.destroy();
+    
+    shaderDestroy(spiderShader);
+}
+
+export void step() {
+  space.step(visGetFloat(VIS_TIME_DIFF), /*(3+visGetFloat(VIS_SOUND_MID))*5*/10);
+  kicker.step(visGetFloat(VIS_TIME_DIFF), visGetFloat(VIS_SOUND_BASS)*0.05);
+  background.step();
+  
+  for (int i=0;i<space.count;i++) {
+    CSpaceObject *obj = &space.objects[i];
+    if (obj->user == 0) {
+      spiders[i].positionOnCube(CCuboid(vSub(obj->pos, obj->size), vAdd(obj->pos, obj->size)));
+      spiders[i].plot();
+      obj->user = 1;
+    }
+  }
+}
+
+export void render() {
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 100);
+
+    Matrix mIdentity, mat;
+    matIdentity(&mIdentity);
+
+    Vector3 vEye = space.viewerPos;
+    Vector3 vObj = vAdd(vEye, space.viewerDir);
+
+    Vector3 vUp = Vector3(0,1,0);
+    matLookAt(&mat, &mIdentity, &vEye, &vObj, &vUp );
+    Matrix matKick;
+    matMul(&matKick, &kicker.matrix, &mat);
+    setMatrix(MAT_MODEL, &matKick);
+
+    // do background
+    if (background.feedbackStart(space.count)) {
+      for (int i=0;i<space.count;i++)
+          background.feedbackPoint(space.objects[i].pos, 0.2 + space.objects[i].amount * vMag(space.objects[i].size) * 0.5);
+      background.feedbackEnd();
+    }
+
+    if (background.maskStart()) {
+      space.render(&shape);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    space.render(&shape);
+    
+    // RED spiders
+    glSetInt(GL_COLOR, 0xFF0000FF);
+    shaderBind(spiderShader);
+    for (int i=0;i<space.count;i++)
+        spiders[i].render();
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+    
+    solidRender.renderEnd();
+    background.mainEnd();
+}

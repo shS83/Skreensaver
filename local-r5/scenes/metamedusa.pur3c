@@ -1,0 +1,102 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "medusa.pur3h"
+#include "Metaball.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+CKicker kicker;
+CVolume meta;
+CMetaBallLookup metaLookup;
+CMedusa medusa;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+export void init() {
+  background.create();
+  kicker.create();
+  solidRender.create();
+
+  meta.create(36,36,36);
+  metaLookup.create(3);
+
+  medusa.create(6/*tails*/, 14/*tail elements*/, 1.05/*spacing*/, 0.4/*half life*/);
+
+  for (int i=0;i<medusa.tailElements;i++)
+      medusa.sizes[i] = (i/(float)medusa.tailElements)+0.3;
+
+  float d = meta.vol.sx*0.5;
+  float e = d/4;
+  camera.create(Vector3(-d,-d,-d*2), Vector3(d,d,-d/2),
+                Vector3(-e,-e,-e), Vector3(e,e,e),
+                Vector3(0,1,0));
+}
+
+export void kill() {
+  solidRender.destroy();
+  meta.destroy();
+  metaLookup.destroy();
+  medusa.destroy();
+  background.destroy();
+  camera.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float bass = visGetFloat(VIS_SOUND_MID) * 0.6;
+  float mybass = visGetFloat(VIS_SOUND_BASS) * 0.2;
+
+  kicker.step(timePass, bass);
+  medusa.tailHalfLife =  0.35 - 0.3 * clip(mybass,0.01,1);
+  medusa.step(&kicker.matrix, timePass );
+
+  float size = getSizeMultiplier();
+
+  Vector3 mid = meta.getCentre();
+  meta.clear(-40000);
+  for (int i=0;i<medusa.tails;i++) {
+      for (int j=1;j<medusa.tailElements;j++) {
+          Vector3 pos;
+          pos = vAdd(medusa.getPosition(i,j), mid);
+          meta.lookupBall(&metaLookup, pos, (1+medusa.sizes[j])*size);
+      }
+  }
+  meta.calculate();
+
+  background.step();
+  camera.step();
+}
+
+export void render() {
+    setPerspective(125, visGetFloat(VIS_ASPECT), 0.1, 100);
+
+    // draw dots for feedback
+    setMatrix(MAT_MODEL, &camera.matrix);
+    if (background.feedbackStart(medusa.tails*medusa.tailElements)) {
+      for (int i=0;i<medusa.tails;i++) {
+          for (int j=1;j<medusa.tailElements;j++) {
+              background.feedbackPoint(medusa.getPosition(i,j), 3*medusa.sizes[j]);
+          }
+      }
+      background.feedbackEnd();
+    }
+
+    Vector3 mid = meta.getCentre();
+    Matrix mt;
+    matTranslate(&mt, &camera.matrix, -mid.x, -mid.y, -mid.z);
+    setMatrix(MAT_MODEL, &mt);
+
+    // draw shadow behind
+    if (background.maskStart()) {
+      meta.render();
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart( background.getBackgroundTexture() );
+    meta.render();
+    solidRender.renderEnd();
+    background.mainEnd();
+}

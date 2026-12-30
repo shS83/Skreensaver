@@ -1,0 +1,94 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "modelCube.pur3h"
+#include "VertexBuffer.pur3h"
+#include "JumpCamera.pur3h"
+
+CVertexBuffer vbSquare, vbCube;
+CJumpCamera camera;
+
+int shaderTex, shaderLit;
+int texture; // the texture texture
+int texEnvmap;
+
+export void init() {
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+  vbCube.createFrom(&VB_CUBE, sizeof(VB_CUBE));
+
+  shaderTex = shaderLoad("vSimple.glsl", "fTexture.glsl");
+  shaderLit = shaderLoad("vEnvMap.glsl", "fTexture.glsl");
+  texEnvmap = texLoad("envmap_gold.jpg");
+
+  int textureFile[1024]; 
+  xmlString(&textureFile, sizeof(textureFile), "Texture", "");
+  texture = texLoad(&textureFile);
+
+  camera.create(
+                Vector3(-1.5, -1, 4), Vector3(1.5, 1, 6), // eye
+                Vector3(-0.75, -0.5, 0), Vector3(0.75, 0.5, 0), // target
+                Vector3(0,1,0));
+  camera.upRotation = 0.2;
+  camera.beats_per_step = 8;
+
+}
+
+export void kill() {
+  vbSquare.destroy();
+  vbCube.destroy();
+  shaderDestroy(shaderTex);
+  shaderDestroy(shaderLit);
+  texDestroy(texEnvmap);
+  camera.destroy();
+
+  if (texture) {
+    texDestroy(texture);
+    texture = 0;
+  }
+}
+
+export void step() {
+  camera.step();
+}
+
+export void render() {
+ int i,j;
+
+ Matrix identity;
+ matIdentity(identity);
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToScreen(0, timePass);
+ glClear(0,0,0,1,GL_DEPTH_BUFFER_BIT);
+
+ shaderBind(shaderTex);
+ // render texture
+ texBind(0, texture);
+ float aspect = glGetInt(GL_TEX_WIDTH) / (float)glGetInt(GL_TEX_HEIGHT);
+ setPerspective(90, visGetFloat(VIS_ASPECT), 1, 30);
+ Matrix textureMatrix;
+ matScale(&textureMatrix, &camera.matrix, aspect, -1, 1);
+ setMatrix(MAT_MODEL, &textureMatrix); 
+ vbSquare.render(VB_QUADS);
+ // render 3D border
+ shaderBind(shaderLit);
+ texBind(0, texEnvmap);
+
+ Matrix a,b;
+ matTranslate(&b, &camera.matrix, -aspect, 0, 0);
+ matScale(&a, &b, 0.05, 1.1, 0.05); 
+ setMatrix(MAT_MODEL, &a); 
+ vbCube.render(VB_QUADS);
+ matTranslate(&b, &camera.matrix, aspect, 0, 0);
+ matScale(&a, &b, 0.05, 1.1, 0.05); 
+ setMatrix(MAT_MODEL, &a); 
+ vbCube.render(VB_QUADS);
+ matTranslate(&b, &camera.matrix, 0, -1, 0);
+ matScale(&a, &b, aspect+0.1, 0.05, 0.05); 
+ setMatrix(MAT_MODEL, &a); 
+ vbCube.render(VB_QUADS);
+ matTranslate(&b, &camera.matrix, 0, 1, 0);
+ matScale(&a, &b, aspect+0.1, 0.05, 0.05); 
+ setMatrix(MAT_MODEL, &a); 
+ vbCube.render(VB_QUADS);
+}

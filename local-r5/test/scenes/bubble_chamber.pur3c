@@ -1,0 +1,181 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "ColourParticles.pur3h"
+#include "Background.pur3h"
+#include "JumpCamera.pur3h"
+#include "TurbulenceField.pur3h"
+
+CColourParticles particles;
+CBackground background;
+CJumpCamera camera;
+int tex;
+int shader;
+
+class CAlphaParticle {
+  Vector3 pos;
+  Vector3 vel;
+  float friction;
+  float charge;
+ 
+  void randomize() {
+    pos = Vector3((rand()-0.5)*4,(rand()-0.5)*2,0);
+    vel.x = rand()-0.5;
+    vel.y = rand()-0.5;
+    vel.z = 1+rand();   
+    vel = vMul(vel,7);
+    
+    pos = vAdd(pos, vMul(vel, rand()*0.5));
+
+    friction = 0.25 + rand()*0.5;  
+    charge = randint(-1,1);
+  }
+
+  void step(float timePass, Vector3 field) {
+    pos = vAdd(pos, vMul(vel, timePass));
+    float f = friction*timePass + 1*(1-timePass); 
+    vel = vAdd(vMul(vel,f), vMul(vCross(field,vNorm(vel)), timePass*charge));
+  }
+};
+
+const int PARTICLES = 32;
+const int PARTICLEUPDATE = 25; // fps
+CAlphaParticle particle[PARTICLES];
+const int HISTORY = 4096;
+Vector3 history[HISTORY];
+int history_top;
+float midavr;
+CTurbulenceField field;
+
+float next_wave;
+float next_particle;
+
+export void init() {
+  background.create();
+  particles.create();
+
+
+  camera.create(Vector3(-12,-12,12), Vector3(12,12,20),
+                Vector3(-8,-4,-0), Vector3(8,4,8), // target
+                Vector3(0,1,0));
+  camera.upRotation = 0.5;
+
+  /*<Option id="Particle" area="fg" type="texture" name="Particle Texture"/>*/
+  if (xmlExists("Particle"))
+    tex = texLoad("xml://Particle");
+  else
+    tex = texLoad("particle_simple.png");
+  shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+  history_top = 0;
+  next_wave = 0;
+  next_particle = 0;
+  midavr = 0;
+  field.create();
+
+  for (int i=0;i<HISTORY;i++)
+    history[i] = Vector3(0,0,0);
+
+  for (int i=0;i<PARTICLES;i++)
+    particle[i].randomize();
+}
+
+export void kill() {
+  particles.destroy();
+  background.destroy();
+  camera.destroy();
+  texDestroy(tex);
+  shaderDestroy(shader);
+  field.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float bass = visGetFloat(VIS_SOUND_MID) * 0.2;
+  float wave[SOUND_BUFFER_SIZE];
+  visGetFloatv(VIS_SOUND_WAVE,&wave);
+
+  field.step(timePass*(1+visGetFloat(VIS_SOUND_BASS)));
+
+  Vector3 vOffs = {-8,-8,-8};
+  float midhl = halfLife(timePass, 0.5);
+  midavr = midavr*midhl + visGetFloat(VIS_SOUND_MID)*(1-midhl);
+  float mv = timePass*(0.25+midavr)*64;
+
+  // create new particles
+  float td = timePass*10*(visGetFloat(VIS_SOUND_BASS)*4+0.5);
+  if (td<0) td=0;
+  next_wave += td; // 15fps
+  while (next_wave>1) {
+    int p = randint(0,PARTICLES-1);
+    particle[p].randomize();
+    next_wave -= 1;
+  }
+
+  next_particle += timePass*PARTICLEUPDATE;
+  while (next_particle>1) {
+
+    // flow the old field
+    for (int h=0;h<HISTORY;h++) {
+      Vector3 v = history[h];
+      history[h] = vAdd(v,vMul(field.getField(vMul(vSub(v,vOffs),1.0/64)),mv));
+    }
+
+    // add new particle movement
+    for (int i=0;i<PARTICLES;i++) {
+      history[history_top] = particle[i].pos;
+      particle[i].step(1.0/PARTICLEUPDATE, Vector3(0,20,0)); // field is 'up'
+      history_top = (history_top+1)%HISTORY;
+    }
+    next_particle-=1;
+  }
+
+  background.step();
+  camera.step();
+
+}
+
+export void render() {
+    setPerspective(125, visGetFloat(VIS_ASPECT), 1, 100);
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    float size = getSizeMultiplier();
+
+    Vector3 n;
+    particles.start(HISTORY);
+    for (int h=HISTORY-1;h>=0;h--) {
+      int hn = history_top-h;
+      if (hn<0) hn+=HISTORY;
+
+      float f = (HISTORY-h) / (float)HISTORY;
+      float sz = 0.3 + (1-f);
+      particles.add(history[hn],n,size*sz,Colour4(f*f,f,0.5+f*0.5,f*f*f*0.25));
+    }
+     particles.end();
+
+    // draw shadow behind
+    if (background.maskStart()) {
+      shaderBind(shader);
+      texBind(0, tex);
+      glSetInt(GL_DEPTH_MASK, 0);
+      glSetInt(GL_DEPTH_TEST, 0);
+      glBlendFunc(GL_SRC_ALPHA,GL_ONE);
+      glSetInt(GL_COLOR, 0x3FFFFFFF);
+      particles.render();
+      glSetInt(GL_DEPTH_TEST, 1);
+      glSetInt(GL_DEPTH_MASK, 1);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    shaderBind(shader);
+    texBind(0, tex);
+    glSetInt(GL_DEPTH_MASK, 0);
+    glSetInt(GL_DEPTH_TEST, 0);
+    glBlendFunc(GL_SRC_ALPHA,GL_ONE);
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+    particles.render();
+    glSetInt(GL_DEPTH_TEST, 1);
+    glSetInt(GL_DEPTH_MASK, 1);
+    background.mainEnd();
+}

@@ -14,7 +14,7 @@ die() {
 [[ "${MSYSTEM:-}" == UCRT64 ]] || die "Run this script from the MSYS2 UCRT64 terminal (MSYSTEM=UCRT64)."
 [[ "$app_version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || die "Could not read a valid version from VERSION; set APP_VERSION explicitly."
 
-for command_name in cmake ldd objdump zip cygpath awk sort find; do
+for command_name in cmake ldd objdump zip tar cygpath awk sort find; do
     command -v "$command_name" >/dev/null 2>&1 || die "Missing required command: $command_name"
 done
 
@@ -58,11 +58,12 @@ cleanup() {
 trap cleanup EXIT
 source "$project_dir/packaging/presets.sh"
 stage_presets
+stage_visual_content
 
 payload_dir="$work_dir/payload"
 out_dir="$work_dir/out"
 mkdir -p "$payload_dir" "$out_dir"
-cp -R "$work_dir/MilkDrop" "$payload_dir/"
+stage_windows_visuals "$payload_dir"
 cp -- "$binary" "$payload_dir/skreensaver.exe"
 # Inspect the actual PE import, including the ABI suffix used by UCRT64.
 projectm_dll="$(objdump -p "$binary" | awk 'tolower($0) ~ /dll name: (lib)?projectm-4(-[0-9]+)?[.]dll/ {sub(/\r$/, "", $3); print $3}')"
@@ -137,16 +138,12 @@ OutputBaseFilename=${installer_name}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-ArchiveExtraction=full
 
 [Tasks]
-Name: "milkpack"; Description: "Download extra MilkDrop presets and textures from GitHub (Internet required)"; Flags: unchecked
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
 
 [Files]
 Source: "${payload_windows_path}\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "https://github.com/projectM-visualizer/presets-cream-of-the-crop/archive/0180df21f5e0bd39b9060cc5de420ed2f1f9e509.zip"; DestDir: "{app}\\MilkDrop"; DestName: "presets.zip"; ExternalSize: 250000000; Tasks: milkpack; Flags: external download extractarchive ignoreversion recursesubdirs createallsubdirs
-Source: "https://github.com/projectM-visualizer/presets-milkdrop-texture-pack/archive/6368812f27bc747b517218fbf89d21d59afce4d9.zip"; DestDir: "{app}\\MilkDrop\\textures"; DestName: "textures.zip"; ExternalSize: 250000000; Tasks: milkpack; Flags: external download extractarchive ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\\Skreensaver"; Filename: "{app}\\skreensaver.exe"

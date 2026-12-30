@@ -1,0 +1,84 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+#include "textureUtils.pur3h"
+
+CSquare square;
+int shaderNormal, shaderBlur;
+int overlayMode;
+float alpha;
+
+export void init() {
+  int i,j;
+
+  square.create();
+
+  shaderNormal = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+  shaderBlur = shaderLoad("vSimple.glsl", "fBlur8.glsl");
+  alpha = 0;
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shaderNormal);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+
+  if (xmlInt("FadeOut", 0)) {
+    alpha -= timePass;
+    if (alpha<=0) {
+      alpha=0;
+      visSetInt(VIS_FINISHED,1); // this will force the overlay to be removed
+    }  
+  } else {
+    alpha += timePass;
+    if (alpha>1) alpha=1;
+  }
+}
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ 
+ int resx = 32;
+ int resy = 22;
+
+ visRenderChildToTexture(0, timePass, resx*2, resy*2);
+ int sceneTex = visGetRenderedTexture();
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+
+ // downsample
+ texRenderBegin(resx, resy);
+ shaderBind(shaderBlur);
+ float s = 0.5;
+ shaderUniform2("step",s/resx, s/resy);
+ texBind(0, sceneTex);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ square.render();
+ texUnBind(0);
+
+ texRenderFinished(sceneTex);
+ sceneTex = texRenderEnd();
+
+
+ 
+
+ // render actual visible stuff
+ shaderBind(shaderNormal);
+ texBind(0, sceneTex);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ square.render();
+ texUnBind(0);
+
+
+ // we're done with this texture
+ texRenderFinished(sceneTex);
+ glSetInt(GL_DEPTH_TEST, 1);
+}

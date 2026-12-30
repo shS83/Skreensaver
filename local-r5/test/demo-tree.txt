@@ -1,0 +1,1067 @@
+.
+├── $PLUGINSDIR
+│   ├── LangDLL.dll
+│   ├── md5dll.dll
+│   ├── modern-header.bmp
+│   ├── modern-wizard.bmp
+│   ├── nsDialogs.dll
+│   ├── NSISdl.dll
+│   └── System.dll
+├── COPYING-potrace
+├── create_colourschemes.bat
+├── create_video.bat
+├── data
+│   ├── 000_utils.js
+│   ├── 010_main.js
+│   ├── 015_screen.js
+│   ├── 345.t2n3v3
+│   ├── a06dualc.t2n3v3
+│   ├── a07dualc.t2n3v3
+│   ├── aa4.t2n3v3
+│   ├── antipr04.t2n3v3
+│   ├── antipr07.t2n3v3
+│   ├── antipr10.t2n3v3
+│   ├── apple.t2n3v3
+│   ├── Arch01.t2n3v3
+│   ├── Arch03.t2n3v3
+│   ├── Arch04.t2n3v3
+│   ├── Arch06.t2n3v3
+│   ├── Arch07.t2n3v3
+│   ├── Arch09.t2n3v3
+│   ├── Arch12.t2n3v3
+│   ├── Arch13.t2n3v3
+│   ├── archdu02.t2n3v3
+│   ├── archdu03.t2n3v3
+│   ├── archdu04.t2n3v3
+│   ├── archdu06.t2n3v3
+│   ├── archdu07.t2n3v3
+│   ├── archdu09.t2n3v3
+│   ├── archdu10.t2n3v3
+│   ├── archdu11.t2n3v3
+│   ├── archdu12.t2n3v3
+│   ├── archdu13.t2n3v3
+│   ├── ast.t2n3v3
+│   ├── barrele.t2n3v3
+│   ├── bicone.t2n3v3
+│   ├── bin.t2n3v3
+│   ├── boat_sf1.t2n3v3
+│   ├── boat.t2n3v3
+│   ├── capsule.t2n3v3
+│   ├── catenoi2.t2n3v3
+│   ├── corkscrew.t2n3v3
+│   ├── cornucop.t2n3v3
+│   ├── crazycube.t2n3v3
+│   ├── croissant.t2n3v3
+│   ├── crosssq.t2n3v3
+│   ├── cube2.t2n3v3
+│   ├── cube3.t2n3v3
+│   ├── cube4.t2n3v3
+│   ├── cube5.t2n3v3
+│   ├── cubecrhd.t2n3v3
+│   ├── cube_flat.t2n3v3
+│   ├── cubeoct.t2n3v3
+│   ├── cube_smooth.t2n3v3
+│   ├── cuboid_flat.t2n3v3
+│   ├── cuboid_smooth.t2n3v3
+│   ├── cubrhoms.t2n3v3
+│   ├── cyclidrp.t2n3v3
+│   ├── cylsphs.t2n3v3
+│   ├── cylwedge.t2n3v3
+│   ├── deltacub.t2n3v3
+│   ├── dodec2.t2n3v3
+│   ├── dodec3.t2n3v3
+│   ├── dodec5.t2n3v3
+│   ├── egg.t2n3v3
+│   ├── engine_conrod.t2n3v3
+│   ├── engine_crank.t2n3v3
+│   ├── engine_piston.t2n3v3
+│   ├── flattrap05.t2n3v3
+│   ├── goursurf.t2n3v3
+│   ├── hdec_can.t2n3v3
+│   ├── heart.t2n3v3
+│   ├── hendeca.t2n3v3
+│   ├── Hexecontahedra41.t2n3v3
+│   ├── HexecontahedronB.t2n3v3
+│   ├── HTorus.t2n3v3
+│   ├── icost01.t2n3v3
+│   ├── icost02.t2n3v3
+│   ├── icost03.t2n3v3
+│   ├── icost04.t2n3v3
+│   ├── icost05.t2n3v3
+│   ├── icost06.t2n3v3
+│   ├── icost07.t2n3v3
+│   ├── icost08.t2n3v3
+│   ├── icost09.t2n3v3
+│   ├── icost10.t2n3v3
+│   ├── icost11.t2n3v3
+│   ├── icost12.t2n3v3
+│   ├── icost13.t2n3v3
+│   ├── icost14.t2n3v3
+│   ├── icost15.t2n3v3
+│   ├── icost16.t2n3v3
+│   ├── icost17.t2n3v3
+│   ├── icost18.t2n3v3
+│   ├── icost19.t2n3v3
+│   ├── icost20.t2n3v3
+│   ├── icost21.t2n3v3
+│   ├── icost22.t2n3v3
+│   ├── icost23.t2n3v3
+│   ├── icost24.t2n3v3
+│   ├── icost25.t2n3v3
+│   ├── icost26.t2n3v3
+│   ├── icost27.t2n3v3
+│   ├── icost28.t2n3v3
+│   ├── icost29.t2n3v3
+│   ├── icost30.t2n3v3
+│   ├── kuen.t2n3v3
+│   ├── maeder.t2n3v3
+│   ├── menger1.t2n3v3
+│   ├── mobius.t2n3v3
+│   ├── morphyre.t2n3v3
+│   ├── mypoly120.t2n3v3
+│   ├── my_simple2.t2n3v3
+│   ├── mySphereRoset.t2n3v3
+│   ├── myzonesphere.t2n3v3
+│   ├── obelisk.t2n3v3
+│   ├── octa3.t2n3v3
+│   ├── octa4.t2n3v3
+│   ├── octa5.t2n3v3
+│   ├── OctozCube.t2n3v3
+│   ├── OctozDode.t2n3v3
+│   ├── OctozIcos.t2n3v3
+│   ├── oloid.t2n3v3
+│   ├── organic2.t2n3v3
+│   ├── organic3.t2n3v3
+│   ├── parabol.t2n3v3
+│   ├── partial.t2n3v3
+│   ├── plucker2.t2n3v3
+│   ├── poly120.t2n3v3
+│   ├── pseudosp.t2n3v3
+│   ├── random1.t2n3v3
+│   ├── rhomenne.t2n3v3
+│   ├── rhomhex2.t2n3v3
+│   ├── rhomhex.t2n3v3
+│   ├── rhompoly3.t2n3v3
+│   ├── rhompoly.t2n3v3
+│   ├── rhomste1.t2n3v3
+│   ├── rhomste2.t2n3v3
+│   ├── ring13ap.t2n3v3
+│   ├── roset_sf.t2n3v3
+│   ├── scherk1.t2n3v3
+│   ├── scherk2.t2n3v3
+│   ├── skelmodel.t2n3v3
+│   ├── skull.t2n3v3
+│   ├── smcid.t2n3v3
+│   ├── spfill2a.t2n3v3
+│   ├── spfill3a.t2n3v3
+│   ├── spfill_c.t2n3v3
+│   ├── spfill_d.t2n3v3
+│   ├── spgill1a.t2n3v3
+│   ├── sph_con2.t2n3v3
+│   ├── sph_con.t2n3v3
+│   ├── sph_cyl.t2n3v3
+│   ├── sphere.t2n3v3
+│   ├── spherico.t2n3v3
+│   ├── spiky.t2n3v3
+│   ├── spiralhedra5.t2n3v3
+│   ├── spirhed3.t2n3v3
+│   ├── squarehoop.t2n3v3
+│   ├── squashedsphere.t2n3v3
+│   ├── squpr.t2n3v3
+│   ├── star5.t2n3v3
+│   ├── steinba.t2n3v3
+│   ├── steinm2.t2n3v3
+│   ├── stella.t2n3v3
+│   ├── supercone.t2n3v3
+│   ├── supercube2.t2n3v3
+│   ├── supercube3.t2n3v3
+│   ├── superdiamond.t2n3v3
+│   ├── supermaeder2.t2n3v3
+│   ├── szilassi.t2n3v3
+│   ├── tet10.t2n3v3
+│   ├── tet4-1.t2n3v3
+│   ├── tet4-2.t2n3v3
+│   ├── tet4-3.t2n3v3
+│   ├── tet5.t2n3v3
+│   ├── tetrix1.t2n3v3
+│   ├── tetrix2.t2n3v3
+│   ├── tetrix3.t2n3v3
+│   ├── thintorus.t2n3v3
+│   ├── torncube.t2n3v3
+│   ├── toroid3.t2n3v3
+│   ├── toroid4.t2n3v3
+│   ├── toroid5.t2n3v3
+│   ├── torus1.t2n3v3
+│   ├── torus2.t2n3v3
+│   ├── trap04.t2n3v3
+│   ├── trap05.t2n3v3
+│   ├── trap10.t2n3v3
+│   ├── tricon.t2n3v3
+│   ├── u01_flat.t2n3v3
+│   ├── u01_subdiv.t2n3v3
+│   ├── u02dual_flat.t2n3v3
+│   ├── u02dual_smooth.t2n3v3
+│   ├── u03.t2n3v3
+│   ├── u04dual_flat.t2n3v3
+│   ├── u04.t2n3v3
+│   ├── u07_flat.t2n3v3
+│   ├── u17hull.t2n3v3
+│   ├── u18.t2n3v3
+│   ├── u19dual.t2n3v3
+│   ├── u19.t2n3v3
+│   ├── u21dual.t2n3v3
+│   ├── u21.t2n3v3
+│   ├── u26dual.t2n3v3
+│   ├── u30.t2n3v3
+│   ├── u34.t2n3v3
+│   ├── u35.t2n3v3
+│   ├── u36dual.t2n3v3
+│   ├── u36.t2n3v3
+│   ├── u40dual.t2n3v3
+│   ├── u41dual.t2n3v3
+│   ├── u45dual.t2n3v3
+│   ├── u45.t2n3v3
+│   ├── u47.t2n3v3
+│   ├── u48dual.t2n3v3
+│   ├── u49dual.t2n3v3
+│   ├── u49.t2n3v3
+│   ├── u50dual.t2n3v3
+│   ├── u51dual.t2n3v3
+│   ├── u51.t2n3v3
+│   ├── u52.t2n3v3
+│   ├── u53.t2n3v3
+│   ├── u58dual.t2n3v3
+│   ├── u58.t2n3v3
+│   ├── u61dual.t2n3v3
+│   ├── u61.t2n3v3
+│   ├── u62.t2n3v3
+│   ├── u63dual.t2n3v3
+│   ├── u65dual.t2n3v3
+│   ├── u65.t2n3v3
+│   ├── u78dual.t2n3v3
+│   ├── u78.t2n3v3
+│   ├── u79dual.t2n3v3
+│   ├── u79.t2n3v3
+│   ├── u80dual.t2n3v3
+│   ├── u80.t2n3v3
+│   ├── UnistablePolyhedron.t2n3v3
+│   ├── utils.js
+│   ├── Vault.t2n3v3
+│   ├── wallis.t2n3v3
+│   ├── WedgeA.t2n3v3
+│   ├── WedgeB.t2n3v3
+│   ├── whitney.t2n3v3
+│   ├── yourlogo.t2n3v3
+│   ├── zomeframe.t2n3v3
+│   ├── zome.t2n3v3
+│   └── ZonehedraPoly.t2n3v3
+├── demo-tree.txt
+├── img
+│   ├── custom.png
+│   ├── from_image.png
+│   ├── icon.png
+│   ├── newscene.png
+│   ├── random.png
+│   ├── TouchUI.png
+│   ├── trash.png
+│   └── using_updater.png
+├── JZLIB_LICENSE.txt
+├── morphyre_compiler.exe
+├── morphyre.ico
+├── MorphyreTouch.jar
+├── MorphyreTouch.properties
+├── potrace.exe
+├── R5.exe
+├── R5Model.ico
+├── R5Model.jar
+├── R5Utils.jar
+├── sceneimg
+│   ├── announce_3dribbon.png
+│   ├── announce_flatribbon.png
+│   ├── announce_flatscroll_huge.png
+│   ├── announce_flatscroll_large.png
+│   ├── announce_flatscroll.png
+│   ├── announce_particleribbon.png
+│   ├── background.png
+│   ├── bigfoot.png
+│   ├── biology.png
+│   ├── biotunnel2.png
+│   ├── biotunnel3.png
+│   ├── biotunnelmix.png
+│   ├── bubble_chamber.png
+│   ├── cam_draw.png
+│   ├── cam_groovy.png
+│   ├── cell_morph.png
+│   ├── cell_tunnel.png
+│   ├── chained.png
+│   ├── cube_field.png
+│   ├── cube_morph.png
+│   ├── cube_spectrum.png
+│   ├── cubic_tunnel.png
+│   ├── cubic_water.png
+│   ├── engineflow.png
+│   ├── engine.png
+│   ├── fire_tubes.png
+│   ├── fractal_fly.png
+│   ├── infectious.png
+│   ├── kaleidoscope.png
+│   ├── knot_trail.png
+│   ├── mandelbrot.png
+│   ├── medusa.png
+│   ├── metaball.png
+│   ├── metaboid.png
+│   ├── metaflow.png
+│   ├── metamedusa.png
+│   ├── metamorph.png
+│   ├── move_tubes.png
+│   ├── object_fly.png
+│   ├── object_rain.png
+│   ├── object_ribbon.png
+│   ├── oscilloscope.png
+│   ├── overlay_3dvideo.png
+│   ├── overlay_blur.png
+│   ├── overlay_filmvideo.png
+│   ├── overlay_filterglass.png
+│   ├── overlay_flat_add.png
+│   ├── overlay_flat_blend.png
+│   ├── overlay_flat_colormask.png
+│   ├── overlay_flat.png
+│   ├── overlay_hdr.png
+│   ├── overlay_hpair.png
+│   ├── overlay_hueflick_22m.png
+│   ├── overlay_hueflick_22.png
+│   ├── overlay_hueflick.png
+│   ├── overlay_hue.png
+│   ├── overlay_interlace.png
+│   ├── overlay_lowres.png
+│   ├── overlay_mirror_1x2.png
+│   ├── overlay_mirror_2x1.png
+│   ├── overlay_mirror_2x2.png
+│   ├── overlay_mirror_4x4.png
+│   ├── overlay_motionblur2.png
+│   ├── overlay_motionblur.png
+│   ├── overlay_negate.png
+│   ├── overlay_soundgraph.png
+│   ├── overlay_strobe.png
+│   ├── overlay_thumper.png
+│   ├── overlay_tile_1x2.png
+│   ├── overlay_tile_2x1.png
+│   ├── overlay_tile_2x2.png
+│   ├── overlay_tile_4x4.png
+│   ├── overlay_vignette.png
+│   ├── pan_and_zoom.png
+│   ├── parametric.png
+│   ├── particle_waveform.png
+│   ├── R4.png
+│   ├── raytrace.png
+│   ├── reflected_boid.png
+│   ├── reflected_logo.png
+│   ├── shadowed_logo.png
+│   ├── simple_logo.png
+│   ├── simple_tunnel.png
+│   ├── sketch.png
+│   ├── smoke_line.png
+│   ├── spiders.png
+│   ├── tex_tunnel.png
+│   ├── trail_medusa_particle.png
+│   ├── trail_medusa.png
+│   ├── trail_medusa_trail.png
+│   ├── trees.png
+│   ├── twin_stream.png
+│   ├── twister.png
+│   └── your_logo.png
+├── scenes
+│   ├── announce_3dribbon.custom
+│   ├── announce_3dribbon.pur3c
+│   ├── announce_flatribbon.custom
+│   ├── announce_flatribbon.pur3c
+│   ├── announce_flatscroll.custom
+│   ├── announce_flatscroll.pur3c
+│   ├── announce_particleribbon.custom
+│   ├── announce_particleribbon.pur3c
+│   ├── announce.xml
+│   ├── background.custom
+│   ├── background.pur3c
+│   ├── background.xml
+│   ├── bigfoot.custom
+│   ├── bigfoot.pur3c
+│   ├── bigfoot.xml
+│   ├── bin
+│   │   ├── announce_3dribbon.pur3s
+│   │   ├── announce_flatribbon.pur3s
+│   │   ├── announce_flatscroll.pur3s
+│   │   ├── announce_particleribbon.pur3s
+│   │   ├── background.pur3s
+│   │   ├── bigfoot.pur3s
+│   │   ├── biology.pur3s
+│   │   ├── biotunnel2.pur3s
+│   │   ├── biotunnel3.pur3s
+│   │   ├── biotunnelmix.pur3s
+│   │   ├── bubble_chamber.pur3s
+│   │   ├── cam_background.pur3s
+│   │   ├── cam_draw.pur3s
+│   │   ├── cam_game.pur3s
+│   │   ├── cam_groovy.pur3s
+│   │   ├── cam_movement.pur3s
+│   │   ├── cell_morph.pur3s
+│   │   ├── cell_tunnel.pur3s
+│   │   ├── chained.pur3s
+│   │   ├── cube_field.pur3s
+│   │   ├── cube_morph.pur3s
+│   │   ├── cube_spectrum.pur3s
+│   │   ├── cubic_tunnel.pur3s
+│   │   ├── cubic_water.pur3s
+│   │   ├── engineflow.pur3s
+│   │   ├── engine.pur3s
+│   │   ├── fade_blob.pur3s
+│   │   ├── fade_colour.pur3s
+│   │   ├── fade_cube_explode.pur3s
+│   │   ├── fade_cube.pur3s
+│   │   ├── fade_flow_mix.pur3s
+│   │   ├── fade_flow.pur3s
+│   │   ├── fade_groovy.pur3s
+│   │   ├── fade_merge_beat.pur3s
+│   │   ├── fade_merge.pur3s
+│   │   ├── fade_scroll.pur3s
+│   │   ├── fade_shatter.pur3s
+│   │   ├── fade_twist.pur3s
+│   │   ├── fire_tubes.pur3s
+│   │   ├── fractal_fly.pur3s
+│   │   ├── infectious.pur3s
+│   │   ├── knot_trail.pur3s
+│   │   ├── mandelbrot.pur3s
+│   │   ├── medusa.pur3s
+│   │   ├── metaball.pur3s
+│   │   ├── metaboid.pur3s
+│   │   ├── metaflow.pur3s
+│   │   ├── metamedusa.pur3s
+│   │   ├── metamorph.pur3s
+│   │   ├── modelviewer.pur3s
+│   │   ├── move_tubes.pur3s
+│   │   ├── object_fly.pur3s
+│   │   ├── object_rain.pur3s
+│   │   ├── object_ribbon.pur3s
+│   │   ├── oscilloscope.pur3s
+│   │   ├── overlay_3dvideo.pur3s
+│   │   ├── overlay_blur.pur3s
+│   │   ├── overlay_filmvideo.pur3s
+│   │   ├── overlay_filterglass.pur3s
+│   │   ├── overlay_flat.pur3s
+│   │   ├── overlay_hdr.pur3s
+│   │   ├── overlay_hpair.pur3s
+│   │   ├── overlay_hueflick.pur3s
+│   │   ├── overlay_hue.pur3s
+│   │   ├── overlay_interlace.pur3s
+│   │   ├── overlay_kaleidoscope.pur3s
+│   │   ├── overlay_lowres.pur3s
+│   │   ├── overlay_motionblur2.pur3s
+│   │   ├── overlay_motionblur.pur3s
+│   │   ├── overlay_negate.pur3s
+│   │   ├── overlay_soundgraph.pur3s
+│   │   ├── overlay_thumper.pur3s
+│   │   ├── overlay_tile.pur3s
+│   │   ├── overlay_vignette.pur3s
+│   │   ├── pan_and_zoom.pur3s
+│   │   ├── parametric.pur3s
+│   │   ├── particle_waveform.pur3s
+│   │   ├── raytrace.pur3s
+│   │   ├── reflected_boid.pur3s
+│   │   ├── reflected_logo.pur3s
+│   │   ├── shadowed_logo.pur3s
+│   │   ├── simple_logo.pur3s
+│   │   ├── simple_tunnel.pur3s
+│   │   ├── sketch.pur3s
+│   │   ├── smoke_line.pur3s
+│   │   ├── spiders.pur3s
+│   │   ├── tex_tunnel.pur3s
+│   │   ├── trail_medusa.pur3s
+│   │   ├── trees.pur3s
+│   │   ├── twin_stream.pur3s
+│   │   ├── twister.pur3s
+│   │   ├── your_logo.pur3s
+│   │   └── zoominside.pur3s
+│   ├── biology.custom
+│   ├── biology.pur3c
+│   ├── biology.xml
+│   ├── biotunnel2.custom
+│   ├── biotunnel2.pur3c
+│   ├── biotunnel2.xml
+│   ├── biotunnel3.custom
+│   ├── biotunnel3.pur3c
+│   ├── biotunnel3.xml
+│   ├── biotunnelmix.custom
+│   ├── biotunnelmix.pur3c
+│   ├── biotunnelmix.xml
+│   ├── bubble_chamber.custom
+│   ├── bubble_chamber.pur3c
+│   ├── bubble_chamber.xml
+│   ├── build
+│   │   ├── ColourSchemes.xml
+│   │   └── SceneInfo.xml
+│   ├── cam_background.custom
+│   ├── cam_background.pur3c
+│   ├── cam_draw.custom
+│   ├── cam_draw.pur3c
+│   ├── cam_game.custom
+│   ├── cam_game.pur3c
+│   ├── cam_groovy.custom
+│   ├── cam_groovy.pur3c
+│   ├── cam_movement.custom
+│   ├── cam_movement.pur3c
+│   ├── cam.xml
+│   ├── cell_morph.custom
+│   ├── cell_morph.pur3c
+│   ├── cell_morph.xml
+│   ├── cell_tunnel.custom
+│   ├── cell_tunnel.pur3c
+│   ├── cell_tunnel.xml
+│   ├── chained.custom
+│   ├── chained.pur3c
+│   ├── chained.xml
+│   ├── cube_field.custom
+│   ├── cube_field.pur3c
+│   ├── cube_field.xml
+│   ├── cube_morph.custom
+│   ├── cube_morph.pur3c
+│   ├── cube_morph.xml
+│   ├── cube_spectrum.custom
+│   ├── cube_spectrum.pur3c
+│   ├── cube_spectrum.xml
+│   ├── cubic_tunnel.custom
+│   ├── cubic_tunnel.pur3c
+│   ├── cubic_tunnel.xml
+│   ├── cubic_water.custom
+│   ├── cubic_water.pur3c
+│   ├── cubic_water.xml
+│   ├── engine.custom
+│   ├── engineflow.custom
+│   ├── engineflow.pur3c
+│   ├── engineflow.xml
+│   ├── engine.pur3c
+│   ├── engine.xml
+│   ├── fade_blob.custom
+│   ├── fade_blob.pur3c
+│   ├── fade_colour.custom
+│   ├── fade_colour.pur3c
+│   ├── fade_cube.custom
+│   ├── fade_cube_explode.custom
+│   ├── fade_cube_explode.pur3c
+│   ├── fade_cube.pur3c
+│   ├── fade_flow.custom
+│   ├── fade_flow_mix.custom
+│   ├── fade_flow_mix.pur3c
+│   ├── fade_flow.pur3c
+│   ├── fade_groovy.custom
+│   ├── fade_groovy.pur3c
+│   ├── fade_merge_beat.custom
+│   ├── fade_merge_beat.pur3c
+│   ├── fade_merge.custom
+│   ├── fade_merge.pur3c
+│   ├── fade_scroll.custom
+│   ├── fade_scroll.pur3c
+│   ├── fade_shatter.custom
+│   ├── fade_shatter.pur3c
+│   ├── fade_twist.custom
+│   ├── fade_twist.pur3c
+│   ├── fade.xml
+│   ├── fire_tubes.custom
+│   ├── fire_tubes.pur3c
+│   ├── fire_tubes.xml
+│   ├── fractal_fly.custom
+│   ├── fractal_fly.pur3c
+│   ├── fractal_fly.xml
+│   ├── infectious.custom
+│   ├── infectious.pur3c
+│   ├── infectious.xml
+│   ├── knot_trail.custom
+│   ├── knot_trail.pur3c
+│   ├── knot_trail.xml
+│   ├── mandelbrot.custom
+│   ├── mandelbrot.pur3c
+│   ├── mandelbrot.xml
+│   ├── medusa.custom
+│   ├── medusa.pur3c
+│   ├── medusa.xml
+│   ├── metaball.custom
+│   ├── metaball.pur3c
+│   ├── metaball.xml
+│   ├── metaboid.custom
+│   ├── metaboid.pur3c
+│   ├── metaboid.xml
+│   ├── metaflow.custom
+│   ├── metaflow.pur3c
+│   ├── metaflow.xml
+│   ├── metamedusa.custom
+│   ├── metamedusa.pur3c
+│   ├── metamedusa.xml
+│   ├── metamorph.custom
+│   ├── metamorph.pur3c
+│   ├── metamorph.xml
+│   ├── modelviewer.custom
+│   ├── move_tubes.custom
+│   ├── move_tubes.pur3c
+│   ├── move_tubes.xml
+│   ├── object_fly.custom
+│   ├── object_fly.pur3c
+│   ├── object_fly.xml
+│   ├── object_rain.custom
+│   ├── object_rain.pur3c
+│   ├── object_rain.xml
+│   ├── object_ribbon.custom
+│   ├── object_ribbon.pur3c
+│   ├── object_ribbon.xml
+│   ├── oscilloscope.custom
+│   ├── oscilloscope.pur3c
+│   ├── oscilloscope.xml
+│   ├── overlay_3dvideo.custom
+│   ├── overlay_3dvideo.pur3c
+│   ├── overlay_3dvideo.xml
+│   ├── overlay_blur.custom
+│   ├── overlay_blur.pur3c
+│   ├── overlay_blur.xml
+│   ├── overlay_filmvideo.custom
+│   ├── overlay_filmvideo.pur3c
+│   ├── overlay_filmvideo.xml
+│   ├── overlay_filterglass.custom
+│   ├── overlay_filterglass.pur3c
+│   ├── overlay_filterglass.xml
+│   ├── overlay_flat.custom
+│   ├── overlay_flat.pur3c
+│   ├── overlay_flat.xml
+│   ├── overlay_hdr.custom
+│   ├── overlay_hdr.pur3c
+│   ├── overlay_hdr.xml
+│   ├── overlay_hpair.custom
+│   ├── overlay_hpair.pur3c
+│   ├── overlay_hpair.xml
+│   ├── overlay_hue.custom
+│   ├── overlay_hueflick.custom
+│   ├── overlay_hueflick.pur3c
+│   ├── overlay_hueflick.xml
+│   ├── overlay_hue.pur3c
+│   ├── overlay_hue.xml
+│   ├── overlay_interlace.custom
+│   ├── overlay_interlace.pur3c
+│   ├── overlay_interlace.xml
+│   ├── overlay_kaleidoscope.custom
+│   ├── overlay_kaleidoscope.pur3c
+│   ├── overlay_kaleidoscope.xml
+│   ├── overlay_lowres.custom
+│   ├── overlay_lowres.pur3c
+│   ├── overlay_lowres.xml
+│   ├── overlay_motionblur2.custom
+│   ├── overlay_motionblur2.pur3c
+│   ├── overlay_motionblur2.xml
+│   ├── overlay_motionblur.custom
+│   ├── overlay_motionblur.pur3c
+│   ├── overlay_motionblur.xml
+│   ├── overlay_negate.custom
+│   ├── overlay_negate.pur3c
+│   ├── overlay_negate.xml
+│   ├── overlay_soundgraph.custom
+│   ├── overlay_soundgraph.pur3c
+│   ├── overlay_soundgraph.xml
+│   ├── overlay_thumper.custom
+│   ├── overlay_thumper.pur3c
+│   ├── overlay_thumper.xml
+│   ├── overlay_tile.custom
+│   ├── overlay_tile.pur3c
+│   ├── overlay_tile.xml
+│   ├── overlay_vignette.custom
+│   ├── overlay_vignette.pur3c
+│   ├── overlay_vignette.xml
+│   ├── pan_and_zoom.custom
+│   ├── pan_and_zoom.pur3c
+│   ├── pan_and_zoom.xml
+│   ├── parametric.custom
+│   ├── parametric.pur3c
+│   ├── parametric.xml
+│   ├── particle_waveform.custom
+│   ├── particle_waveform.pur3c
+│   ├── particle_waveform.xml
+│   ├── raytrace.custom
+│   ├── raytrace.pur3c
+│   ├── raytrace.xml
+│   ├── reflected_boid.custom
+│   ├── reflected_boid.pur3c
+│   ├── reflected_boid.xml
+│   ├── reflected_logo.custom
+│   ├── reflected_logo_morphyre.xml
+│   ├── reflected_logo.pur3c
+│   ├── shadowed_logo.custom
+│   ├── shadowed_logo.pur3c
+│   ├── shadowed_logo.xml
+│   ├── simple_logo.custom
+│   ├── simple_logo.pur3c
+│   ├── simple_logo.xml
+│   ├── simple_tunnel.custom
+│   ├── simple_tunnel.pur3c
+│   ├── simple_tunnel.xml
+│   ├── sketch.custom
+│   ├── sketch.pur3c
+│   ├── sketch.xml
+│   ├── smoke_line.custom
+│   ├── smoke_line.pur3c
+│   ├── smoke_line.xml
+│   ├── spiders.custom
+│   ├── spiders.pur3c
+│   ├── spiders.xml
+│   ├── tex_tunnel.custom
+│   ├── tex_tunnel.pur3c
+│   ├── tex_tunnel.xml
+│   ├── trail_medusa.custom
+│   ├── trail_medusa.pur3c
+│   ├── trail_medusa.xml
+│   ├── trees.custom
+│   ├── trees.pur3c
+│   ├── trees.xml
+│   ├── twin_stream.custom
+│   ├── twin_stream.pur3c
+│   ├── twin_stream.xml
+│   ├── twister.custom
+│   ├── twister.pur3c
+│   ├── twister.xml
+│   ├── your_logo.custom
+│   ├── your_logo_morphyre.xml
+│   ├── your_logo.pur3c
+│   ├── zoominside.custom
+│   └── zoominside.pur3c
+├── shaders
+│   ├── fAverage4.glsl
+│   ├── fBlur8.glsl
+│   ├── fBlur.glsl
+│   ├── fColorMapBW.glsl
+│   ├── fColorMap.glsl
+│   ├── fCombineBlur.glsl
+│   ├── fCombine.glsl
+│   ├── fDebugTexcoords.glsl
+│   ├── fDifferenceBW.glsl
+│   ├── fDifference.glsl
+│   ├── fDualParaboloid.glsl
+│   ├── fEdge.glsl
+│   ├── fFlowAlong.glsl
+│   ├── fFlowColor.glsl
+│   ├── fFlowMap.glsl
+│   ├── fHdrCombine.glsl
+│   ├── fHdrSubtract.glsl
+│   ├── fHue.glsl
+│   ├── fInterlace.glsl
+│   ├── fLevels.glsl
+│   ├── fMandelbrot.glsl
+│   ├── fMix.glsl
+│   ├── fNegate.glsl
+│   ├── fParallax.glsl
+│   ├── fR4MixAdd.glsl
+│   ├── fR4MixAddOffs.glsl
+│   ├── fR4MixAlpha.glsl
+│   ├── fR4MixIMul.glsl
+│   ├── fR4MixMul.glsl
+│   ├── fR4MixQuad.glsl
+│   ├── fR4MixSubOffs.glsl
+│   ├── fRadialBlur.glsl
+│   ├── fRaycast.glsl
+│   ├── fRelief.glsl
+│   ├── fSharpen.glsl
+│   ├── fSharpenMul.glsl
+│   ├── fShowHalf.glsl
+│   ├── fSimple.glsl
+│   ├── fTexColor.glsl
+│   ├── fTexColorNoAlpha.glsl
+│   ├── fTexColorToAlpha.glsl
+│   ├── fTexMinorDesaturate.glsl
+│   ├── fTexMono.glsl
+│   ├── fTexMultiply.glsl
+│   ├── fTexThreshAlpha.glsl
+│   ├── fTexture.glsl
+│   ├── fTextureInvert.glsl
+│   ├── fTexUseAlpha.glsl
+│   ├── fTexUseColAsAlpha.glsl
+│   ├── fWarpColorBlur.glsl
+│   ├── fWarpColor.glsl
+│   ├── vDualParaboloid.glsl
+│   ├── vEnvMap.glsl
+│   ├── vEnvMapLit.glsl
+│   ├── vHdr.glsl
+│   ├── vInterlace.glsl
+│   ├── vLit.glsl
+│   ├── vParallax.glsl
+│   ├── vRaycast.glsl
+│   └── vSimple.glsl
+├── templates.xml
+├── tex
+│   ├── 1.png
+│   ├── 2.png
+│   ├── 6.png
+│   ├── 9.png
+│   ├── arrowsbg.png
+│   ├── arrows.png
+│   ├── bicolour.png
+│   ├── biotrail2.png
+│   ├── biotrail.png
+│   ├── black.png
+│   ├── bluegreenstrip.jpg
+│   ├── blueheart.png
+│   ├── bluestrip.jpg
+│   ├── bump_marianne.png
+│   ├── cell2.png
+│   ├── cell3.png
+│   ├── cell4.png
+│   ├── checker.png
+│   ├── colormap3.jpg
+│   ├── colormap3.png
+│   ├── colormap.png
+│   ├── colormap_solids.png
+│   ├── diamondblue.png
+│   ├── dp_grid.png
+│   ├── envmap_blueblur.jpg
+│   ├── envmap_blue.jpg
+│   ├── envmap_blue.png
+│   ├── envmap_gold.jpg
+│   ├── envmap_green2.png
+│   ├── envmap_greenblur.jpg
+│   ├── envmap_green.jpg
+│   ├── envmap_green.png
+│   ├── envmap_indigo2.jpg
+│   ├── envmap_indigo.jpg
+│   ├── envmap_offred.png
+│   ├── envmap_orange2.jpg
+│   ├── envmap_orange.jpg
+│   ├── envmap_pink.jpg
+│   ├── envmap_red.jpg
+│   ├── envmap_red.png
+│   ├── envmap_silver.jpg
+│   ├── envmap_sky.jpg
+│   ├── envmap_whiteblur.jpg
+│   ├── envmap_white.png
+│   ├── envmap_yellow2.jpg
+│   ├── envmap_yellow.jpg
+│   ├── fire.jpg
+│   ├── fire_particle2.png
+│   ├── greenstrip.jpg
+│   ├── groovy.png
+│   ├── heart1.png
+│   ├── heart2.png
+│   ├── heart3.png
+│   ├── heart_bg1.png
+│   ├── heart_bg2.png
+│   ├── heart_bg3.png
+│   ├── heart_cell.png
+│   ├── hemp.png
+│   ├── huemap2.png
+│   ├── huemap_alpha.png
+│   ├── huemap.png
+│   ├── Image312.jpg
+│   ├── Image314.jpg
+│   ├── Image318_2.jpg
+│   ├── Image318.jpg
+│   ├── Image435_2.jpg
+│   ├── Image435_3.jpg
+│   ├── Image435.jpg
+│   ├── Image456.jpg
+│   ├── Image467.jpg
+│   ├── Image489.jpg
+│   ├── indigostrip.jpg
+│   ├── julia2.png
+│   ├── juliagreen.png
+│   ├── juliapink.png
+│   ├── marianne.png
+│   ├── morphyreBg.png
+│   ├── morphyrefullscreen.png
+│   ├── morphyre_warning.png
+│   ├── neon.png
+│   ├── orangestrip.jpg
+│   ├── parallax1_bump.png
+│   ├── parallax1_tex2.png
+│   ├── parallax1_tex3.png
+│   ├── parallax2_bump.png
+│   ├── parallax2_tex2.png
+│   ├── parallax2_tex3.png
+│   ├── parallax2_tex4.png
+│   ├── parallax2_tex.png
+│   ├── parallax_bump.png
+│   ├── parallax_tex2.png
+│   ├── parallax_tex3.png
+│   ├── parallax_tex4.png
+│   ├── parallax_tex.png
+│   ├── particle2.png
+│   ├── particle4.png
+│   ├── particle_flare.png
+│   ├── particle.png
+│   ├── particle_simple.png
+│   ├── pink.jpg
+│   ├── pro
+│   │   ├── filmstrip.png
+│   │   └── font.png
+│   ├── purpleheart.png
+│   ├── purple.jpg
+│   ├── purplestrip2.jpg
+│   ├── purplestrip.jpg
+│   ├── redheart.png
+│   ├── redstrip.jpg
+│   ├── shadowparticle.png
+│   ├── sketch.png
+│   ├── skybox1_back.jpg
+│   ├── skybox1_bottom.jpg
+│   ├── skybox1_front.jpg
+│   ├── skybox1_left.jpg
+│   ├── skybox1_right.jpg
+│   ├── skybox1_top.jpg
+│   ├── skybox2_back.jpg
+│   ├── skybox2_bottom.jpg
+│   ├── skybox2_front.jpg
+│   ├── skybox2_left.jpg
+│   ├── skybox2_right2.jpg
+│   ├── skybox2_right.jpg
+│   ├── skybox2_top.jpg
+│   ├── skybox3_back.jpg
+│   ├── skybox3_bottom.jpg
+│   ├── skybox3_front.jpg
+│   ├── skybox3_left.jpg
+│   ├── skybox3_right.jpg
+│   ├── skybox3_top.jpg
+│   ├── skybox4_back.jpg
+│   ├── skybox4_bottom.jpg
+│   ├── skybox4_front.jpg
+│   ├── skybox4_left.jpg
+│   ├── skybox4_right.jpg
+│   ├── skybox4_top.jpg
+│   ├── skybox5_back.jpg
+│   ├── skybox5_bottom.jpg
+│   ├── skybox5_front.jpg
+│   ├── skybox5_left.jpg
+│   ├── skybox5_right.jpg
+│   ├── skybox5_top.jpg
+│   ├── skybox_alpine_back.jpg
+│   ├── skybox_alpine_bottom.jpg
+│   ├── skybox_alpine_front.jpg
+│   ├── skybox_alpine_left.jpg
+│   ├── skybox_alpine_right.jpg
+│   ├── skybox_alpinesunset_back.jpg
+│   ├── skybox_alpinesunset_bottom.jpg
+│   ├── skybox_alpinesunset_front.jpg
+│   ├── skybox_alpinesunset_left.jpg
+│   ├── skybox_alpinesunset_right.jpg
+│   ├── skybox_alpinesunset_top.jpg
+│   ├── skybox_alpine_top.jpg
+│   ├── skybox_canyon_back.jpg
+│   ├── skybox_canyon_bottom.jpg
+│   ├── skybox_canyon_front.jpg
+│   ├── skybox_canyon_left.jpg
+│   ├── skybox_canyon_right.jpg
+│   ├── skybox_canyon_top.jpg
+│   ├── skybox_cloudinv_back.jpg
+│   ├── skybox_cloudinv_bottom.jpg
+│   ├── skybox_cloudinv_front.jpg
+│   ├── skybox_cloudinv_left.jpg
+│   ├── skybox_cloudinv_right.jpg
+│   ├── skybox_cloudinv_top.jpg
+│   ├── skybox_clouds_back.jpg
+│   ├── skybox_clouds_bottom.jpg
+│   ├── skybox_clouds_front.jpg
+│   ├── skybox_clouds_left.jpg
+│   ├── skybox_clouds_right.jpg
+│   ├── skybox_clouds_top.jpg
+│   ├── skybox_hills_back.jpg
+│   ├── skybox_hills_bottom.jpg
+│   ├── skybox_hills_front.jpg
+│   ├── skybox_hills_left.jpg
+│   ├── skybox_hills_right.jpg
+│   ├── skybox_hills_top.jpg
+│   ├── skybox_mars_back.jpg
+│   ├── skybox_mars_bottom.jpg
+│   ├── skybox_mars_front.jpg
+│   ├── skybox_mars_left.jpg
+│   ├── skybox_mars_right.jpg
+│   ├── skybox_mars_top.jpg
+│   ├── skybox_moons_back.jpg
+│   ├── skybox_moons_bottom.jpg
+│   ├── skybox_moons_front.jpg
+│   ├── skybox_moons_left.jpg
+│   ├── skybox_moons_right.jpg
+│   ├── skybox_moons_top.jpg
+│   ├── skybox_orange_back.jpg
+│   ├── skybox_orange_bottom.jpg
+│   ├── skybox_orange_front.jpg
+│   ├── skybox_orange_left.jpg
+│   ├── skybox_orange_right.jpg
+│   ├── skybox_orange_top.jpg
+│   ├── skybox_pink_back.jpg
+│   ├── skybox_pink_bottom.jpg
+│   ├── skybox_pink_front.jpg
+│   ├── skybox_pink_left.jpg
+│   ├── skybox_pink_right.jpg
+│   ├── skybox_pink_top.jpg
+│   ├── skybox_sea_back.jpg
+│   ├── skybox_sea_bottom.jpg
+│   ├── skybox_sea_front.jpg
+│   ├── skybox_sea_left.jpg
+│   ├── skybox_sea_right.jpg
+│   ├── skybox_seasunset_back.jpg
+│   ├── skybox_seasunset_bottom.jpg
+│   ├── skybox_seasunset_front.jpg
+│   ├── skybox_seasunset_left.jpg
+│   ├── skybox_seasunset_right.jpg
+│   ├── skybox_seasunset_top.jpg
+│   ├── skybox_sea_top.jpg
+│   ├── skybox_water_back.jpg
+│   ├── skybox_water_bottom.jpg
+│   ├── skybox_water_front.jpg
+│   ├── skybox_water_left.jpg
+│   ├── skybox_water_right.jpg
+│   ├── skybox_water_top.jpg
+│   ├── smiley_cell.png
+│   ├── smiley.png
+│   ├── snow.jpg
+│   ├── space.png
+│   ├── spiralfractal.jpg
+│   ├── star_cell1.png
+│   ├── star_cell.png
+│   ├── star.png
+│   ├── swirls2a.png
+│   ├── swirls2.png
+│   ├── swirls3.png
+│   ├── swirls5.png
+│   ├── swirls.png
+│   ├── tricolour.png
+│   ├── tunnel_rovastar2.jpg
+│   ├── tunnel_rovastar3.jpg
+│   ├── water_back.jpg
+│   ├── water_bottom.jpg
+│   ├── water_front.jpg
+│   ├── water_left.jpg
+│   ├── water_right.jpg
+│   ├── water_top.jpg
+│   ├── whiteparticle.png
+│   ├── white.png
+│   └── yellowstrip.jpg
+├── tweaks.xml
+├── uninstall.exe
+├── unzip.exe
+└── webroot
+    ├── cmd.js
+    ├── common.css
+    ├── common.js
+    ├── favicon.ico
+    ├── img
+    │   ├── back.png
+    │   ├── box_drag.png
+    │   ├── box.png
+    │   ├── button.png
+    │   ├── button_pressed.png
+    │   ├── fade cube explode.png
+    │   ├── fade flow.png
+    │   ├── fade groovy.png
+    │   ├── fade merge.png
+    │   ├── fade scroll.png
+    │   ├── fade shatter.png
+    │   ├── logo.png
+    │   ├── play.png
+    │   ├── random.png
+    │   ├── stop.png
+    │   ├── tick.png
+    │   ├── time_marker.png
+    │   └── trash.png
+    ├── index.html
+    └── multi4.html
+
+13 directories, 1052 files

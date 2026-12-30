@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="mandelbrot_rainbow1">
+  <Filename>bin/mandelbrot.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>mandelbrot</SceneId>
+   <SchemeId>rainbow1</SchemeId>
+   <Weight>4.0</Weight>
+			<Styles>jazzy</Styles>
+			<Image>huemap.png</Image>
+			<Repeat>1</Repeat>
+		</Data>
+ </Scene>
+ <Scene id="mandelbrot_rainbow2">
+  <Filename>bin/mandelbrot.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>mandelbrot</SceneId>
+   <SchemeId>rainbow2</SchemeId>
+   <Weight>4.0</Weight>
+			<Styles>jazzy</Styles>
+			<Image>huemap.png;hue(1);</Image>
+			<Repeat>1</Repeat>
+		</Data>
+ </Scene>
+ <Scene id="mandelbrot_rainbow3">
+  <Filename>bin/mandelbrot.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>mandelbrot</SceneId>
+   <SchemeId>rainbow3</SchemeId>
+   <Weight>4.0</Weight>
+			<Styles>jazzy</Styles>
+			<Image>huemap.png;hue(-1);</Image>
+			<Repeat>1</Repeat>
+		</Data>
+ </Scene>
+ <Scene id="mandelbrot_blackwhite">
+  <Filename>bin/mandelbrot.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>mandelbrot</SceneId>
+   <SchemeId>blackwhite</SchemeId>
+   <Weight>4.0</Weight>
+			<Styles>blackwhite</Styles>
+			<Image>huemap.png;matrix(8,0,0,0,-4,8,0,0,0,-4,8,0,0,0,-4,0,0,0,1,0);</Image>
+            <Repeat>32</Repeat>
+		</Data>
+ </Scene>
+ <Scene id="mandelbrot_dualcol1">
+  <Filename>bin/mandelbrot.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>mandelbrot</SceneId>
+   <SchemeId>dualcol1</SchemeId>
+   <Weight>4.0</Weight>
+			<Styles>jazzy</Styles>
+			<Image>huemap.png;hue(-1);</Image>
+			<Repeat>32</Repeat>
+		</Data>
+ </Scene>
+ <Scene id="mandelbrot_quadcol1">
+  <Filename>bin/mandelbrot.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>mandelbrot</SceneId>
+   <SchemeId>quadcol1</SchemeId>
+   <Weight>4.0</Weight>
+			<Styles>jazzy</Styles>
+			<Image>huemap.png</Image>
+			<Repeat>16</Repeat>
+		</Data>
+ </Scene>
+ <Scene id="mandelbrot_octcol1">
+  <Filename>bin/mandelbrot.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>mandelbrot</SceneId>
+   <SchemeId>octcol1</SchemeId>
+   <Weight>4.0</Weight>
+			<Styles>jazzy</Styles>
+			<Image>huemap.png</Image>
+			<Repeat>8</Repeat>
+		</Data>
+ </Scene>
+</SceneList>

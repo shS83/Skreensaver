@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="raytrace_redballs">
+  <Filename>bin/raytrace.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>raytrace</SceneId>
+   <SchemeId>redballs</SchemeId>
+   <Weight>7.0</Weight>
+   <Styles>heat</Styles>
+   <Lighting>envmap_red.png</Lighting>
+   <Reflection>dp_grid.png</Reflection>
+   <FloorTexture>checker.png</FloorTexture>
+  </Data>
+ </Scene>
+ <Scene id="raytrace_skyballs">
+  <Filename>bin/raytrace.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>raytrace</SceneId>
+   <SchemeId>skyballs</SchemeId>
+   <Weight>7.0</Weight>
+   <Styles>chilled</Styles>
+   <Lighting>envmap_sky.jpg</Lighting>
+   <Reflection>dp_grid.png;hue(-1);</Reflection>
+   <FloorTexture>checker.png</FloorTexture>
+  </Data>
+ </Scene>
+ <Scene id="raytrace_greenballs">
+  <Filename>bin/raytrace.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>raytrace</SceneId>
+   <SchemeId>greenballs</SchemeId>
+   <Weight>7.0</Weight>
+   <Styles>chilled</Styles>
+   <Lighting>envmap_green.png</Lighting>
+   <Reflection>dp_grid.png;hue(-1);</Reflection>
+   <FloorTexture>checker.png</FloorTexture>
+  </Data>
+ </Scene>
+ <Scene id="raytrace_purpleballs">
+  <Filename>bin/raytrace.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>raytrace</SceneId>
+   <SchemeId>purpleballs</SchemeId>
+   <Weight>7.0</Weight>
+   <Styles>romance</Styles>
+   <Lighting>envmap_indigo2.jpg</Lighting>
+   <Reflection>dp_grid.png</Reflection>
+   <FloorTexture>checker.png</FloorTexture>
+  </Data>
+ </Scene>
+ <Scene id="raytrace_blueballs">
+  <Filename>bin/raytrace.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>raytrace</SceneId>
+   <SchemeId>blueballs</SchemeId>
+   <Weight>7.0</Weight>
+   <Styles>chilled</Styles>
+   <Lighting>envmap_blue.png</Lighting>
+   <Reflection>dp_grid.png;hue(-1);</Reflection>
+   <FloorTexture>checker.png</FloorTexture>
+  </Data>
+ </Scene>
+ <Scene id="raytrace_goldenballs">
+  <Filename>bin/raytrace.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>raytrace</SceneId>
+   <SchemeId>goldenballs</SchemeId>
+   <Weight>7.0</Weight>
+   <Styles>heat</Styles>
+   <Lighting>envmap_gold.jpg</Lighting>
+   <Reflection>dp_grid.png</Reflection>
+   <FloorTexture>checker.png</FloorTexture>
+  </Data>
+ </Scene>
+ <Scene id="raytrace_silverballs">
+  <Filename>bin/raytrace.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>raytrace</SceneId>
+   <SchemeId>silverballs</SchemeId>
+   <Weight>7.0</Weight>
+   <Styles>blackwhite</Styles>
+   <Lighting>envmap_silver.jpg</Lighting>
+   <Reflection>dp_grid.png;grey();</Reflection>
+   <FloorTexture>checker.png</FloorTexture>
+  </Data>
+ </Scene>
+</SceneList>

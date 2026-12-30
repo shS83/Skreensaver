@@ -1,0 +1,125 @@
+#include "mathutils.pur3h"
+#include "Tunnel.pur3h"
+#include "SuperTunnel.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+const int TUNNEL_SECTIONS = 8;
+
+float pos;
+Vector3 cUp; // The up vector for the camera
+
+CSuperTunnel tunnel;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+CVertexBuffer vb1;
+CVertexBuffer vb2;
+
+export void init() {
+    pos = TUNNEL_SECTIONS; // we we'll go and generate everything on the first call
+
+    background.create();
+    tunnel.create(3, 2, 48, 24, 32);
+    // camera
+    tunnel.subtunnel[0].repulsiveness = 8;
+    tunnel.subtunnel[0].friction = 0.9;
+    tunnel.subtunnel[0].targetAttraction = 24;    
+
+    tunnel.element[0].type = STET_CUBESANGLED;
+    tunnel.element[0].subtunnelCount = 1;   
+    tunnel.element[0].subtunnelSize[0] = -2;
+    tunnel.element[0].subtunnel[0] = 1;
+    tunnel.element[0].spread = vMul(tunnel.element[0].spread,2);
+    tunnel.element[1].type = STET_CUBESANGLED;
+    tunnel.element[1].subtunnelCount = 1;
+    tunnel.element[1].subtunnelSize[0] = 2;
+    tunnel.element[1].subtunnel[0] = 2;
+    tunnel.element[1].spread = vMul(tunnel.element[1].spread,2);
+    // models
+    int filename[256];
+    xmlString(&filename, 256, "Model", "");
+    /*<Option id="Model" area="fg" type="model" name="Model" />*/
+    if (filename[0]) {
+      vb1.createFromFile(&filename);
+      tunnel.element[0].setGeometry(&vb1);
+    } else vb1.create(VB_T2_N3_V3, 0);
+    xmlString(&filename, 256, "Model2", "");
+    /*<Option id="Model2" area="fg" type="model" name="Model 2" />*/
+    if (filename[0]) {
+      vb2.createFromFile(&filename);
+      tunnel.element[1].setGeometry(&vb2);
+    } else {
+      vb2.create(VB_T2_N3_V3, 0);
+      // if we had a model1, use that now!
+      if (vb1.used>0) tunnel.element[1].setGeometry(&vb1);
+    }
+    //
+
+    tunnel.prepare();
+    cUp = tunnel.tunnel.getUp(tunnel.getTunnelAmt(pos)); // get first 'up'
+
+
+
+    solidRender.create();
+    camera.create(Vector3(-0.7,-0.7,-1), Vector3(0.7,0.7,1),
+                  Vector3(-3,-3,-5), Vector3(3,3,-5),
+                  Vector3(0,1,0));
+}
+
+export void kill() {
+    tunnel.destroy();
+    solidRender.destroy();
+    background.destroy();
+    camera.destroy();
+  vb1.destroy();
+  vb2.destroy();
+}
+
+export void step() {
+  // stepping
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+
+  int speed = tunnel.sectionsPerTunnel/4;
+  pos = soundSyncInc(pos/speed)*speed;
+  if (pos<0) pos=0;
+  if (pos > 1) {
+    pos--;
+    tunnel.newSection();
+    if (pos>1) pos = 1; 
+  } 
+  background.step();
+  camera.step();
+}
+
+export void render() {
+    Vector3 cEye = tunnel.getPos(0, pos);
+    Vector3 cObj = tunnel.getPos(0, pos+8);
+
+    Vector3 dz = vSub(cObj, cEye);
+    Vector3 dx = vCross(cUp, dz);
+    cUp = vNorm(vCross(dz, dx));
+
+    // set the proper viewer matrix
+    Matrix ma, mc, mId;
+    matIdentity(&mId);
+    matLookAt(&ma, &mId, &cEye, &cObj, &cUp);
+    matMul(&mc, &camera.matrix, &mc);
+
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 100);
+    setMatrix(MAT_MODEL, &ma);
+
+    if (background.maskStart()) {
+      tunnel.render(pos);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart( background.getBackgroundTexture() );
+    tunnel.render(pos);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

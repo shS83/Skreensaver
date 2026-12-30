@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Cam Movement">
+    <Filename>bin/cam_movement.pur3s</Filename>
+    <Data>
+          <Name>Cam Movement</Name>
+          <Type>scene</Type>
+          <Weight>0.0</Weight>
+          <SceneId>cam_movement</SceneId>
+          <SchemeId>templ_default</SchemeId>
+          <Texture>/dev/video0</Texture>
+    </Data>
+  </Scene>      
+  <Scene id="Cam Background">
+    <Filename>bin/cam_background.pur3s</Filename>
+    <Data>
+          <Name>Cam Movement 2</Name>
+          <Type>scene</Type>
+          <Weight>0.0</Weight>
+          <SceneId>cam_background</SceneId>
+          <SchemeId>templ_default</SchemeId>
+          <Texture>/dev/video0</Texture>
+    </Data>
+  </Scene> 
+  <Scene id="Cam Groovy">
+    <Filename>bin/cam_groovy.pur3s</Filename>
+    <Data>
+          <Name>Cam Groovy</Name>
+          <Type>scene</Type>
+          <Weight>0.0</Weight>
+          <SceneId>cam_groovy</SceneId>
+          <SchemeId>templ_default</SchemeId>
+          <Texture>/dev/video0</Texture>
+          <ColorMap>huemap2.png</ColorMap>
+    </Data>
+  </Scene>
+  <Scene id="Cam Draw">
+    <Filename>bin/cam_draw.pur3s</Filename>
+    <Data>
+          <Name>Cam Drawing</Name>
+          <Type>scene</Type>
+          <Weight>0.0</Weight>
+          <SceneId>cam_draw</SceneId>
+          <SchemeId>templ_default</SchemeId>
+          <Texture>/dev/video0</Texture>
+    </Data>
+  </Scene>
+<!--  <Scene id="Cam Game">
+    <Filename>bin/cam_game.pur3s</Filename>
+    <Data>
+          <Name>Cam 'Game' Example</Name>
+          <Type>scene</Type>
+          <Weight>0.0</Weight>
+          <SceneId>cam_game</SceneId>
+          <SchemeId>templ_default</SchemeId>
+          <Texture>/dev/video0</Texture>
+    </Data>
+  </Scene> -->
+  <Scene id="Overlay Cam Groovy">
+    <Filename>bin/cam_groovy.pur3s</Filename>
+    <Data>
+          <Name>Cam Groovy</Name>
+          <Type>overlay</Type>
+          <SceneId>cam_groovy</SceneId>
+          <SchemeId>__TEXTURETEMPLATE</SchemeId>
+          <Texture>morphyreBg.png</Texture>
+          <ColorMap>huemap_alpha.png</ColorMap>
+    </Data>
+  </Scene>
+  <Scene id="Overlay Cam Draw">
+    <Filename>bin/cam_draw.pur3s</Filename>
+    <Data>
+          <Name>Cam Draw</Name>
+          <Type>overlay</Type>
+          <SceneId>cam_draw</SceneId>
+          <SchemeId>__TEXTURETEMPLATE</SchemeId>
+          <Texture>/dev/video0</Texture>
+    </Data>
+  </Scene>
+
+</SceneList>

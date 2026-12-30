@@ -1,0 +1,224 @@
+#include "mathutils.pur3h"
+#include "string.pur3h"
+#include "VertexBuffer.pur3h"
+#include "SoundTrip.pur3h"
+#include "Square.pur3h"
+
+T2N3V3[4] VB_MANDEL = {
+{{-2,-2},{0,0,-1},{-1,-1,0}},
+{{2,-2},{0,0,-1},{1,-1,0}},
+{{2,2},{0,0,-1},{1,1,0}},
+{{-2,2},{0,0,-1},{-1,1,0}},
+};
+
+class CMandelPos {
+  Vector3 pos;
+  Vector3 up;
+  float size;
+  int zoomOut; // if we're zooming out a lot, this is the counter
+
+  int mandel(float cr, float ci) {
+    float Xr = 0;
+    float Xi = 0;
+    float Xrr = 0;
+    float Xii = 0;  
+    int iterations = 0;
+    while ((Xrr+Xii)<4) {
+      Xi = 2*Xr*Xi+ci;
+      Xr = Xrr-Xii+cr;    
+      Xrr = Xr*Xr;
+      Xii = Xi*Xi;
+      iterations++;
+      if (iterations==64) return -1;
+    }
+    return iterations;
+  }
+  
+  bool isInteresting(float cr, float ci) {
+    int i = mandel(cr,ci);
+    return (i>8);
+  }
+
+  void update() {    
+    float s = rand()*PI*2;
+    up = Vector3(sin(s), cos(s), 0);
+    pos.x = rand()*4 - 2;
+    pos.y = rand()*4 - 2;
+    while (!isInteresting(pos.x,pos.y)) {
+      pos.x = rand()*4 - 2;
+      pos.y = rand()*4 - 2;
+    }
+    size = 1;
+    zoomOut = 0;
+  }
+  
+  void update(CMandelPos *p) {    
+    float s = rand()*PI/2;
+    up = Vector3(sin(s), cos(s), 0);
+    size = p->size * 0.5;
+    zoomOut = p->zoomOut - 1;
+    if (zoomOut<=0) {
+      zoomOut=0;
+      int mostInteresting = -1;
+      int leastInteresting = 128;
+      for (int i=0;i<100;i++) {
+        Vector3 a;
+        a.x = p->pos.x + (rand()*3 - 1.5) * size;
+        a.y = p->pos.y + (rand()*3 - 1.5) * size;
+        int m = mandel(a.x, a.y);
+        if (m>=0 && m < leastInteresting)
+          leastInteresting = m;
+        if (m > mostInteresting) {
+          mostInteresting = m;
+          pos = a;
+        }
+      }
+      
+      if ((leastInteresting > 25) || ((mostInteresting-leastInteresting)<3)) 
+        zoomOut = 4;
+    }
+      
+    if (zoomOut) {  
+      size = size*8;
+      if (size > 1) {
+        size = 1;
+        zoomOut = 0;
+      }
+      pos.x = p->pos.x + (rand()*2 - 1) * size;
+      pos.y = p->pos.y + (rand()*2 - 1) * size;        
+    }
+  }  
+  
+  void interpolate(CMandelPos *pa, CMandelPos *pb, CMandelPos *pc, CMandelPos *pd, float p) {
+    pa->pos.z = pa->size;
+    pb->pos.z = pb->size;
+    pc->pos.z = pc->size;
+    pd->pos.z = pd->size;
+    pos = vInterp(pa->pos, pb->pos, pc->pos, pd->pos, p);
+    size = pos.z;
+    
+    up = vNorm(vInterp(pa->up, pb->up, pc->up, pd->up, p));
+  }
+};
+
+CSquare square;
+CVertexBuffer vbMandel;
+int shaderTex, shaderMandel;
+int tex;
+CMandelPos pa,pb,pc,pd;
+float pos;
+
+CSoundTrip trip;
+float textureRepeat;
+
+bool renderInLowRes;
+
+export void init() {
+  int i,j;
+
+  square.create();
+  vbMandel.createFrom(&VB_MANDEL, sizeof(VB_MANDEL));
+
+  shaderMandel = shaderLoad("vSimple.glsl", "fMandelbrot.glsl");
+  shaderTex = shaderLoad("vSimple.glsl", "fTexture.glsl");
+  tex = texLoad("xml://Image");
+  textureRepeat = xmlFloat("Repeat", 1);
+  
+  pa.update();
+  pb.update();
+  pc.update();
+  pd.update();
+  pos = 0;
+  trip.create();
+  
+  renderInLowRes = true;
+#ifdef PRO
+  renderInLowRes = false;
+#endif  
+#ifdef PROBUDGET
+  renderInLowRes = true;
+#endif
+}
+
+export void kill() {
+  vbMandel.destroy();
+  square.destroy();
+  texDestroy(tex);
+  shaderDestroy(shaderTex);
+  shaderDestroy(shaderMandel);
+  trip.destroy();
+}
+
+export void step() {
+  trip.step();
+  pos = soundSyncInc(pos*2)/2;
+  while (pos>1) {
+    pa = pb;
+    pb = pc; 
+    pc = pd;
+    pd.update(&pc);
+    pos -= 1;
+  }
+  // get current pos
+  CMandelPos p;
+  p.interpolate(&pa, &pb, &pc, &pd, pos);
+  // deal with sudden sound, but don't mess arounf if we were zooming out
+  if (trip.trip && !pc.zoomOut) { 
+    pa = pb;
+    pb = p; 
+    pc.update(&pb);
+    pd.update(&pc);
+    pos = 0;
+  } 
+  
+  // re-orient what we draw...
+  Vector3 side = vCross(Vector3(0,0,1), p.up);
+  
+  float aspect = visGetFloat(VIS_ASPECT);
+  T2N3V3 *v = vbMandel.lockT2N3V3(4);
+  for (int i=0;i<4;i++) {
+    int tx = (i==0 || i==3) ? -1 : 1;
+    int ty = (i<2) ? -1 : 1;
+    Vector3 t = vAdd(vAdd(p.pos, vMul(side, tx*p.size*aspect)), vMul(p.up, ty*p.size));
+    v[i].tex = Vector2(t.x,t.y);
+  }
+  vbMandel.unlock();
+}
+
+export void render() {
+ Matrix identity;
+ matIdentity(&identity);
+ setOrtho(-1,1,1,-1);
+ setMatrix(MAT_MODEL, &identity);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ glSetInt(GL_DEPTH_MASK, 0);
+ 
+ glBlendFunc(GL_ONE, GL_ZERO);
+ 
+ if (renderInLowRes) {
+   texRenderBegin(-2,-2);
+ }
+ 
+   // render fractal
+   shaderBind(shaderMandel);
+   texBind(0, tex);
+   shaderUniform1("repeat", textureRepeat); 
+   vbMandel.render(VB_QUADS);
+   
+ if (renderInLowRes) {   
+   int loRes = texRenderEnd();
+   
+   shaderBind(shaderTex);
+   texBind(0, loRes);
+   square.render();
+   texBind(0, 0);
+   texRenderFinished(loRes);
+ }
+
+ glSetInt(GL_DEPTH_TEST, 1);
+ glSetInt(GL_DEPTH_MASK, 1);
+
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ 
+}

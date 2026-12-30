@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Flat">
+    <Filename>bin/overlay_flat.pur3s</Filename>
+    <Data>
+      <Name>Flat</Name>
+      <SceneId>overlay_flat</SceneId>
+      <SchemeId>__TEXTURETEMPLATE</SchemeId>
+      <Texture>morphyreBg.png</Texture>
+      <Type>overlay</Type>
+      <Mode>0</Mode>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>
+  <Scene id="Flat Additive">
+    <Filename>bin/overlay_flat.pur3s</Filename>
+    <Data>
+      <Name>Flat Additive</Name>
+      <SceneId>overlay_flat_add</SceneId>
+      <SchemeId>__TEXTURETEMPLATE</SchemeId>
+      <Texture>morphyreBg.png</Texture>
+      <Type>overlay</Type>
+      <Mode>1</Mode>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>   
+  <Scene id="Flat Colourmask">
+    <Filename>bin/overlay_flat.pur3s</Filename>
+    <Data>
+      <Name>Flat Colourmask</Name>
+      <SceneId>overlay_flat_colormask</SceneId>
+      <SchemeId>__TEXTURETEMPLATE</SchemeId>
+      <Texture>morphyreBg.png</Texture>
+      <Type>overlay</Type>
+      <Mode>2</Mode>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>    
+ <Scene id="Flat Blend">
+    <Filename>bin/overlay_flat.pur3s</Filename>
+    <Data>
+      <Name>Flat Blend</Name>
+      <SceneId>overlay_flat_blend</SceneId>
+      <SchemeId>__TEXTURETEMPLATE</SchemeId>
+      <Texture>morphyreBg.png</Texture>
+      <Type>overlay</Type>
+      <Mode>3</Mode>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>                     
+</SceneList>

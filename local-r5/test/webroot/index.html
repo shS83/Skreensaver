@@ -1,0 +1,106 @@
+<html>
+<head>
+<link rel="stylesheet" type="text/css" href="common.css" />
+<link href="/favicon.ico" type="image/x-icon" rel="icon" />
+<link href="/favicon.ico" type="image/x-icon" rel="shortcut icon" />
+
+<title>Morphyre Control</title>
+</head>
+<body>
+
+<script type="text/javascript" src="common.js"></script> 
+<div id="header">
+	Morphyre Web Interface
+</div>
+<div id="contentDefault">
+	JavaScript isn't working on your web browser...
+</div>
+<div id="contentCurrentNext">
+	<div class="sceneImageContainer">
+		<img id="imgCurrent" src="img/random.png" alt="Current Scene" onclick="changeToNextScene()"/><br/>
+		Current<br/>&nbsp;
+	</div>
+	<div class="sceneImageContainer">
+		<img id="imgNext" src="img/random.png" alt="Next Scene" onclick="getNewNextScene()"/><br/>
+		Next<br/>
+		<a onclick="chooseNewScene()">Choose</a>
+	</div>
+</div>
+<div id="contentChooseScene">
+	Please choose a scene type:<br/>
+	<div id="sceneList"></div>
+</div>
+<div id="contentChooseScheme">
+	Please choose a colour scheme:<br/>
+	<div id="schemeList"></div>
+</div>
+
+<script type="text/javascript">
+  var THUMB_IMG_STR = "width=\"128\" height=\"128\"";
+
+  function setCurrentSceneImage(id) {
+    document.getElementById("imgCurrent").src = "thumbnails/"+id+".png";
+    document.getElementById("imgCurrent").alt = "Current Scene : "+id;
+  }
+  function setNextSceneImage(id) {
+    document.getElementById("imgNext").src = "thumbnails/"+id+".png";
+    document.getElementById("imgNext").alt = "Next Scene : "+id;
+  }
+  function changeToNextScene() {
+    sceneCurrent = sceneNext;
+    sendCommand("changeScene(\""+sceneCurrent+"\", getNewFade())");
+    sceneNext = getNewScene();
+    setCurrentSceneImage(sceneCurrent);
+    setNextSceneImage(sceneNext);
+  }
+  function getNewNextScene() {
+    sceneNext = getNewScene();
+    setNextSceneImage(sceneNext);
+  }
+  function setShowing(view) {
+    document.getElementById("contentDefault").style.display = "none";
+    document.getElementById("contentCurrentNext").style.display = (view=="current")?"block":"none";
+    document.getElementById("contentChooseScene").style.display = (view=="scene")?"block":"none";
+    document.getElementById("contentChooseScheme").style.display = (view=="scheme")?"block":"none";
+  }
+  function chooseNewScene() {
+    // fill with list of scenes...
+    var sceneList = "<img class=\"sceneThumbnail\" src=\"img/back.png\" onclick=\"setShowing('current')\" "+THUMB_IMG_STR+">";
+    for (idx in sceneIds) {
+      var sceneId = sceneIds[idx];
+      sceneList += "<img class=\"sceneThumbnail\" src=\"thumbnails/"+sceneId+".png\" alt=\""+sceneId+"\" onclick=\"chooseNewScheme('"+sceneId+"')\" "+THUMB_IMG_STR+"/>";
+    }
+    document.getElementById("sceneList").innerHTML = sceneList;
+    setShowing("scene");
+  }
+  function chooseNewScheme(sceneId) {
+    // fill with list of scenes...
+    var scenes = getSchemesForScene(sceneId);
+    if (scenes.length==1) {
+      newSceneSelected(scenes[0].id)
+      return;
+    }
+    var sceneList = "<img class=\"sceneThumbnail\" src=\"img/back.png\" onclick=\"setShowing('current')\" "+THUMB_IMG_STR+">";    
+    for (idx in scenes) {
+      var scene = scenes[idx];
+      sceneList += "<img class=\"schemeThumbnail\" src=\"thumbnails/"+scene.id+".png\" alt=\""+scene.id+"\"/ onclick=\"newSceneSelected('"+scene.id+"')\" "+THUMB_IMG_STR+">";
+    }
+    document.getElementById("schemeList").innerHTML = sceneList;
+    setShowing("scheme");
+  }
+  function newSceneSelected(id) {
+    sceneNext = id;
+    setNextSceneImage(sceneNext);
+    setShowing("current");
+  }
+  
+
+  // init...
+  setShowing("current");
+  var sceneCurrent = "<%= renderSceneAt(0) %>"; // hacky way to get the currently rendering scene...
+  var sceneNext = getNewScene();
+  setCurrentSceneImage(sceneCurrent);
+  setNextSceneImage(sceneNext);
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+#include "mathutils.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+#include "VertexBuffer.pur3h"
+#include "Flooring.pur3h"
+
+CBackground background;
+CRandomRenderSolid solidRender;
+
+CJumpCamera camera;
+CVertexBuffer logo;
+float logoHeight; // distance of logo from the surface
+CFlooring flooring;
+
+export void init() {
+  background.create();
+  solidRender.create();
+
+  flooring.create(8,3,0.75);
+
+  int filename[256];
+  xmlString(&filename, 256, "Model", "");
+  /*<Option id="Model" area="fg" type="model" name="Model" />*/
+  if (filename[0]) {
+    logo.createFromFile(&filename);
+  } else {
+    int r = randint(0,1);
+    if (r==0)
+      logo.createFromFile("yourlogo.t2n3v3");
+    if (r==1)
+      logo.createFromFile("morphyre.t2n3v3");
+  }
+
+  camera.create(
+              Vector3(-4,0.5,3), Vector3(4,3,6), // eye
+              Vector3(-2, 0.5, -0.2), Vector3(2, 1, 0.2),
+              Vector3(0,1,0))
+  camera.upRotation = 0.5;
+  //camera.beats_per_step = 2;
+
+  CCuboid logoSize = logo.getExtents();
+  logoHeight = 0.1-logoSize.min.y;
+}
+
+export void kill() {
+    logo.destroy();
+    camera.destroy();
+    flooring.destroy();
+
+    background.destroy();
+    solidRender.destroy();
+}
+
+export void step() {
+  camera.step();
+  background.step();
+}
+
+void renderLogo() {
+}
+
+export void render() {
+    int i,j;
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 1, 100);
+    setMatrix(MAT_MODEL, &camera.matrix);
+    Matrix mat, matReflect;
+    matScale(&mat, &camera.matrix, 1, -1, 1);
+    matTranslate(&matReflect, &mat, 0, logoHeight, 0);
+    matTranslate(&mat, &camera.matrix, 0, logoHeight, 0);
+
+
+
+    if (background.maskStart()) {
+      setMatrix(MAT_MODEL, &mat);
+      logo.renderDefault();
+      background.maskEnd();
+    }
+
+    background.mainStart();
+
+    // draw reflection
+    solidRender.renderStart(background.getBackgroundTexture());
+    setMatrix(MAT_MODEL, &matReflect);
+    logo.renderDefault();
+    solidRender.renderEnd();
+
+    // draw floor    
+    setMatrix(MAT_MODEL, camera.matrix);
+    flooring.render(Vector3(0,0,0));
+
+    // draw real
+    solidRender.renderStart(background.getBackgroundTexture());
+    setMatrix(MAT_MODEL, &mat);
+    logo.renderDefault();
+    solidRender.renderEnd();
+    
+    background.mainEnd();
+}

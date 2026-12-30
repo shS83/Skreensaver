@@ -1,0 +1,102 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+const int DIV_X = 8;
+const int DIV_Y = 8;
+
+float time;
+CVertexBuffer vbSquare;
+int shader;
+Vector3 rotateAxis;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shader = shaderLoad("vSimple.glsl", "fTexColorNoAlpha.glsl");
+
+  rotateAxis = Vector3(0,0,0);
+  while (vMag(rotateAxis)<0.5) {
+      rotateAxis = vRandom();
+      rotateAxis.z = 0;
+  }
+
+  time = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shader);
+}
+
+export void step() {
+ float timepass = visGetFloat(VIS_TIME_DIFF)*0.5;
+ if (timepass<0) timepass = 0;
+ time += timepass;
+ if (time>=1) time=1;
+}
+
+export void render() {
+ int i,j;
+ 
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+ visRenderChildToTexture(1, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneBTex = visGetRenderedTexture();
+ float alpha = (1-cos(time * PI)) * 0.5;
+
+ shaderBind(shader);
+
+ // render actual visible stuff
+ glClear(0,0,0,1,GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+
+ Matrix identity;
+ matIdentity(&identity);
+ setMatrix(MAT_MODEL, &identity);
+
+ // render the new scene first
+ glBlendFunc(GL_ONE, GL_ZERO);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ texBind(0, sceneBTex);
+ vbSquare.render(VB_QUADS);
+
+ // then the new scene over it...
+ texBind(0, sceneATex);
+ int x,y;
+ Matrix mTrans, mScale, mRotate;
+ matTranslate(&mTrans, &identity, -1, -1, 0);
+ matScale(&mScale, &mTrans, 1.0 / DIV_X, 1.0 / DIV_Y, 0);
+ Matrix tTrans, tScale; // fiddle with texture matrix to allow us to shrink it all down
+ matScale(&tScale, &identity, 1.0 / DIV_X, 1.0 / DIV_Y, 1);
+
+ // draw the individual squares that flip
+ setOrtho(-1,1,-1,1);
+ for (y=0;y<DIV_Y;y++)
+     for (x=0;x<DIV_X;x++) {
+        float ang = clip(((x+y-(DIV_X+DIV_Y))/(float)(DIV_X+DIV_Y)) + time*1.5, 0, 1);
+        if (ang < 0.5) {
+            matTranslate(&mTrans, &mScale, (x*2)+1, (y*2)+1, 0);
+            matRotate(&mRotate, &mTrans, ang*PI, rotateAxis.x, rotateAxis.y, rotateAxis.z);
+            matTranslate(&tTrans, &tScale, x, y, 0);
+            setMatrix(MAT_TEXTURE, &tTrans);
+            setMatrix(MAT_MODEL, &mRotate);
+
+            vbSquare.render(VB_QUADS);
+        }
+     }
+ // reset stuff
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_TEXTURE, &identity);
+ setMatrix(MAT_MODEL, &identity);
+
+ // we're done with these two textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

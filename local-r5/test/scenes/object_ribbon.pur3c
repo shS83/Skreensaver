@@ -1,0 +1,205 @@
+#include "mathutils.pur3h"
+#include "Background.pur3h"
+#include "Tunnel.pur3h"
+#include "OrientedMorph.pur3h"
+#include "RandomShape.pur3h"
+#include "RandomRenderSolid.pur3h"
+
+const int TUNNEL_SECTIONS = 8;
+const int SECTION_LENGTH = 8;
+/* Shapes across width */
+int SHAPE_COUNTX;
+/* Shapes down tunnel length */
+int SHAPE_COUNTY;
+
+/* We need more tunnel sections (for smooth tunnel movement) than we
+ * need buffers/shapes */
+int VBUFFERS;
+
+float movAmount;
+int movSection;
+
+CRandomShape shape;
+CVertexBuffer *buffers;
+int bufferIdx;
+
+CTunnel tunnel;
+CBackground background;
+COrientedMorph morph;
+CRandomRenderSolid solidRender;
+
+void calculateSection(CVertexBuffer *buffer)
+{
+  buffer->clear();
+
+  //for (y=0;y<SHAPE_COUNTY;y++) {
+    //float p = (y / (float)SHAPE_COUNTY) + TUNNEL_SECTIONS - 4;
+  float p = (movSection / (float)SHAPE_COUNTY) + TUNNEL_SECTIONS - 4;
+  float size = getSizeMultiplier();
+
+
+    Matrix m, mt;
+    m = tunnel.getMatrix(p);
+    matScale(&mt, &m, 0.5, 0.5, 0.5);
+
+    for (int x=0;x<SHAPE_COUNTX;x++) {
+      Matrix ms;
+      morph.current.data[x].setMatrix(&ms, &mt, size);
+
+      buffer->append(&shape.buffer, &ms);
+    }
+
+}
+
+export void init() {
+    background.create();
+    solidRender.create();
+
+    shape.create();  
+    int objects = getTrisPerFrame() / shape.buffer.used;
+    if (objects>getObjectsPerFrame()/2) objects = getObjectsPerFrame()/2;
+    objects /= TUNNEL_SECTIONS; // we have many sections
+    objects = randintsqr(64, objects);
+    int dimension = sqrt(objects/2);
+    SHAPE_COUNTX=1;
+    SHAPE_COUNTY=1;
+    while (SHAPE_COUNTX*SHAPE_COUNTY < objects) {
+      SHAPE_COUNTX++;
+      if (SHAPE_COUNTX*SHAPE_COUNTY < objects) SHAPE_COUNTY++;
+    }
+
+    int t;
+    t = xmlInt("TunnelX", 0); if (t>0) { if (t<4) t=4; SHAPE_COUNTX = t; }
+    /*<Option id="TunnelX" area="fg" type="int" min="0" max="40" default="0" name="Ribbon X" zeroMeansRandom="1" />*/
+    t = xmlInt("TunnelY", 0); if (t>0) { if (t<4) t=4; SHAPE_COUNTY = t; }
+    /*<Option id="TunnelY" area="fg" type="int" min="0" max="40" default="0" name="Ribbon Y" zeroMeansRandom="1" />*/
+
+
+    float s = (rand()+0.5)*10.0/sqrt(SHAPE_COUNTX*SHAPE_COUNTX+SHAPE_COUNTY*SHAPE_COUNTY);
+    shape.buffer.scale(s,s,s);
+
+
+   VBUFFERS = SHAPE_COUNTY * (TUNNEL_SECTIONS-4);
+   tunnel.create(TUNNEL_SECTIONS, SECTION_LENGTH);
+   morph.create(SHAPE_COUNTX, 4);
+   morph.radial_interp = true;
+   /* fill morph */
+   for (int i=0;i<SHAPE_COUNTX;i++)
+     {
+       float fi = i * PI * 2.0 / SHAPE_COUNTX;
+       morph.presets[0].data[i].pos = Vector3(i - (SHAPE_COUNTX/2.0), -4, 0);
+       morph.presets[0].data[i].dir = Vector3(0, 1, 0);
+       morph.presets[0].data[i].up = Vector3(0, 0, 1);
+       /* col?! */
+       morph.presets[1].data[i].pos = Vector3(8*cos(fi), 8*sin(fi), 0);
+       morph.presets[1].data[i].dir = Vector3(cos(fi), sin(fi), 0);
+       morph.presets[1].data[i].up  = Vector3(0, 0, 1);
+
+       morph.presets[2].data[i].pos = Vector3(8*cos(fi*0.5), -8*sin(fi*0.5), 0);
+       morph.presets[2].data[i].dir = Vector3(cos(fi*0.5), sin(fi*0.5), 0);
+       morph.presets[2].data[i].up  = Vector3(0, 0, 1);
+
+       float q = (i % 4) * PI / 2;
+       morph.presets[3].data[i].pos = Vector3(8*cos(q), -8*sin(q), 0);
+       morph.presets[3].data[i].dir = vNorm(morph.presets[3].data[i].pos);
+       morph.presets[3].data[i].up  = Vector3(0, 0, 1);
+     }
+   /* ------------- */
+
+   buffers = new CVertexBuffer[VBUFFERS];
+   for (int i=0;i<VBUFFERS;i++)
+       buffers[i].create(shape.buffer.type, 0);
+
+   movAmount = TUNNEL_SECTIONS;
+   movSection = 0; // so we recalculate all our sections
+   bufferIdx = 0;
+}
+
+export void kill() {
+  tunnel.destroy();
+  shape.destroy();
+  morph.destroy();
+  for (int i=0;i<VBUFFERS;i++)
+    buffers[i].destroy();
+  delete buffers;
+  solidRender.destroy();
+  background.destroy();
+}
+
+export void step() {
+//  print("FPS:",1/visGetFloat(VIS_TIME_DIFF));
+//  print("MyCOunter:",MyCounter);
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  movAmount = soundSync((movAmount+movSection)/SHAPE_COUNTY)*SHAPE_COUNTY - movSection;
+  if (movAmount<0) movAmount=0;
+  morph.step(timePass*0.25);
+
+  while (movAmount >= 1) {
+     movAmount -= 1;
+     movSection ++;
+     bufferIdx = (bufferIdx + 1) % VBUFFERS;
+
+     while (movSection >= SHAPE_COUNTY) {
+        movSection -= SHAPE_COUNTY;
+        tunnel.nextSection();
+      }
+
+     calculateSection(&buffers[bufferIdx]);
+  }
+
+  background.step();
+}
+
+void renderMain() {
+  /* Don't render every part of the tunnel, as there are loads of
+   * shapes behind us we don't care about */
+  for (int sec=0;sec<VBUFFERS;sec++) {
+    /* Work from the distance backwards... */
+    int offs = bufferIdx - sec;
+    if (offs<0) offs += VBUFFERS;
+
+    /* Smoothly fade the first 2 shapes in */
+    int col = 0xFFFFFFFF;
+    if (sec == 0)
+      col = rgba(1,1,1,movAmount*0.5);
+    if (sec == 1)
+      col = rgba(1,1,1,0.5 + movAmount*0.5);
+
+    glSetInt(GL_COLOR, col);
+    buffers[offs].renderDefault();
+  }
+}
+
+export void render() {
+  Matrix mold,ma,mb,mc;
+  int latest_section;
+  float amt;
+
+
+
+  getMatrix(MAT_MODEL, &mold);
+
+  amt = (movAmount + movSection) / SHAPE_COUNTY;
+
+  Vector3 cEye = tunnel.getPos(amt);
+  Vector3 cObj = tunnel.getPos(amt+1);
+  Vector3 cUp = tunnel.getUp(amt);
+
+  matIdentity(&mb);
+  matLookAt(&ma, &mb, &cEye, &cObj, &cUp);
+
+  setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 40);
+  setMatrix(MAT_MODEL, &ma);
+
+  if (background.maskStart()) {
+    renderMain();
+    background.maskEnd();
+  }
+
+  background.mainStart();
+  solidRender.renderStart(background.getBackgroundTexture());
+  renderMain();
+  solidRender.renderEnd();
+  background.mainEnd();
+}
+

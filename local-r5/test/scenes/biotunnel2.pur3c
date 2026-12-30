@@ -1,0 +1,100 @@
+#include "Background.pur3h"
+#include "mathutils.pur3h"
+#include "BioTunnel.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+const int SECTION_TRAILS = 3;
+const int SECTION_MESH = 32;
+const int SECTIONS = 7;
+
+float pos;
+
+CBioTunnel biotunnel;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+export void init() {
+    pos = 0;
+    background.create();
+    solidRender.create();
+    biotunnel.create(SECTIONS, SECTION_MESH, SECTION_TRAILS);
+
+    camera.create(Vector3(-0.2,-0.2,-1), Vector3(0.2,0.2,0),
+                  Vector3(-3,-3,-5), Vector3(3,3,-5),
+                  Vector3(0,1,0));
+}
+
+export void kill() {
+    biotunnel.destroy();
+    background.destroy();
+    solidRender.destroy();
+    camera.destroy();
+}
+
+void renderSections(Matrix ma) {
+  for (int i=SECTIONS-1;i>=0;i--) {
+    Matrix matTunnel;
+    matTranslate(&matTunnel, &ma, 0, 0, (i-3)*biotunnel.sectionSpacing);
+    setMatrix(MAT_MODEL, &matTunnel);
+    CBioSection *sec = biotunnel.getSection(i);
+    sec->render(((SECTIONS-1)-i)+pos, SECTIONS-1);
+  }
+}
+
+export void step() {
+
+  float speed = 0.5;
+  pos = soundSyncInc(pos/speed)*speed;
+  while (pos>=1) {
+      biotunnel.nextSection();
+      pos--;
+  }
+
+  // create the buffers we need
+  biotunnel.updateSubSections(pos);
+
+  background.step();
+  camera.step();
+}
+
+export void render() {
+    Vector3 eyePos = biotunnel.getTrailPos(0, pos);
+    Vector3 lookPos = biotunnel.getTrailPos(0, pos+0.5);
+    Vector3 cameraUp = biotunnel.getTrailUp(0, pos);
+
+    eyePos.z = pos*biotunnel.sectionSpacing;
+    lookPos.z = pos*biotunnel.sectionSpacing + (biotunnel.sectionSpacing*2);
+
+    Matrix ma,mb,mc,mIdentity;
+    matIdentity(&mIdentity);
+    matScale(&mb, &mIdentity, 7,7,7); /* Tone down the setero effect */
+    matLookAt(&mc, &mb, &eyePos, &lookPos, &cameraUp);
+    matMul(&ma, &camera.matrix, &mc);
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 1000);
+    setMatrix(MAT_MODEL, &ma);
+    // do the background
+    if (background.feedbackStart((biotunnel.trailCount-1)*SECTIONS*5)) {
+      for (int i=1;i<biotunnel.trailCount;i++)
+        for (int p=(SECTIONS-2)*5;p>=0;p--) {
+          float a = clip((((SECTIONS-3)*5)-p)*0.2 + pos, 0, 1);
+          if (a>0)
+            background.feedbackPoint(biotunnel.getTrailPos(i,p * 0.2), a*3);
+        }
+      background.feedbackEnd();
+    }
+
+    if (background.maskStart()) {
+      renderSections(ma);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    renderSections(ma);
+    solidRender.renderEnd();
+    background.mainEnd();
+
+}

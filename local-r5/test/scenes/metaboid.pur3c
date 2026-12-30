@@ -1,0 +1,364 @@
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "mathutils.pur3h"
+#include "VertexBuffer.pur3h"
+#include "Tunnel.pur3h"
+#include "Boids.pur3h"
+#include "JumpCamera.pur3h"
+#include "Metaball.pur3h"
+#include "Flooring.pur3h"
+
+const int MESH = 32;
+const int ELMESHX = 12;
+const int ELMESHY = 24;
+const int ELMESHZ = 12;
+
+const int ELEMENTS = 64;
+const int SKETCH_BOIDS = 32;
+const float BOID_DISTANCE = 3;
+const float BOID_HEIGHT = 8;
+const float BOID_MIN_HEIGHT = 2;
+
+const float MIN_CAM_HEIGHT = 2;
+const float MAX_CAM_HEIGHT = 12;
+const float CAMERA_AVOID_DIST = 6; // how far do we move away from the camera
+const float ELEMENT_DIST = 80; // max dist of displayed elements
+const float ELEMENT_SPAWN_AREA = 60; // how spread out are elements
+const float ELEMENT_FADE_DIST = 20; // distance over which elements fade in
+
+
+class CElement {
+  Vector3 pos;
+  float height;
+  float radius;
+  Colour4 colour;
+  CVertexBuffer buffer;
+
+  void create() {
+    buffer.create(VB_N3_V3, 0);
+  }
+  void destroy() {
+    buffer.destroy();
+  }
+
+};
+
+CBackground background;
+CRandomRenderSolid solidRender;
+
+CElement[ELEMENTS] elements;
+CVolume elementVolume; // used for creating element geometry
+
+float amt;
+
+CTunnel camera_tunnel;
+CJumpCamera camera;
+CBoids boids;
+
+Vector3 volCentre;
+float volScale;
+CVolume vol;
+CMetaBallLookup metaLookup;
+
+CFlooring flooring;
+bool isColoured;
+int boidColour;
+
+void randomElementType(CElement *element) {
+  element->radius = randint(4, 12);
+  element->height = randint(4, 12);
+  /*int c = randint(0,2);
+  if (c==0) element->colour = Colour4(1,0,0,1);
+  if (c==1) element->colour = Colour4(0,1,0,1);
+  if (c==2) element->colour = Colour4(0,0,1,1);*/
+
+  element->colour = toColour4(HSBtoRGB(rand(),1,1));
+}
+
+float sqr(float x) { return x*x; }
+const float BORDER_STRENGTH=-10;
+/* new element - splatter them over an area */
+void newElement(CElement *element) {
+  float range = (rand() * ELEMENT_DIST) / camera_tunnel.sectionSpacing;
+  Vector3 p = camera_tunnel.getPos(range);
+  Vector3 d = camera_tunnel.getDir(range);
+  Vector3 side = vNorm(vCross(d, Vector3(0,1,0)));
+  float r = 0;
+  while (abs(r) < CAMERA_AVOID_DIST) {
+    r = (rand()-0.5) * ELEMENT_DIST;
+  }
+  element->pos = vAdd(p, vMul(side, r));
+  element->pos.y = 0;
+  randomElementType(element);
+
+  float rx,ry,rz,rox,roy,roz,ro;
+  ro = 1.5 + rand()*0.5;
+  rx = 0.4+rand()*1.6;
+  ry = 0.2+rand()*0.8;
+  rz = 0.4+rand()*1.6;
+  rox = 2*PI*rand();
+  roy = 2*PI*rand();
+  roz = 2*PI*rand();
+  // precalculate
+  float sx[ELMESHX];
+  for (int x=0;x<ELMESHX;x++) {    
+    float d = BORDER_STRENGTH*sqr((x/(ELMESHX*0.5))-1);
+    sx[x] = d + sin(rox+x*rx);
+  }
+  float sy[ELMESHY];
+  for (int y=0;y<ELMESHY;y++) { // vertical
+      float d = 0;
+      if (y > ELMESHY*0.5)
+        d = BORDER_STRENGTH*sqr((y/(ELMESHY*0.5))-1); // upper
+      else
+        d = 0.1*BORDER_STRENGTH*sqr((y/(ELMESHY*0.5))-1); // lower
+      sy[y] = d + sin(roy+y*ry);
+  }
+  // do actual mesh
+  int *v = elementVolume.vol.volume;
+  for (int z=0;z<ELMESHZ;z++) {
+    float d = BORDER_STRENGTH*sqr((z/(ELMESHZ*0.5))-1);
+    float sz =  d + sin(roz+z*rz) + ro;
+    for (int y=0;y<ELMESHY;y++) {
+      float d = sz + sy[y];
+      for (int x=0;x<ELMESHX;x++) {
+        *(v++) = (sx[x]+d)*10000;
+      }
+    }
+  }
+  element->buffer.mesh(&elementVolume.vol);
+  element->buffer.translate(vMul(elementVolume.getCentre(),-1));
+  element->buffer.scale(2.0/ELMESHX,2.0/ELMESHY,-2.0/ELMESHZ);
+}
+
+/* Update element - add them far enough away that they won't be seen */
+void updateElement(CElement *element) {
+  float range = (ELEMENT_DIST + rand()*ELEMENT_SPAWN_AREA) / camera_tunnel.sectionSpacing;
+  Vector3 p = camera_tunnel.getPos(amt + 1 + range);
+  Vector3 d = camera_tunnel.getDir(amt + 1 + range);
+  Vector3 side = vNorm(vCross(d, Vector3(0,1,0)));
+  float r = 0;
+  while (abs(r) < CAMERA_AVOID_DIST) {
+    r = (rand()-0.5) * ELEMENT_DIST;
+  }
+  element->pos = vAdd(p, vMul(side, r));
+  element->pos.y = 0;
+  randomElementType(element);
+}
+
+/* Move the camera - but close to the ground */
+void nextCameraTunnelSection() {
+  CTunnelSection *previous = camera_tunnel.getSection(-1);
+  Vector3 pos = vAdd(vMul(previous->dir, camera_tunnel.sectionSpacing), previous->pos);
+  Vector3 up = {0, 1, 0};
+  Vector3 side = vNorm(vCross(previous->dir, up));
+  pos = vAdd(pos, vMul(side, (rand()-0.5)*32));
+
+  float cam_mid = (MIN_CAM_HEIGHT + MAX_CAM_HEIGHT) / 2;
+  pos.y += ((rand()-0.5)*4) + (cam_mid - pos.y)*0.2;
+  if (pos.y < MIN_CAM_HEIGHT) pos.y = MIN_CAM_HEIGHT;
+  if (pos.y > MAX_CAM_HEIGHT) pos.y = MAX_CAM_HEIGHT;
+
+  camera_tunnel.nextSectionAt(pos);
+  /* try and force the camera to have up in the correct location! */
+  CTunnelSection *current = camera_tunnel.getSection(-1);
+  current->up = vNorm(vAdd(current->up, vMul(up, 0.5)));
+  current->side = vNorm(vCross(current->dir, current->up));
+}
+
+export void init() {
+    background.create();
+    solidRender.create();
+    flooring.create(96, 8, 0.75);
+ 
+    isColoured = xmlInt("Coloured", 1);
+    /*<Option id="Coloured" area="fg" type="bool" default="1" name="Coloured"/>*/
+    boidColour = xmlInt("BoidColour", 0xFFFFFFFF);
+    /*<Option id="BoidColour" area="bg" type="colour" default="0xFFFFFFFF" name="Boid Colour"/>*/
+
+    int i;
+
+    vol.create(MESH,MESH/2,MESH);
+    metaLookup.create(3);
+    elementVolume.create(ELMESHX,ELMESHY,ELMESHZ);
+
+    camera_tunnel.create(12, /* spacing */20);
+    for (i=0;i<=camera_tunnel.sectionCount+3;i++)
+      nextCameraTunnelSection();
+
+    camera.create(Vector3(-5,0,-2), Vector3(5,5,2),
+                  Vector3(-2,0,-10), Vector3(2,2,-10),
+                  Vector3(0,1,0));
+    camera.upRotation *= 0.5;
+
+    for (i=0;i<ELEMENTS;i++) {
+      elements[i].create();
+      newElement(&elements[i]);
+    }
+
+    Vector3 boidCentre = camera_tunnel.getPos(BOID_DISTANCE);
+    Vector3 boidSpread = Vector3(20,20,20);
+    boids.create(SKETCH_BOIDS, vSub(boidCentre, boidSpread), vAdd(boidCentre, boidSpread));
+
+    amt = 0; /* force calculation of new locations */
+
+}
+
+export void kill() {
+    for (int i=0;i<ELEMENTS;i++) {
+      elements[i].destroy();
+    }
+    boids.destroy();
+    camera_tunnel.destroy();
+    camera.destroy();
+
+    vol.destroy();
+    metaLookup.destroy();
+    elementVolume.destroy();
+
+    background.destroy();
+    solidRender.destroy();
+    flooring.destroy();
+}
+
+export void step() {
+    int i;
+
+    float timePass = visGetFloat(VIS_TIME_DIFF);
+
+    amt = soundSyncInc(amt*4)/4;
+    while (amt >= 1) {
+      nextCameraTunnelSection();
+      amt -= 1;
+    }
+
+    camera.step();
+
+    Vector3 cEye = camera_tunnel.getPos(amt);
+    Vector3 cObj = camera_tunnel.getPos(amt+1);
+    Vector3 cDir = camera_tunnel.getDir(amt+1);
+
+    /* Update any elements too far away to new locations */
+    for (i=0;i<ELEMENTS;i++) {
+      CElement *el = &elements[i];
+      float dist = vMag(vSub(el->pos, cEye));
+      if ((dist > ELEMENT_DIST + ELEMENT_SPAWN_AREA) |
+          (vDot3(vSub(el->pos, cEye), cDir) < 0))
+        updateElement(el);
+    }
+
+    /* update boids */
+    boids.calculate_acceleration();
+    /* attract to camera */
+    Vector3 boid_pos = camera_tunnel.getPos(amt+BOID_DISTANCE);
+    boid_pos.y = BOID_HEIGHT; /* fly low */
+    boids.attract(boid_pos, 50);
+    /* move from trees */
+    for (i=0;i<ELEMENTS;i++) {
+      CElement *el = &elements[i];
+      boids.repulse(vAdd( el->pos, Vector3(0,el->height,0)),
+                          8,
+                          el->radius*1.5);  // min radius from which to repel
+      boids.repulse(vAdd( el->pos, Vector3(0,el->height*0.5,0)),
+                                8,
+                                el->radius);  // min radius from which to repel
+      boids.repulse(vAdd( el->pos, Vector3(0,el->height*0,0)),
+                                8,
+                                el->radius); // min radius from which to repel
+    }
+    for (i=0;i<SKETCH_BOIDS;i++) {
+      boids.boids[i].acc.y *= 0.25; // don't fly up as much
+      boids.boids[i].acc.y -= boids.boids[i].pos.y - BOID_HEIGHT;
+      if (boids.boids[i].pos.y < BOID_MIN_HEIGHT)
+        boids.boids[i].acc.y -= (boids.boids[i].pos.y - BOID_MIN_HEIGHT)*4;
+    }
+    /* move boids */
+    boids.step(timePass);
+
+  // work out where to put the metaboid volume
+  volCentre = Vector3(0,0,0);
+  for (i=0;i<SKETCH_BOIDS;i++) 
+    volCentre = vAdd(volCentre, boids.boids[i].pos);
+  volCentre = vMul(volCentre, 1.0/SKETCH_BOIDS);
+  volScale = 0.5;
+  // calculate out boid volume
+  Vector3 mid = vol.getCentre();
+  vol.clear(-50000);
+  for (i=0;i<SKETCH_BOIDS;i++) {
+     Vector3 pos;
+     pos = vAdd(vMul(vSub(boids.boids[i].pos, volCentre), volScale), mid);
+     vol.lookupBall(&metaLookup, pos, 1);
+  }  
+  vol.calculate();
+
+  background.step();
+}
+
+void render_elements(Matrix *matrix, Vector3 cEye, float yscale, bool coloured) {
+  Matrix ma;
+  matScale(&ma, matrix, 1, yscale, 1);
+  float size = getSizeMultiplier();
+
+  int i;
+  for (i=0;i<ELEMENTS;i++) {
+    CElement *el = &elements[i];
+    Matrix mtrans, mscale;
+    matTranslate(&mtrans, &ma, el->pos.x, el->pos.y + (el->height/2), el->pos.z);
+    matScale(&mscale, &mtrans, size*el->radius/2, size*el->height/2, size*el->radius/2);
+    setMatrix(MAT_MODEL, &mscale);
+
+    float dist = vMag(vSub(el->pos, cEye));
+    float a = 1;
+    if (dist > (ELEMENT_DIST-ELEMENT_FADE_DIST))
+      a = min(1, (ELEMENT_DIST-dist) / ELEMENT_FADE_DIST);
+    if (coloured)
+      glSetInt(GL_COLOR, rgba(el->colour.r, el->colour.g, el->colour.b, a));
+    else
+      glSetInt(GL_COLOR, rgba(1,1,1,a));
+
+    el->buffer.renderDefault();
+  }
+
+  glSetInt(GL_COLOR, boidColour);
+  // render boid volume
+  Matrix mt, ms;
+  Vector3 v = vSub(volCentre, vMul(vol.getCentre(), 1.0/volScale));
+  matTranslate(&mt, &ma, v.x, v.y, v.z);
+  matScale(&ms, &mt, 1.0/volScale, 1.0/volScale, 1.0/volScale);
+  setMatrix(MAT_MODEL, &ms);
+  vol.render(); 
+}
+
+export void render() {
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 140);
+    Vector3 cEye = camera_tunnel.getPos(amt+4);
+    Vector3 cObj = camera_tunnel.getPos(amt+1);
+    Vector3 cUp = camera_tunnel.getUp(amt);
+
+    Matrix ma, mb, mc;
+    matIdentity(&mb);
+    matLookAt(&mc, &mb, &cEye, &cObj, &cUp);
+    matMul(&ma, &camera.matrix, &mc);
+    setMatrix(MAT_MODEL, ma);
+
+    if (background.maskStart()) {
+      render_elements(&ma, cEye, 1, false);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    /* reflected elements */
+    render_elements(&ma, cEye, -1, isColoured);
+    solidRender.renderEnd();
+    /* the flooring */
+    setMatrix(MAT_MODEL, ma);
+    flooring.render(cEye);
+    /* normal elements */
+    solidRender.renderStart(background.getBackgroundTexture());
+    render_elements(&ma, cEye, 1, isColoured);
+    solidRender.renderEnd();
+    background.mainEnd();
+    //glSetInt(GL_DEPTH_TEST, 1);
+
+}

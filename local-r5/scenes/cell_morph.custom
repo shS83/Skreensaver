@@ -1,0 +1,90 @@
+<Customizer sourcefile="cell_morph.pur3c">
+<Enum id="MorphColourScheme" name="Random" value="" />
+<Enum id="MorphColourScheme" name="White" value="1" />
+<Enum id="MorphColourScheme" name="Rainbow" value="2" />
+<Enum id="MorphColourScheme" name="Black and White" value="3" />
+<Enum id="MorphColourScheme" name="Red to Yellow" value="4" />
+<Enum id="MorphColourScheme" name="Blue to Red" value="5" />
+<Enum id="MorphColourScheme" name="Green to Purple" value="6" />
+<Enum id="MorphColourScheme" name="Orange to Green" value="7" />
+<Enum id="BgType" value="BG_NONE"        name="Solid Colour"          />
+<Enum id="BgType" value="BG_SKYBOX"      name="Skybox"                />
+<Enum id="BgType" value="BG_SKYSPHERE"   name="Skysphere"             />
+<Enum id="BgType" value="BG_BASSCUBE"    name="Rotating Skybox"       />
+<Enum id="BgType" value="BG_FLOW"        name="Flowing"               />
+<Enum id="BgType" value="BG_RECURSE"     name="Recursive"             />
+<Enum id="BgType" value="BG_RECURSEWARP" name="Warped Recursive"      />
+<Enum id="BgType" value="BG_ARROWS"      name="Arrows"                />
+<Enum id="BgType" value="BG_OMATIC"      name="Zoom + Rotate"         />
+<Enum id="BgType" value="BG_WARPDRIVE"   name="Warp Drive"            />
+<Enum id="BgType" value="BG_WARPING"     name="Warping Image"         />
+<Enum id="BgType" value="BG_FLAT"        name="Flat Image"            />
+<Enum id="MidType" value="MD_NONE" name="None"       />
+<Enum id="MidType" value="MD_WARP" name="Warp Around"/>
+<Enum id="FgType" value="FG_ENVMAP_SOLID"             name="Solid,Reflect"                             />
+<Enum id="FgType" value="FG_ENVMAP_TRANSPARENT"       name="Transparent,Reflect"                       />
+<Enum id="FgType" value="FG_ENVMAP_BG_SOLID"          name="Reflect Background"                        />
+<Enum id="FgType" value="FG_ENVMAP_BG_COLORMAP"       name="Reflect Background,ColMap"                 />
+<Enum id="FgType" value="FG_TEXTURED_SOLID"           name="Solid,Textured"                            />
+<Enum id="FgType" value="FG_TEXTURED_SOLID_LIT"       name="Solid,Textured,Lit"                        />
+<Enum id="FgType" value="FG_TEXTURED_TRANSPARENT"     name="Transparent,Textured"                      />
+<Enum id="FgType" value="FG_TEXTURED_TRANSPARENT_LIT" name="Transparent,Textured,Lit"                  />
+<Enum id="Layer1Type" value="" name="None" />
+<Enum id="Layer1Type" value="1" name="Texture" />
+<Enum id="Layer1Animate" value="0" name="None" />
+<Enum id="Layer1Animate" value="1" name="Wobble" />
+<Enum id="Layer1Animate" value="2" name="Rotate Anticlockwise" />
+<Enum id="Layer1Animate" value="3" name="Rotate Clockwise" />
+<Enum id="Layer2Type" value="" name="None" />
+<Enum id="Layer2Type" value="1" name="Texture" />
+<Enum id="Layer2Animate" value="0" name="None" />
+<Enum id="Layer2Animate" value="1" name="Wobble" />
+<Enum id="Layer2Animate" value="2" name="Rotate Anticlockwise" />
+<Enum id="Layer2Animate" value="3" name="Rotate Clockwise" />
+<Enum id="Layer3Type" value="" name="None" />
+<Enum id="Layer3Type" value="1" name="Texture" />
+<Enum id="Layer3Animate" value="0" name="None" />
+<Enum id="Layer3Animate" value="1" name="Wobble" />
+<Enum id="Layer3Animate" value="2" name="Rotate Anticlockwise" />
+<Enum id="Layer3Animate" value="3" name="Rotate Clockwise" />
+<Option id="Particle" area="fg" type="texture" name="Particle Texture"/>
+<Option id="MorphColourScheme" area="fg" type="enum" name="Morph Colour Scheme"/>
+<Option id="ArrowCount" area="bg" type="int" min="0" max="50" default="0" name="Arrow Count" if="BgType=='BG_ARROWS'" zeroMeansRandom="1"/>
+<Option id="ArrowAngle" area="bg" type="int" min="0" max="8" default="0" name="Arrow Angle" if="BgType=='BG_ARROWS'" zeroMeansRandom="1"/>
+<Option id="ArrowSpread" area="bg" type="float" min="0" max="1" default="0" name="Arrow Spread" if="BgType=='BG_ARROWS'"/>
+<Option id="ArrowSize" area="bg" type="float" min="0" max="4" default="1" name="Arrow Size" if="BgType=='BG_ARROWS'"/>
+<Option id="ArrowMirror" area="bg" type="bool" default="1" name="Arrow Background Mirror" if="BgType=='BG_ARROWS'"/>
+<Option id="RecurseTileX" area="bg" type="int" min="0" max="20" default="0" name="Recurse Tiles X" if="BgType=='BG_RECURSE'" zeroMeansRandom="1"/>
+<Option id="RecurseTileY" area="bg" type="int" min="0" max="20" default="0" name="Recurse Tiles Y" if="BgType=='BG_RECURSE'" zeroMeansRandom="1"/>
+<Option id="WarpNumber" area="bg" type="int" min="0" max="4" default="0" name="Warp Map Number" if="BgType=='BG_RECURSEWARP'" zeroMeansRandom="1"/>
+<Option id="BgTexture" area="bg" sortorder="1000" type="texture" name="Background Texture" if="BgType=='BG_SKYBOX' || BgType=='BG_SKYSPHERE' || BgType=='BG_BASSCUBE' || BgType=='BG_FLOW' || BgType=='BG_ARROWS' || BgType=='BG_OMATIC' || BgType=='BG_WARPDRIVE' || BgType=='BG_WARPING' || BgType=='BG_FLAT'"/>
+<Option id="BgTexture2" area="bg" sortorder="1001" type="texture" name="Background Texture 2" if="BgType=='BG_ARROWS' || BgType=='BG_WARPDRIVE'"/>
+<Option id="FgTexture" area="fg" sortorder="1000" type="texture" name="Foreground Texture" if="FgType!='FG_ENVMAP_BG_SOLID'"/>
+<Option id="BgColour" area="bg"  sortorder="900" type="colour" default="0xFFFFFFFF" name="Background Colour"/>
+<Option id="MaskColour" area="mid" sortorder="900" type="colour" default="0xFFFFFFFF" name="Mask Colour"/>
+<Option id="BgType" area="bg" sortorder="-1" type="enum" name="Background Type"/>
+<Option id="MidType" area="mid" sortorder="-1" type="enum" name="Mid Layer"/>
+<Option id="FgType" area="fg" sortorder="-1" type="enum" name="Foreground Type"/>
+<Option id="FlowFeedbackZoom" area="bg" type="randomnoyes" name="Flow Map Zooming" if="BgType=='BG_FLOW'"/>
+<Option id="FlowFeedbackRotate" area="bg" type="randomnoyes" name="Flow Map Rotating" if="BgType=='BG_FLOW'"/>
+<Option id="FlowFeedbackSkyBox" area="bg" type="randomnoyes" name="Flow Map SkyBox" if="BgType=='BG_FLOW'"/>
+<Option id="FlowNumber" area="bg" type="int" min="0" max="33" default="0" name="Flow Map Number" if="BgType=='BG_FLOW'" zeroMeansRandom="1"/>
+<Option id="Layer1Type" area="fg" sortorder="2000" type="enum" default="" name="Layer 1 Type"/>
+<Option id="Layer1Animate" area="fg" sortorder="2001" type="enum" default="0" name="Layer 1 Animation" if="Layer1Type!=''"/>
+<Option id="Layer1Texture" area="fg" sortorder="2010" type="texture" name="Layer 1 Texture" if="Layer1Type!=''"/>
+<Option id="Layer1X" area="fg" sortorder="2023" type="float" min="-1" max="1" default="0" name="Layer 1 X" if="Layer1Type!=''"/>
+<Option id="Layer1Y" area="fg" sortorder="2024" type="float" min="-1" max="1" default="0" name="Layer 1 Y" if="Layer1Type!=''"/>
+<Option id="Layer1Size" area="fg" sortorder="2025" type="float" min="0.01" max="2" default="0.5" name="Layer 1 Size" if="Layer1Type!=''"/>
+<Option id="Layer2Type" area="fg" sortorder="2100" type="enum" default="" name="Layer 2 Type" if="Layer1Type!=''"/>
+<Option id="Layer2Animate" area="fg" sortorder="2101" type="enum" default="0" name="Layer 2 Animation" if="Layer2Type!=''"/>
+<Option id="Layer2Texture" area="fg" sortorder="2110" type="texture" name="Layer 2 Texture" if="Layer2Type!=''"/>
+<Option id="Layer2X" area="fg" sortorder="2123" type="float" min="-1" max="1" default="0" name="Layer 2 X" if="Layer2Type!=''"/>
+<Option id="Layer2Y" area="fg" sortorder="2124" type="float" min="-1" max="1" default="0" name="Layer 2 Y" if="Layer2Type!=''"/>
+<Option id="Layer2Size" area="fg" sortorder="2125" type="float" min="0.01" max="2" default="0.5" name="Layer 2 Size" if="Layer2Type!=''"/>
+<Option id="Layer3Type" area="fg" sortorder="2200" type="enum" default="" name="Layer 3 Type" if="Layer2Type!=''"/>
+<Option id="Layer3Animate" area="fg" sortorder="2201" type="enum" default="0" name="Layer 3 Animation" if="Layer3Type!=''"/>
+<Option id="Layer3Texture" area="fg" sortorder="2210" type="texture" name="Layer 3 Texture" if="Layer3Type!=''"/>
+<Option id="Layer3X" area="fg" sortorder="2223" type="float" min="-1" max="1" default="0" name="Layer 3 X" if="Layer3Type!=''"/>
+<Option id="Layer3Y" area="fg" sortorder="2224" type="float" min="-1" max="1" default="0" name="Layer 3 Y" if="Layer3Type!=''"/>
+<Option id="Layer3Size" area="fg" sortorder="2225" type="float" min="0.01" max="2" default="0.5" name="Layer 3 Size" if="Layer3Type!=''"/>
+</Customizer>

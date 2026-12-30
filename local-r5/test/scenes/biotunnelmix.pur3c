@@ -1,0 +1,140 @@
+#include "mathutils.pur3h"
+#include "SuperTunnel.pur3h"
+#include "Background.pur3h"
+#include "AnimatedTexture.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+const int TUNNEL_SECTIONS = 8;
+const int SECTION_TRAILS = 8;
+const int SECTION_TUNNELS = 2;
+
+float pos;
+int shader;  // shader for tube
+Vector3 cUp; // current up vector
+
+CSuperTunnel tunnel;
+CRandomRenderSolid solidRender;
+CBackground background;
+CAnimatedTexture fire;
+
+CJumpCamera camera;
+
+export void init() {
+    int i;
+    pos = TUNNEL_SECTIONS; // we we'll go and generate everything on the first call
+    background.create();
+    tunnel.create(SECTION_TRAILS, 2, 48, 24, 32);
+    // camera
+    tunnel.subtunnel[0].repulsiveness = 8;
+    tunnel.subtunnel[0].friction = 0.9;
+    tunnel.subtunnel[0].targetAttraction = 24;    
+    // the biology bit
+    tunnel.element[0].type = STET_BIOTUNNEL_N3V3;
+    tunnel.element[0].subtunnelCount = SECTION_TRAILS;   
+    tunnel.element[0].subtunnelSize[0] = -2; // camera's hole
+    for (i=0;i<SECTION_TUNNELS;i++)
+      tunnel.element[0].subtunnelSize[1+i] = -1; // tube holes
+    for (int i=1;i<SECTION_TRAILS;i++)
+      tunnel.element[0].subtunnel[i] = i;
+    // the tube
+    tunnel.element[1].type = STET_ROUNDTUBE;
+    tunnel.element[1].subtunnelCount = SECTION_TUNNELS;   
+    for (i=0;i<SECTION_TUNNELS;i++) {
+      tunnel.element[1].subtunnelSize[i] = rand()+0.5; 
+      tunnel.element[1].subtunnel[i] = 1+i;
+    }
+
+    tunnel.prepare();
+    cUp = tunnel.tunnel.getUp(tunnel.getTunnelAmt(pos)); // get first 'up'
+
+    fire.create();
+
+
+    shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+    solidRender.create();
+
+    camera.create(Vector3(-0.2,-0.2,-1), Vector3(0.2,0.2,0),
+                  Vector3(-3,-3,-5), Vector3(3,3,-5),
+                  Vector3(0,1,0));
+}
+
+export void kill() {
+    int i;
+    tunnel.destroy();
+    fire.destroy();
+    shaderDestroy(shader);
+    solidRender.destroy();
+    background.destroy();
+    camera.destroy();
+}
+
+export void step() {
+  // stepping
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_TREBLE);
+
+  int speed = tunnel.sectionsPerTunnel/4;
+  pos = soundSyncInc(pos/speed)*speed;
+  if (pos<0) pos=0;
+  if (pos > 1) {
+    pos--;
+    tunnel.newSection();
+    if (pos>1) pos = 1; 
+  } 
+
+  fire.step(timePass, (visGetFloat(VIS_SOUND_BASS)+0.2) * 4);
+
+  background.step();
+  camera.step();
+}
+
+void renderTunnel(bool not_mask) {
+  if (not_mask)
+    solidRender.renderStart(background.getBackgroundTexture());
+  tunnel.render(0,0,pos); // render just the biotunnel bit
+  if (not_mask)
+    solidRender.renderEnd();
+
+  if (not_mask) {
+    glBlendFunc(GL_ONE, GL_ONE);
+    shaderBind(shader);
+    fire.bind(0);
+
+    glSetInt(GL_DEPTH_MASK, 0);
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+  }
+  /* Render firetubes....
+  We don't need to render all our firetube sections
+  as the tunnel is longer than required for the camera */
+  tunnel.render(1,1,pos); // render just the fire tube
+  if (not_mask)
+    glSetInt(GL_DEPTH_MASK, 1);
+}
+
+export void render() {
+    Vector3 cEye = tunnel.getPos(0, pos);
+    Vector3 cObj = tunnel.getPos(0, pos+8);
+
+    Vector3 dz = vSub(cObj, cEye);
+    Vector3 dx = vCross(cUp, dz);
+    cUp = vNorm(vCross(dz, dx));
+
+    // set the proper viewer matrix
+    Matrix ma, mc, mId;
+    matIdentity(&mId);
+    matLookAt(&mc, &mId, &cEye, &cObj, &cUp);
+    matMul(&ma, &camera.matrix, &mc);
+
+    setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 100);
+    setMatrix(MAT_MODEL, &ma);
+
+    if (background.maskStart()) {
+      renderTunnel(false);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    renderTunnel(true);
+    background.mainEnd();
+}

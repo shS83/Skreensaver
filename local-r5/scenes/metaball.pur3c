@@ -1,0 +1,120 @@
+#include "mathutils.pur3h"
+#include "Metaball.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+CVolume vol;
+float pos;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+const int METABALLS = 8;
+const int MESH = 24;
+
+class CMB {
+  float speed;
+  float size;
+  float sound;
+  float pos;
+  Vector3 angle;
+  Vector3 start;
+
+  Vector3 vector; // calculated pos
+};
+CMB balls[METABALLS];
+
+export void init() {
+    pos = 0;
+    background.create();
+    vol.create(MESH,MESH,MESH);
+
+    int i;
+    for (i=0;i<METABALLS;i++) {
+        balls[i].speed = (rand()+0.5)*2;
+        balls[i].size = (rand()+0.5)*5000;
+        balls[i].sound = rand()+0.1;
+        balls[i].pos = rand()*2*PI;
+        balls[i].angle = vRandomNormal();
+        balls[i].start = vRandomNormal();
+    }
+
+    solidRender.create();
+
+    float d = vol.vol.sx*0.75;
+    float e = d/4;
+    camera.create(Vector3(-d,-d,-d*2), Vector3(d,d,-d/2),
+                  Vector3(-e,-e,-e), Vector3(e,e,e),
+                  Vector3(0,1,0));
+}
+
+export void kill() {
+    solidRender.destroy();
+    vol.destroy();
+    background.destroy();
+    camera.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+
+  Matrix mId;
+  matIdentity(&mId);
+  Vector3 mid = vol.getCentre();
+
+  pos += timePass;
+  vol.clear(-1000);
+  for (int i=0;i<METABALLS;i++) {
+    balls[i].pos += (timePass * balls[i].speed);
+    balls[i].pos += (sound * timePass * balls[i].sound);
+
+    Matrix matR;
+    matRotate(&matR, &mId, balls[i].pos, balls[i].angle.x, balls[i].angle.y, balls[i].angle.z);
+    Vector3 v = vAdd(vMul(vTransform(balls[i].start, &matR), MESH/2), mid);
+    balls[i].vector = Vector3( (MESH/2) + sin(balls[i].pos)*6, (MESH/2) + cos(balls[i].pos)*7, (MESH/2) );
+    vol.ball(balls[i].vector, balls[i].size, 2);
+  }
+
+  background.step();
+  camera.step();
+}
+
+export void render() {
+
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 1000);
+    Matrix m;
+    Vector3 mid = vol.getCentre();
+    matTranslate(&m, &camera.matrix, -mid.x, -mid.y, -mid.z);
+    setMatrix(MAT_MODEL, &m);
+
+    if (background.feedbackStart(METABALLS)) {
+      for (int i=0;i<METABALLS;i++)
+          background.feedbackPoint(balls[i].vector, balls[i].size*MESH/30000);
+      background.feedbackEnd();
+    }
+
+    vol.calculate();
+    if (background.maskStart()) {
+      vol.render();
+      background.maskEnd();
+    }
+
+    // balls!
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+
+    vol.buffer.explode(2); // pulls polygons out...
+    Matrix matExpand, matTmp;
+    float scale = 0.9;// + i*0.02;
+    matScale(&matTmp, &m, scale, scale, scale);
+    Vector3 s = vMul(mid, 1-scale);
+    matTranslate(&matExpand, &matTmp, s.x, s.y, s.z);
+    setMatrix(MAT_MODEL, &matExpand);
+    vol.render();
+
+    solidRender.renderEnd();
+    background.mainEnd();
+}

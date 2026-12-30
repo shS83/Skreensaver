@@ -1,0 +1,146 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "ColourParticles.pur3h"
+#include "Background.pur3h"
+#include "JumpCamera.pur3h"
+#include "TurbulenceField.pur3h"
+
+CKicker kicker;
+CColourParticles particles;
+CBackground background;
+CJumpCamera camera;
+int tex;
+int shader;
+
+const int HISTORY = 128;
+const int TRAILS = 8;
+
+Vector3 knot(float p) {
+  return vMul(Vector3( 
+        cos(3*p) * (1 + 0.4*cos(7*p) + 0.485*cos(9*p)),
+        sin(3* p) * (1 + 0.4*cos(7*p) + 0.485*cos(9*p)),
+        0.2*sin(14*p)
+  ), 4);
+}
+
+class CTrail {
+  Vector3 history[HISTORY];
+  float pos;
+};
+
+
+CTrail trails[TRAILS];
+CTurbulenceField field;
+bool xmlColoured;
+
+
+export void init() {
+  background.create();
+  particles.create();
+
+
+  camera.create(Vector3(-12,-12,6), Vector3(12,12,16),
+                Vector3(-8,-2,-1), Vector3(8,2,1),
+                Vector3(0,1,0));
+  camera.upRotation = 0.5;
+  kicker.create();
+
+  /*<Option id="ColouredTrails" area="fg" type="bool" default="1" name="Coloured Trails"/>*/
+  xmlColoured = xmlInt("ColouredTrails", 1);
+  /*<Option id="Particle" area="fg" type="texture" name="Particle Texture"/>*/
+  if (xmlExists("Particle"))
+    tex = texLoad("xml://Particle");
+  else
+    tex = texLoad("biotrail.png");
+  shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+  field.create();
+
+  for (int i=0;i<TRAILS;i++) {
+    trails[i].pos = i*2*PI / TRAILS;
+    for (int h=0;h<HISTORY;h++)
+      trails[i].history[h] = knot(trails[i].pos + (h*PI/HISTORY));
+  }
+}
+
+export void kill() {
+  particles.destroy();
+  background.destroy();
+  camera.destroy();
+  kicker.destroy();
+  texDestroy(tex);
+  shaderDestroy(shader);
+  field.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float bass = visGetFloat(VIS_SOUND_MID) * 0.2;
+  Matrix kick1, kick2;
+  kicker.step(timePass/2, visGetFloat(VIS_SOUND_BASS)*0.4);
+  kick1 = kicker.matrix;
+  kicker.step(timePass/2, visGetFloat(VIS_SOUND_BASS)*0.4);
+  kick2 = kicker.matrix;
+
+  //field.step(timePass*(1+visGetFloat(VIS_SOUND_BASS)));
+
+  Vector3 vOffs = {-8,-8,-8};
+  float mv = timePass*8;
+
+  for (int i=0;i<TRAILS;i++) {
+    CTrail *trail = &trails[i];    
+    for (int h=HISTORY-1;h>1;h--) {
+      Vector3 v = trail->history[h-2];    
+      trail->history[h] = v;//vAdd(v,vMul(field.getField(vMul(vSub(v,vOffs),1/16.0)),mv));
+    }
+    
+    trail->pos += timePass/2;//(visGetFloat(VIS_SOUND_BASS)+0.5)*0.5;
+    trail->history[1] = vTransform(knot(trail->pos), kick1);    
+    trail->pos += timePass/2;//(visGetFloat(VIS_SOUND_BASS)+0.5)*0.5;
+    trail->history[0] = vTransform(knot(trail->pos), kick2);
+  }
+  
+  background.step();
+  camera.step();
+
+}
+
+export void render() {
+    setPerspective(125, visGetFloat(VIS_ASPECT), 1, 25);
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    Vector3 n;
+    Colour4 col = Colour4(1,1,1,1);
+
+    float size = getSizeMultiplier();
+
+    particles.start(HISTORY*TRAILS);
+    for (int i=0;i<TRAILS;i++) {
+      if (xmlColoured) col = toColour4(HSBtoRGB(i/(float)TRAILS, 1, 1));
+      particles.addTrail(trails[i].history,HISTORY,0.5*size,col);
+    }
+     particles.end();
+
+    // draw shadow behind
+    if (background.maskStart()) {
+      shaderBind(shader);
+      texBind(0, tex);
+      glSetInt(GL_DEPTH_MASK, 0);
+      glBlendFunc(GL_SRC_ALPHA,GL_ONE);
+      glSetInt(GL_COLOR, 0x3FFFFFFF);
+      particles.render();
+      glSetInt(GL_DEPTH_MASK, 1);
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    shaderBind(shader);
+    texBind(0, tex);
+    glSetInt(GL_DEPTH_MASK, 0);
+    glBlendFunc(GL_SRC_ALPHA,GL_ONE);
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+    particles.render();
+    glSetInt(GL_DEPTH_MASK, 1);
+    background.mainEnd();
+}

@@ -1,0 +1,5 @@
+OpenMorphyre 0.1.0
+- Preserve fullscreen state across scene and preset changes.
+- Create fullscreen windows directly instead of presenting a small window first.
+- Retain HDR, bloom, glow and camera settings from 0.0.39.
+- Scene changes still recreate the SDL window; compositor transitions may remain visible.

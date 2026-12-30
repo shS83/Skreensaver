@@ -1,0 +1,89 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+CVertexBuffer vbSquare;
+int shaderNegate;
+int strobe;
+int strobe_state;
+float alpha;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shaderNegate = shaderLoad("vSimple.glsl", "fNegate.glsl");
+
+  strobe = xmlInt("Strobe", 0);
+  strobe_state = 0;
+  alpha = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shaderNegate);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+
+  if (xmlInt("FadeOut", 0)) {
+    alpha -= timePass;
+    if (alpha<=0) {
+      alpha=0;
+      visSetInt(VIS_FINISHED,1); // this will force the overlay to be removed
+    }  
+  } else {
+    alpha += timePass;
+    if (alpha>1) alpha=1;
+  }
+
+  if (strobe) {
+    float t = visGetFloat(VIS_SOUND_TREBLE);
+    // hysterisis
+    if (t > 0.6) strobe_state = 1;
+    if (t < 0.3) strobe_state = 0;
+  }
+}
+
+export void render() {
+ int i,j;
+
+ Matrix identity;
+ matIdentity(identity);
+
+ bool negate = true;
+ if (strobe)
+   negate = strobe_state;
+ 
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ 
+ // it's normal if we don't negate, so render the child and sod off
+ if (!negate) {
+   visRenderChildToScreen(0, timePass);
+   return;
+ }
+
+ visRenderChildToTexture(0, timePass, -1, -1);
+ int sceneATex = visGetRenderedTexture();
+
+ shaderBind(shaderNegate);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, identity);
+
+ glSetInt(GL_COLOR, rgba(1,1,1,alpha));
+
+ texBind(0, sceneATex);
+ vbSquare.render(VB_QUADS);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+
+ // we're done with this texture
+ texRenderFinished(sceneATex);
+}

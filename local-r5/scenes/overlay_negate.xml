@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Negate">
+    <Filename>bin/overlay_negate.pur3s</Filename>
+    <Data>
+      <Type>overlay</Type>
+      <SceneId>overlay_negate</SceneId>
+      <Strobe>0</Strobe>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>        
+  <Scene id="Strobe">
+    <Filename>bin/overlay_negate.pur3s</Filename>
+    <Data>
+      <Type>overlay</Type>
+      <SceneId>overlay_strobe</SceneId>
+      <Strobe>1</Strobe>
+    </Data>
+  </Scene>     
+</SceneList>

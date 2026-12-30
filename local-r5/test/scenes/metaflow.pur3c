@@ -1,0 +1,245 @@
+#include "mathutils.pur3h"
+#include "Metaball.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "AnimatedPoint.pur3h"
+
+CVolume vola, volb;
+CBackground background;
+CRandomRenderSolid solidRender;
+
+const int METABALLS = 8;
+const int MESH = 24;
+const int MESH_HALF = MESH/2;
+const int ACCURACY = 32;
+
+CAnimatedPoint[METABALLS] point;
+Vector3 cameraPos, cameraVel, cameraUp;
+
+int[MESH*MESH*MESH] translate;
+int[MESH*MESH*MESH] translatex;
+int[MESH*MESH*MESH] translatey;
+int[MESH*MESH*MESH] translatez;
+int using_a;
+float amount;
+
+export void init() {
+    background.create();
+    vola.create(MESH,MESH,MESH);
+    volb.create(MESH,MESH,MESH);
+    vola.clear(-1000);
+    volb.clear(-1000);
+    using_a = true;
+
+    int i,x,y,z;
+    for (i=0;i<METABALLS;i++)
+        point[i].create();
+
+    cameraPos = vNorm(Vector3(1,0,1));
+    cameraVel = Vector3(1,0,0);
+    cameraUp = Vector3(0, 1, 0);
+
+
+    i = 0;
+    for (z=0;z<MESH;z++) {
+      float pz = z - MESH*0.5;
+      for (y=0;y<MESH;y++) {
+        float py = y - MESH*0.5;
+        for (x=0;x<MESH;x++) {
+          float px = x - MESH*0.5;
+          float qx, qy, qz, tx, ty, tz;
+
+          float r = vMag(Vector3(px, py, pz));
+          float roty = 0.3 * sin(r);
+          float rotz = 0.1;
+
+          // z rotate
+          tx = (px*cos(rotz) + py*sin(rotz));
+          ty = (py*cos(rotz) - px*sin(rotz));
+          tz = (pz);
+          // y rotate
+          qx = (tx*cos(roty) + tz*sin(roty));
+          qy = ty;
+          qz = (tz*cos(roty) - tx*sin(roty));
+          // scale
+          qx *= 0.9;
+          qy *= 0.9;
+          qz *= 0.9;
+
+          qx += MESH*0.5
+          qy += MESH*0.5
+          qz += MESH*0.5
+
+          int nx, ny, nz;
+          nx = qx;
+          ny = qy;
+          nz = qz;
+          int fx = (qx - nx) * ACCURACY;
+          int fy = (qy - ny) * ACCURACY;
+          int fz = (qz - nz) * ACCURACY;
+          if (nx<0) nx=0;
+          if (ny<0) ny=0;
+          if (nz<0) nz=0;
+          if (nx>=MESH-1) nx=MESH-2;
+          if (ny>=MESH-1) ny=MESH-2;
+          if (nz>=MESH-1) nz=MESH-2;
+          translate[i] = nx + (ny*MESH) + (nz*(MESH*MESH));
+          translatex[i] = fx;
+          translatey[i] = fy;
+          translatez[i] = fz;
+
+          /*translate[i].x = qx + MESH*0.5;
+          translate[i].y = qy + MESH*0.5;
+          translate[i].z = qz + MESH*0.5;*/
+          i++;
+        }
+      }
+    }
+
+    solidRender.create();
+}
+
+export void kill() {
+    solidRender.destroy();
+    vola.destroy();
+    volb.destroy();
+    background.destroy();
+
+    int i;
+    for (i=0;i<METABALLS;i++)
+      point[i].destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+  Vector3 mb_half = {MESH_HALF, MESH_HALF, MESH_HALF};
+  CVolume *vol_this, *vol_next;
+
+  for (int i=0;i<METABALLS;i++)
+    point[i].step(timePass);
+
+  if (using_a) {
+    vol_this = &vola;
+    vol_next = &volb;
+  } else {
+    vol_this = &volb;
+    vol_next = &vola;
+  }
+
+  amount += timePass*20; // aim for 20fps
+  if (amount>1) {
+    while (amount>1) amount--;
+
+    // warp this volume
+    int i;
+    int *vfrom = &vol_this->vol.volume[0];
+    int *vto = &vol_next->vol.volume[0];
+    for (i=0;i<MESH*MESH*MESH;i++) {
+      int ax = translatex[i];
+      int ay = translatey[i];
+      int az = translatez[i];
+      int nx = ACCURACY-ax;
+      int ny = ACCURACY-ay;
+      int nz = ACCURACY-az;
+      int *vf = &vfrom[translate[i]];
+      *vto = (((vf[0]*nx +
+                vf[1]*ax)*ny +
+               (vf[MESH]*nx +
+                vf[1+MESH]*ax)*ay)*nz +
+              ((vf[MESH*MESH]*nx +
+                vf[1+MESH*MESH]*ax)*ny +
+               (vf[MESH*MESH+MESH]*nx +
+                vf[1+MESH*MESH+MESH]*ax)*ay)*az) / (ACCURACY*ACCURACY*ACCURACY*17/16) - 10;
+      //*vto = vol_this->getValueAt(translate[i]) - 50;
+      vto++;
+    }
+
+    for (int i=0;i<METABALLS;i++) {
+      Vector3 v = vAdd(vMul(point[i].pos, 4), mb_half);
+      vol_next->setValueAt(v, 1000);
+    }
+    // update which volume is current
+    using_a = !using_a;
+    if (using_a) {
+      vol_this = &vola;
+      vol_next = &volb;
+    } else {
+      vol_this = &volb;
+      vol_next = &vola;
+    }
+  }
+
+  Vector3 mb_cam_pos = vAdd(mb_half, vMul(cameraPos, MESH_HALF-2));
+  cameraVel = vAdd(
+          vMul(cameraVel, halfLife(timePass, 0.5)),
+          vMul(vol_this->getGradientAtSmooth( mb_cam_pos ), 0.1*timePass) );
+
+  /* remove outwards element from velocity */
+  cameraVel = vSub( cameraVel,
+                vMul( cameraPos, vDot3(cameraPos, cameraVel) ) );
+
+  cameraPos = vNorm(vAdd(cameraPos, vMul(cameraVel, timePass) ));
+
+  Vector3 cameraSide = vCross(cameraPos, cameraUp);
+  cameraUp = vCross(cameraPos, cameraSide);
+
+  background.step();
+
+
+}
+
+export void render() {
+
+  CVolume *vol_this, *vol_next;
+  if (!using_a) {
+    vol_this = &vola;
+    vol_next = &volb;
+  } else {
+    vol_this = &volb;
+    vol_next = &vola;
+  }
+
+  vol_next->calculate();
+
+
+
+
+  Matrix ma,mb,mIdentity;
+  Vector3 mb_half = {MESH_HALF, MESH_HALF, MESH_HALF};
+  Vector3 cObj = mb_half;
+  Vector3 cEye;
+  cEye = vAdd(mb_half, vMul(cameraPos, 40));
+  Vector3 cUp = {0, 1, 0};
+  matIdentity(&mIdentity);
+  matScale(&mb, &mIdentity, 8,8,8); /* Tone down the stereo effect */
+  matLookAt(&ma, &mb, &cEye, &cObj, &cUp);
+  setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 1000);
+  setMatrix(MAT_MODEL, &ma);
+
+  // background
+ /* if (background.feedbackStart(METABALLS)) {
+    for (int i=0;i<METABALLS;i++)
+      background.feedbackPoint(mbVector[i], mbSize[i]*MESH_HALF/10000);
+    background.feedbackEnd();
+  }*/
+
+  if (background.maskStart()) {
+    vol_next->render();
+    background.maskEnd();
+  }
+
+  // balls!
+  background.mainStart();
+  solidRender.renderStart(background.getBackgroundTexture());
+
+  vol_next->render();
+
+  vol_next->buffer.explode(-2);
+  vol_next->render();
+  vol_next->buffer.explode(4);
+  vol_next->render();
+
+  solidRender.renderEnd();
+  background.mainEnd();
+}

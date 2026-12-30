@@ -1,0 +1,6 @@
+<Customizer sourcefile="ledpulse.pur3c">
+<Option id="Texture" area="fg" sortorder="2000" type="texture" name="Texture"/>
+<Option id="BgColour" area="mid" sortorder="900" type="colour" default="0xFF000000" name="Background Colour"/>
+<Option id="Colour1" area="mid" sortorder="900" type="colour" default="0xFFFFFFFF" name="Colour 1"/>
+<Option id="Colour2" area="mid" sortorder="900" type="colour" default="0xFFFFFFFF" name="Colour 2"/>
+</Customizer>

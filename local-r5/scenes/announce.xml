@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Flat Scrolling">
+    <Filename>bin/announce_flatscroll.pur3s</Filename>
+    <Data>
+      <Type>announce</Type>
+      <SceneId>announce_flatscroll</SceneId>
+    </Data>
+  </Scene>
+  <Scene id="Flat Scrolling Large">
+    <Filename>bin/announce_flatscroll.pur3s</Filename>
+    <Data>
+      <Type>announce</Type>
+      <SceneId>announce_flatscroll_large</SceneId>
+      <Size>2</Size>
+    </Data>
+  </Scene>
+  <Scene id="Flat Scrolling Huge">
+    <Filename>bin/announce_flatscroll.pur3s</Filename>
+    <Data>
+      <Type>announce</Type>
+      <SceneId>announce_flatscroll_huge</SceneId>
+      <Size>5</Size>
+    </Data>
+  </Scene>
+  <Scene id="Flat Ribbon">
+    <Filename>bin/announce_flatribbon.pur3s</Filename>
+    <Data>
+      <Type>announce</Type>
+      <SceneId>announce_flatribbon</SceneId>
+    </Data>
+  </Scene>  
+  <Scene id="3D Ribbon">
+    <Filename>bin/announce_3dribbon.pur3s</Filename>
+    <Data>
+      <Type>announce</Type>
+      <SceneId>announce_3dribbon</SceneId>
+    </Data>
+  </Scene>  
+  <Scene id="Particle Ribbon">
+    <Filename>bin/announce_particleribbon.pur3s</Filename>
+    <Data>
+      <Type>announce</Type>
+      <SceneId>announce_particleribbon</SceneId>
+      <Particle>particle_flare.png</Particle>
+      <Size>1</Size>
+    </Data>
+  </Scene>  
+</SceneList>

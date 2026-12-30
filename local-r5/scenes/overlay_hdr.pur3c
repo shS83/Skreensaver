@@ -1,0 +1,159 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+/* We have basically an iris - and if we get too much light in we start dimming,
+ * otherwise we brighten up by doing more hdr
+ */
+const float TARGET_EXPOSURE = 0.075;
+const float START_DIMMING = 0.8;
+
+CVertexBuffer vbSquare;
+int shaderHdrComb;
+int shaderHdrSub;
+float dimming;
+float current_exposure;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shaderHdrSub = shaderLoad("vHdr.glsl", "fHdrSubtract.glsl");
+  shaderHdrComb = shaderLoad("vSimple.glsl", "fHdrCombine.glsl");
+  //shader = shaderLoad("vSimple.glsl", "fTexture.glsl");
+
+  dimming = START_DIMMING;
+  current_exposure = TARGET_EXPOSURE;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shaderHdrComb);
+  shaderDestroy(shaderHdrSub);
+  //shaderDestroy(shader);
+}
+
+/* This sets the normals in the VB up to be the fraction of the
+ * screen size. This allows us to do a nice blur
+ */
+void setVB(float x, float y) {
+  T2N3V3 *vb = vbSquare.lockT2N3V3(4);
+  int i;
+  for (i=0;i<4;i++) {
+    vb[i].normal.x = 1.0 / x;
+    vb[i].normal.y = 1.0 / y;
+  }
+  vbSquare.unlock();
+}
+
+export void step() {
+  //print("EXP",current_exposure);
+  dimming += (current_exposure - TARGET_EXPOSURE) * 2 * visGetFloat(VIS_TIME_DIFF);
+  if (dimming < 0) dimming = 0;
+  if (dimming > 1) dimming = 1;
+  //print("DIM",dimming);
+}
+
+export void render() {
+ int i,j;
+ int bufa, bufb, bufc;
+
+ Matrix identity;
+ matIdentity(&identity);
+ 
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, -1, -1);
+ int sceneATex = visGetRenderedTexture();
+  
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, &identity);
+
+ int basex = glGetInt(GL_VIEWPORT_WIDTH)/2;
+ int basey = glGetInt(GL_VIEWPORT_HEIGHT)/2;
+
+ texRenderBegin(basex, basey);
+ shaderBind(shaderHdrSub);
+ texBind(0, sceneATex);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ setVB(basex, basey);
+ glSetInt(GL_COLOR, rgba(dimming, dimming, dimming, 1)); // subtract dimming value
+ vbSquare.render(VB_QUADS);
+ bufa = texRenderEnd();
+ basex /= 2;
+ basey /= 2;
+
+ texRenderBegin(basex, basey);
+ shaderBind(shaderHdrSub);
+ texBind(0, bufa);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ setVB(basex, basey);
+ glSetInt(GL_COLOR, rgba(0.2, 0.2, 0.2, 1)); // subtract less for this one
+ vbSquare.render(VB_QUADS);
+ bufb = texRenderEnd();
+ basex /= 2;
+ basey /= 2;
+
+ texRenderBegin(basex, basey);
+ shaderBind(shaderHdrSub);
+ texBind(0, bufb);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ setVB(basex, basey);
+ glSetInt(GL_COLOR, rgba(0.2, 0.2, 0.2, 1));
+ vbSquare.render(VB_QUADS);
+
+ float rgb[3];
+ sumViewport(&rgb);
+ current_exposure = max(max(rgb[0],rgb[1]),rgb[2]);
+
+ bufc = texRenderEnd();
+
+ shaderBind(shaderHdrComb);
+ float multiply = 0.5;// / (1-dimming);
+ if (multiply>1) multiply = 1;
+ glSetInt(GL_COLOR, rgba(multiply,multiply,multiply,1)); // for final combining we're fine
+ texBind(0, sceneATex);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ texBind(1, bufa);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ texBind(2, bufb);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ texBind(3, bufc);
+ glSetInt(GL_TEXTURE_WRAP, GL_CLAMP);
+ vbSquare.render(VB_QUADS);
+ texBind(1, bufa);
+ glSetInt(GL_TEXTURE_WRAP, GL_REPEAT); // reset texture state
+ texUnBind(1);
+ texBind(2, bufb);
+ glSetInt(GL_TEXTURE_WRAP, GL_REPEAT); // reset texture state
+ texUnBind(2); 
+ texBind(3, bufc);
+ glSetInt(GL_TEXTURE_WRAP, GL_REPEAT); // reset texture state
+ texUnBind(3); 
+ texBind(0, sceneATex);
+ glSetInt(GL_TEXTURE_WRAP, GL_REPEAT); // reset texture state
+ texUnBind(0);
+ 
+ /*texBind(0, bufc);
+
+ shaderBind(shader)
+ Matrix m;
+ matScale(&m, &identity, 0.25,0.25,1);
+ setMatrix(MAT_MODEL, &m);
+ vbSquare.render(VB_QUADS);*/
+
+
+ glSetInt(GL_DEPTH_TEST, 1);
+ // we're done with this scene's texture
+ texRenderFinished(sceneATex);
+ // and other textures
+ texRenderFinished(bufa);
+ texRenderFinished(bufb);
+ texRenderFinished(bufc);
+}
+

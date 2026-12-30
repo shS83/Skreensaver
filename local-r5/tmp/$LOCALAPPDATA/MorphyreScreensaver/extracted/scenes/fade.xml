@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Fade Cube Explode">
+    <Filename>bin/fade_cube_explode.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Cube Explode</SceneId>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Flow">
+    <Filename>bin/fade_flow.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Flow</SceneId>
+      <Weight>6</Weight>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Groovy">
+    <Filename>bin/fade_groovy.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Groovy</SceneId>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Shatter">
+    <Filename>bin/fade_shatter.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Shatter</SceneId>
+      <Type>fade</Type>
+    </Data>
+  </Scene> 
+  <Scene id="Fade Merge 0.5s">
+    <Filename>bin/fade_merge.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Merge</SceneId>
+      <SchemeId>0.5 sec</SchemeId>
+      <Type>fade</Type>
+      <Time>0.5</Time>
+    </Data>
+  </Scene>
+  <Scene id="Fade Merge">
+    <Filename>bin/fade_merge.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Merge</SceneId>
+      <SchemeId>1 sec</SchemeId>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Merge 2s">
+    <Filename>bin/fade_merge.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Merge</SceneId>
+      <SchemeId>2 sec</SchemeId>
+      <Type>fade</Type>
+      <Time>2</Time>
+    </Data>
+  </Scene>
+  <Scene id="Fade Merge Beat">
+    <Filename>bin/fade_merge_beat.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Merge Beat</SceneId>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Scroll LR">
+    <Filename>bin/fade_scroll.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Scroll</SceneId>
+      <SchemeId>LR</SchemeId>
+      <Direction>0</Direction>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Scroll RL">
+    <Filename>bin/fade_scroll.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Scroll</SceneId>
+      <SchemeId>RL</SchemeId>
+      <Direction>1</Direction>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Scroll UD">
+    <Filename>bin/fade_scroll.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Scroll</SceneId>
+      <SchemeId>UD</SchemeId>
+      <Direction>2</Direction>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Scroll DU">
+    <Filename>bin/fade_scroll.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Scroll</SceneId>
+      <SchemeId>DU</SchemeId>
+      <Direction>3</Direction>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Twist">
+    <Filename>bin/fade_twist.pur3s</Filename>
+    <Data>      
+      <SceneId>Fade Twist</SceneId>
+      <Type>fade</Type>
+    </Data>
+  </Scene> 
+  <Scene id="Fade Cube">
+    <Filename>bin/fade_cube.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Cube</SceneId>
+      <Type>fade</Type>
+    </Data>
+  </Scene>  
+  <Scene id="Fade Blob">
+    <Filename>bin/fade_blob.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Blob</SceneId>
+      <SchemeId>Normal</SchemeId>
+      <Particle>particle_simple.png</Particle>
+      <Type>fade</Type>
+    </Data>
+  </Scene> 
+  <Scene id="Fade Blob Star">
+    <Filename>bin/fade_blob.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Blob</SceneId>
+      <SchemeId>Star</SchemeId>
+      <Particle>star.png</Particle>
+      <Type>fade</Type>
+    </Data>
+  </Scene> 
+  <Scene id="Fade Blob Smiley">
+    <Filename>bin/fade_blob.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Blob</SceneId>
+      <SchemeId>Smiley</SchemeId>
+      <Particle>smiley.png</Particle>
+      <Type>fade</Type>
+    </Data>
+  </Scene> 
+  <Scene id="Fade Blob Sketchy">
+    <Filename>bin/fade_blob.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Blob</SceneId>
+      <SchemeId>Sketchy</SchemeId>
+      <Particle>particle.png</Particle>
+      <Type>fade</Type>
+    </Data>
+  </Scene> 
+  <Scene id="Fade Flow Mix">
+    <Filename>bin/fade_flow_mix.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Flow Mix</SceneId>
+      <Weight>3</Weight>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Colour Blackout">
+    <Filename>bin/fade_colour.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Colour</SceneId>
+      <SchemeId>Blackout</SchemeId>
+      <Colour>0xFF000000</Colour>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+  <Scene id="Fade Colour Whiteout">
+    <Filename>bin/fade_colour.pur3s</Filename>
+    <Data>
+      <SceneId>Fade Colour</SceneId>
+      <SchemeId>Whiteout</SchemeId>
+      <Colour>0xFFFFFFFF</Colour>
+      <Type>fade</Type>
+    </Data>
+  </Scene>
+</SceneList>

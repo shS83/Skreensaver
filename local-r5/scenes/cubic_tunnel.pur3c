@@ -1,0 +1,174 @@
+#include "mathutils.pur3h"
+#include "RandomShape.pur3h"
+#include "Tunnel.pur3h"
+#include "VertexBuffer.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+float amt;
+CRandomShape shape;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+//default values
+//const int SECTION_DIVISIONX = 16;
+//const int SECTION_DIVISIONY = 8;
+
+// for C1 shapes use
+const int TUNNEL_SECTIONS = 7;
+const float SECTION_LENGTH = 4;
+int SECTION_DIVISIONX;
+int SECTION_DIVISIONY;
+CTunnel tunnel;
+
+export void init() {
+    background.create();
+
+    shape.create();  
+    int objects = getTrisPerFrame() / shape.buffer.used;
+    if (objects>getObjectsPerFrame()) objects = getObjectsPerFrame();
+    objects /= TUNNEL_SECTIONS; // we have many sections
+    objects = randint(16, objects);
+    int dimension = sqrt(objects/2);
+    
+    SECTION_DIVISIONX = dimension*2;
+    SECTION_DIVISIONY = dimension;
+
+    int t;
+    t = xmlInt("TunnelX", 0); if (t>0) { if (t<4) t=4; SECTION_DIVISIONX = t; }
+    /*<Option id="TunnelX" area="fg" type="int" min="0" max="40" default="0" name="Tunnel X" zeroMeansRandom="1" />*/
+    t = xmlInt("TunnelY", 0); if (t>0) { if (t<4) t=4; SECTION_DIVISIONY = t; }
+    /*<Option id="TunnelY" area="fg" type="int" min="0" max="40" default="0" name="Tunnel Y" zeroMeansRandom="1" />*/
+
+    float s = 5.0/dimension;
+    shape.buffer.scale(s,s,s);
+
+    solidRender.create();
+
+    tunnel.create(TUNNEL_SECTIONS, SECTION_LENGTH);
+    amt = 0;
+
+    camera.create(Vector3(-0.7,-0.7,-1), Vector3(0.7,0.7,1),
+                  Vector3(-3,-3,-5), Vector3(3,3,-5),
+                  Vector3(0,1,0));
+}
+
+export void kill() {
+    tunnel.destroy();
+    shape.destroy();
+    solidRender.destroy();
+    background.destroy();
+    camera.destroy();
+}
+
+export void step() {
+  // move down the tunnel
+  //amt += visGetFloat(VIS_TIME_DIFF)*(1+visGetFloat(VIS_SOUND_BASS));
+  amt = soundSync(amt*2)/2;
+  // if we moved enough for a new section, make it
+  while (amt>1) {
+      tunnel.nextSection();
+      amt--;
+  }
+
+  background.step();
+  camera.step();
+}
+
+void renderMain(Matrix ma) {
+  float size = getSizeMultiplier();
+  for (int sec=TUNNEL_SECTIONS-4;sec>=0;sec--) {
+      int ystart = 0;
+      int yend = SECTION_DIVISIONY;
+      if (sec==0)
+          ystart = (int)(amt*SECTION_DIVISIONY);
+      if (sec==TUNNEL_SECTIONS-4)
+          yend = (int)(amt*SECTION_DIVISIONY);
+      for (int y=yend-1;y>=ystart;y--) {
+        float yamt = sec + (y / (float)SECTION_DIVISIONY);
+        Vector3 pos = tunnel.getPos(yamt);
+        Vector3 dir = tunnel.getDir(yamt);
+        Vector3 up = tunnel.getUp(yamt);
+        Vector3 side = tunnel.getSide(yamt);
+        Vector3 lookAtPos = vAdd(pos, dir);
+
+        for (int x=0;x<SECTION_DIVISIONX;x++) {
+          Matrix mb;
+          float theta = 2*x*PI/SECTION_DIVISIONX;
+          Vector3 cube_dir = vAdd(vMul(side, cos(theta)), vMul(up, sin(theta)));
+
+          orient(&mb, &ma, dir, vNorm(vCross(dir,cube_dir)), cube_dir, vAdd(pos, vMul(cube_dir, 0.8)), 0.12*size);
+          setMatrix(MAT_MODEL, &mb);
+
+          shape.render();
+        }
+      }
+  }
+}
+
+export void render() {
+    Matrix mold,ma,mb,mc,mIdentity;
+
+    getMatrix(MAT_MODEL, &mold);
+    // position our camera right in the centre of the tunnel
+    Vector3 cEye = tunnel.getPos(amt);
+    Vector3 cObj = tunnel.getPos(amt+1);
+    Vector3 cUp = tunnel.getUp(amt);
+    matIdentity(&mIdentity);
+    matScale(&mb, &mIdentity, 7,7,7); /* Tone down the stereo effect */
+    matLookAt(&mc, &mb, &cEye, &cObj, &cUp);
+    matMul(&ma, &camera.matrix, &mc);
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 100);
+    setMatrix(MAT_MODEL, &ma);
+
+    float theta, yamt;
+    Vector3 pos, dir, up, side;
+    float mx, my;
+    int ystart, yend;
+
+    float size = getSizeMultiplier();
+
+    // ---------------------------------- background
+    if (background.feedbackStart((TUNNEL_SECTIONS-3)*SECTION_DIVISIONY*SECTION_DIVISIONX)) {
+      for (int sec=TUNNEL_SECTIONS-4;sec>=0;sec--) {
+        ystart = 0;
+        yend = SECTION_DIVISIONY;
+        if (sec==0)
+            ystart = (int)(amt*SECTION_DIVISIONY);
+        if (sec==TUNNEL_SECTIONS-4)
+            yend = (int)(amt*SECTION_DIVISIONY);
+        for (int y=yend-1;y>=ystart;y--) {
+          float yamt = sec + (y / (float)SECTION_DIVISIONY);
+          Vector3 pos = tunnel.getPos(yamt);
+          Vector3 up = tunnel.getUp(yamt);
+          Vector3 side = tunnel.getSide(yamt);
+          for (int x=0;x<SECTION_DIVISIONX;x++) {
+              float theta = 2*x*PI/SECTION_DIVISIONX;
+              float mx = cos(theta)*0.8;
+              float my = sin(theta)*0.8;
+              background.feedbackPoint( vAdd(pos, vAdd( vMul(side, mx), vMul(up, my)) ) , 0.175*size);
+          }
+        }
+      }
+      background.feedbackEnd();
+    }
+
+    // ---------------------------------- shadow
+    if (background.maskStart()) {
+        glSetInt(GL_COLOR, rgba(1,1,1,0.2));
+        renderMain(ma);
+        background.maskEnd();
+    }
+
+
+    // ---------------------------------- solid cubes
+    setMatrix(MAT_MODEL, &ma);
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    renderMain(ma);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

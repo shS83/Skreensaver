@@ -1,0 +1,99 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "OrientedMorph.pur3h"
+#include "Metaball.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+
+const float SIZE_MULTIPLIER = 10;
+
+CKicker kicker;
+
+CVolume meta;
+CMetaBallLookup metaLookup;
+CBackground background;
+CRandomRenderSolid solidRender;
+COrientedMorph morph;
+CJumpCamera camera;
+
+export void init() {
+  background.create();
+  kicker.create();
+  solidRender.create();
+  morph.create(128); /* number of balls */
+  morph.has_jumpy_interpolate = false;
+
+  meta.create(36,36,36);
+  metaLookup.create(4);
+
+  float d = meta.vol.sx*0.75;
+  float e = d/4;
+  camera.create(Vector3(-d,-d,-d*2), Vector3(d,d,-d/2),
+                Vector3(-e,-e,-e), Vector3(e,e,e),
+                Vector3(0,1,0));
+}
+
+export void kill() {
+  solidRender.destroy();
+  meta.destroy();
+  metaLookup.destroy();
+  morph.destroy();
+  background.destroy();
+  camera.destroy();
+}
+
+Vector3 getPt(int x) {
+  return vTransform(vMul(morph.current.data[x].pos, SIZE_MULTIPLIER), &kicker.matrix);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float bass = visGetFloat(VIS_SOUND_MID) * 0.3;
+
+  kicker.step(timePass, bass);
+  morph.step( timePass );
+
+  float size = getSizeMultiplier();
+  Vector3 mid = meta.getCentre();
+  meta.clear(-40000);
+  for (int i=0;i<morph.points;i++) {
+      Vector3 pos;
+      pos = vAdd(getPt(i), mid);
+      meta.lookupBall(&metaLookup, pos, 0.75*size);
+  }
+  meta.calculate();
+
+  background.step();
+  camera.step();
+}
+
+export void render() {
+    setPerspective(125, visGetFloat(VIS_ASPECT), 0.1, 100);
+
+    // draw dots for feedback
+    setMatrix(MAT_MODEL, &camera.matrix);
+    if (background.feedbackStart(morph.points)) {
+      for (int i=0;i<morph.points;i++) {
+        background.feedbackPoint(getPt(i), 1);
+      }
+      background.feedbackEnd();
+    }
+
+    Vector3 mid = meta.getCentre();
+    Matrix mt;
+    matTranslate(&mt, &camera.matrix, -mid.x, -mid.y, -mid.z);
+    setMatrix(MAT_MODEL, &mt);
+
+    // draw shadow behind
+    if (background.maskStart()) {
+      meta.render();
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    solidRender.renderStart( background.getBackgroundTexture() );
+    meta.render();
+    solidRender.renderEnd();
+    background.mainEnd();
+}

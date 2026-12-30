@@ -1,0 +1,192 @@
+#include "mathutils.pur3h"
+#include "Metaball.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "Kicker.pur3h"
+
+CBackground background;
+CRandomRenderSolid solidRender;
+CKicker kicker;
+
+CVolume meta;
+CMetaBallLookup metaLookup;
+
+
+const int MESH = 48;
+const float MESHOBJECTSCALE = MESH/3.0;
+const int PTS = 400;
+
+const float INNERSCALE = 0.5;
+const int HOLES = 5;
+Vector3 holePos[HOLES];
+int holeFrom, holeTo;
+
+Vector3 cameraPath[6];
+
+Vector3 cameraObj, cameraEye, cameraUp;
+
+float time, objectScale;
+
+Vector3 getCameraPos(float t) {
+  int ti = t*3; // length(cameraPath)-3
+  float tf = 3*t-ti;
+  return vInterp(cameraPath[ti+0],cameraPath[ti+1],cameraPath[ti+2],cameraPath[ti+3],tf);
+}
+
+void createNewCameraPath() {
+    float halfsize = sqrt(1.0/INNERSCALE);
+
+    cameraPath[0] = vMul(cameraPath[3], 1.0/INNERSCALE);
+    cameraPath[1] = vMul(holePos[holeFrom], 1.0/INNERSCALE);
+    cameraPath[2] = vMul(holePos[holeFrom], 1.0);
+    cameraPath[3] = vMul(vNorm(vAdd(holePos[holeFrom],holePos[holeTo])), 1.0);  // middle
+    cameraPath[4] = vMul(holePos[holeTo], 1.0);
+    cameraPath[5] = vMul(holePos[holeTo], 1.0*INNERSCALE);    
+}
+
+export void init() {
+    time = 0 ;
+    background.create();
+
+    // Work out hole positions TODO
+    for (int i=0;i<HOLES;i++)  
+      holePos[i] = vRandomNormal();
+
+    // create the mesh to use...
+    meta.create(MESH,MESH,MESH);
+    metaLookup.create(4);
+
+    Vector3 mid = meta.getCentre();
+    meta.clear(-80000);
+    for (int i=0;i<PTS;i++) { 
+      Vector3 pos = vUniformDistribute(i,PTS);
+      float value = 1;
+      for (int j=0;j<HOLES;j++) // make a hole if close to holes
+        if (vMag(vSub(pos, holePos[j]))<0.2) 
+          value=-1;
+ 
+      pos = vAdd(vMul(pos, (1.0 + 0.3*rand())*MESHOBJECTSCALE), mid);
+      meta.lookupBall(&metaLookup, pos, value);
+    }
+    meta.calculate();
+
+    cameraUp = Vector3(0, 1, 0);
+    objectScale = 1;
+
+    holeTo = randint(0,HOLES-1);
+    holeFrom = holeTo;
+    while (holeTo == holeFrom)
+      holeTo = randint(0,HOLES-1);
+    createNewCameraPath();
+
+    solidRender.create();
+    kicker.create();
+}
+
+export void kill() {
+    solidRender.destroy();
+    meta.destroy();
+    metaLookup.destroy();
+    background.destroy();
+    kicker.destroy();
+}
+
+
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+
+  float speed = 0.25;
+  time = soundSyncInc(time/speed)*speed;
+  while (time>=1) {
+    time-=1;
+    //objectScale *= -1;
+
+    holeFrom = holeTo;
+    while (holeTo == holeFrom)
+      holeTo = randint(0,HOLES-1);
+
+
+    createNewCameraPath();
+  }
+ 
+  //float r = time;
+  cameraEye = getCameraPos(time);
+  cameraObj = getCameraPos(time+0.01);
+
+  Vector3 cameraDir = vSub(cameraEye, cameraObj);
+  Vector3 cameraSide = vCross(cameraUp, cameraDir);
+  cameraUp = vNorm(vCross(cameraDir, cameraSide));
+  
+  /*float r = sound*timePass*80;
+  cameraUp = vAdd(vMul(cameraUp, cos(r)), vMul(cameraSide, -sin(r)));*/
+
+  background.step();
+  kicker.step(timePass, sound*0.1);
+
+}
+
+
+
+export void render() {
+  Matrix ma,mb,mIdentity,mbMatrix;
+  matIdentity(&mIdentity);
+
+
+  Vector3 mbCentre = meta.getCentre();
+  matTranslate(ma, mIdentity, -mbCentre.x,-mbCentre.y,-mbCentre.z);
+  float mbScale = 1.2/MESHOBJECTSCALE;
+  matScale(mbMatrix, ma, mbScale,mbScale,mbScale);
+
+  matScale(&mb, &mIdentity, 8,8,8); /* 8 -> Tone down the stereo effect */
+  matLookAt(&ma, &mb, &cameraEye, &cameraObj, &cameraUp);
+  matMul(mb,kicker.matrix,ma);
+  ma=mb;
+
+  float size = objectScale;
+  Matrix mInner2, mInner, mOuter, mOuter2;
+  matScale(mOuter2, ma, size/INNERSCALE,size/INNERSCALE,size/INNERSCALE);
+  matScale(mOuter, ma, size,size,size);
+  matScale(mInner, ma, size*INNERSCALE,size*INNERSCALE,size*INNERSCALE);
+  matScale(mInner2, ma, size*INNERSCALE*INNERSCALE,size*INNERSCALE*INNERSCALE,size*INNERSCALE*INNERSCALE);
+
+  // VERY VERY BROKEN
+  matMul(mOuter, mOuter, mbMatrix);
+  matMul(mInner, mInner, mbMatrix);
+  matMul(mInner2, mInner2, mbMatrix);
+  matMul(mOuter2, mOuter2, mbMatrix);
+
+
+  setPerspective(120, visGetFloat(VIS_ASPECT), 0.1, 120);
+  setMatrix(MAT_MODEL, &ma);
+
+  if (background.maskStart()) {
+    setMatrix(MAT_MODEL, &mOuter2);
+    meta.buffer.renderDefault(); 
+    background.maskEnd();
+  }
+
+  
+  setMatrix(MAT_MODEL, &ma);  
+  background.mainStart();
+  solidRender.renderStart(background.getBackgroundTexture());
+  Colour4 col = toColour4(glGetInt(GL_COLOR));
+
+  setMatrix(MAT_MODEL, &mOuter2);
+  glSetInt(GL_COLOR, rgba(col.r,col.g,col.b,col.a*clip(4-time*4,0,1)));
+  meta.buffer.renderDefault();
+  setMatrix(MAT_MODEL, &mOuter);
+  glSetInt(GL_COLOR, rgba(col.r,col.g,col.b,col.a));
+  meta.buffer.renderDefault();
+  setMatrix(MAT_MODEL, &mInner);
+  meta.buffer.renderDefault();
+  setMatrix(MAT_MODEL, &mInner2);
+  glSetInt(GL_COLOR, rgba(col.r,col.g,col.b,col.a*clip(time*4-3,0,1)));
+  meta.buffer.renderDefault();
+
+
+
+  solidRender.renderEnd();
+  background.mainEnd();
+}

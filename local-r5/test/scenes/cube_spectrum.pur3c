@@ -1,0 +1,218 @@
+#include "mathutils.pur3h"
+#include "Kicker.pur3h"
+#include "Background.pur3h"
+#include "modelCube.pur3h"
+#include "VertexBuffer.pur3h"
+#include "JumpCamera.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "RandomShape.pur3h"
+
+const int SPEC_ELEMENTS = 16;
+const int SPEC_LINES = 32;
+const int LINES_PER_SEC = 15;
+
+const int RT_FLAT = 0;
+const int RT_THINCYLINDER = 1;
+const int RT_CYLINDER = 2;
+const int RT_MAX = 2; // same as last one
+
+CJumpCamera camera;
+CRandomShape shape;
+CBackground background;
+CRandomRenderSolid solidRender;
+int renderType;
+float heightMultiplier;
+bool stretch;
+
+float average[SOUND_BUFFER_SIZE];
+int naverage;
+
+class CSpectrumLine {
+  CVertexBuffer cubes;
+  float values[SPEC_ELEMENTS];
+
+  void create() {
+    cubes.create(shape.buffer.type, shape.buffer.used*SPEC_ELEMENTS);
+    //print("SHAPE", shape.buffer.used);
+    //print("ELEMENTS", SPEC_ELEMENTS);
+    //print("TOTAL", shape.buffer.used*SPEC_ELEMENTS);
+    //print("ALLOC", cubes.size);
+    cubes.used = 0;
+    cubes.setDefaultRenderType(shape.buffer.defaultRenderType);
+    for (int i=0;i<SPEC_ELEMENTS;i++)
+      values[i] = 0;
+  }
+
+  void destroy() {
+    cubes.destroy();
+  }
+
+  void render() {
+    cubes.renderDefault();
+  }
+
+  void setup(float *buf) {
+    int n[SPEC_ELEMENTS];
+    /* set with current waveform data */
+    for (int i=0;i<SPEC_ELEMENTS;i++)
+      n[i] = 0;
+    for (int i=0;i<SOUND_BUFFER_SIZE;i++) {
+      int p = i * SPEC_ELEMENTS / SOUND_BUFFER_SIZE;
+      n[p]++;
+      values[p] += buf[i];
+    }
+    for (int i=0;i<SPEC_ELEMENTS;i++)
+      values[i] /= n[i];
+    /* setup cubes */
+    Matrix mi;
+    matIdentity(&mi);
+    cubes.allocate(shape.buffer.used*SPEC_ELEMENTS);
+    cubes.used = 0;
+
+    for (int i=0;i<SPEC_ELEMENTS;i++) {
+      float height = values[i]*heightMultiplier;
+      Matrix ma, mb;
+      if (stretch) {
+        matTranslate(&ma, &mi, i, height, 0);
+        matScale(&mb, &ma, 0.4, height, 0.4);
+      } else {
+        matTranslate(&ma, &mi, i, height*3, 0);
+        matScale(&mb, &ma, 0.4, 0.4, 0.4);
+      }
+      cubes.append(&shape.buffer, &mb);
+    }
+  }
+};
+
+CSpectrumLine lines[SPEC_LINES];
+int line_current;
+float line_time;
+
+export void init() {
+  background.create();
+  solidRender.create();
+
+  shape.create(0, RSI_C5 | RSI_C6 | RSI_C7);
+
+  line_current = 0;
+  line_time = 0;
+  for (int i=0;i<SPEC_LINES;i++)
+    lines[i].create();
+  
+  renderType = randint(0,RT_MAX+1);
+  if (renderType > RT_MAX) renderType = RT_FLAT; // hack to give FLAT a bit more time :)
+
+  int t = xmlInt("CubeSpectrumType", 0); if (t>0) renderType=t-1;
+  /*<Enum id="CubeSpectrumType" name="Random" value="" />*/
+  /*<Enum id="CubeSpectrumType" name="Flat" value="1" />*/
+  /*<Enum id="CubeSpectrumType" name="Thin Cylinder" value="2" />*/
+  /*<Enum id="CubeSpectrumType" name="Cylinder" value="3" />*/
+  /*<Option id="CubeSpectrumType" area="fg" type="enum" name="Cube Spectrum Type"/>*/
+
+  if (renderType == RT_FLAT) {
+    camera.create(
+        Vector3(-SPEC_ELEMENTS, 2, -SPEC_LINES),
+        Vector3(SPEC_ELEMENTS*0.5, 8, SPEC_LINES*2),
+        Vector3(0, 0, 0),
+        Vector3(SPEC_ELEMENTS, 0, SPEC_LINES),
+        Vector3(0,1,0));
+  } else if ((renderType == RT_THINCYLINDER) | (renderType == RT_CYLINDER)) {  
+    camera.create(
+            Vector3(-SPEC_ELEMENTS*0.5, SPEC_ELEMENTS*0.5, -SPEC_ELEMENTS),
+            Vector3(SPEC_ELEMENTS*1.5, SPEC_ELEMENTS, SPEC_ELEMENTS),
+            Vector3(0, -1, -1),
+            Vector3(SPEC_ELEMENTS, 1, 1),
+            Vector3(0,1,0));
+  } else assert(0);
+
+  for (int i=0;i<SOUND_BUFFER_SIZE;i++)
+    average[i] = 0;
+  naverage = 0;
+  
+  heightMultiplier = 2;
+  if (renderType == RT_CYLINDER)
+    heightMultiplier *= 0.75;
+  
+  stretch = randint(false, true);
+  t = xmlInt("CubeSpectrumStretch", -1); if (t>=0) stretch=t!=0;
+  /*<Option id="CubeSpectrumStretch" area="fg" type="randomnoyes" name="Stretch Cube Spectrum"/>*/
+}
+
+
+export void kill() {
+  for (int i=0;i<SPEC_LINES;i++)
+    lines[i].destroy();
+  shape.destroy();
+  camera.destroy();
+  solidRender.destroy();
+  background.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  camera.step();
+
+  float current[SOUND_BUFFER_SIZE];
+  visGetFloatv(VIS_SOUND_SPECTRUM, &current);
+  for (int i=0;i<SOUND_BUFFER_SIZE;i++)
+    average[i] += current[i];
+  naverage++;
+
+  line_time += timePass*LINES_PER_SEC;
+  while (line_time > 1) {
+    line_current = (line_current+1) % SPEC_LINES;
+    lines[line_current].setup(&average);
+    line_time--;
+
+    for (int i=0;i<SOUND_BUFFER_SIZE;i++)
+      average[i]  = 0;
+    naverage = 0;;
+  }
+
+  background.step();
+}
+
+void renderLines() {      
+  Matrix base;
+  if ((renderType == RT_THINCYLINDER) | (renderType == RT_CYLINDER)) {  
+    matRotate(&base, &camera.matrix, (line_time*2*PI)/SPEC_LINES, 1,0,0);
+  } else 
+    matTranslate(&base, &camera.matrix, 0,0,line_time);
+
+  for (int i=0;i<SPEC_LINES;i++) {
+    int x = line_current - i;
+    if (x<0) x += SPEC_LINES;
+    Matrix m;
+    if (renderType == RT_FLAT) {
+      matTranslate(&m, &base, 0,0,i);
+    } else if (renderType == RT_THINCYLINDER) {  
+      matRotate(&m, &base, i*(2*PI)/SPEC_LINES, 1,0,0);
+    } else if (renderType == RT_CYLINDER) {
+      Matrix mt;
+      matRotate(&mt, &base, i*(2*PI)/SPEC_LINES, 1,0,0);
+      matTranslate(&m, &mt, 0,1.5,0);
+    }
+    setMatrix(MAT_MODEL, &m);
+    lines[x].render();
+  }
+}
+
+export void render() {
+    /* TODO: feedback pts */
+
+    setPerspective(125, visGetFloat(VIS_ASPECT), 0.1, 75);
+
+    // draw shadow behind
+    setMatrix(MAT_MODEL, &camera.matrix);
+    if (background.maskStart()) {
+      renderLines();
+      background.maskEnd();
+    }
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+    background.mainStart();
+    solidRender.renderStart( background.getBackgroundTexture() );
+    renderLines();
+    solidRender.renderEnd();
+    background.mainEnd();
+}

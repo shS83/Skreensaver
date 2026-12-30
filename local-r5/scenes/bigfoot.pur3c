@@ -1,0 +1,128 @@
+#include "mathutils.pur3h"
+#include "RandomShape.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+#include "medusa.pur3h"
+#include "Kicker.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "Background.pur3h"
+#include "JumpCamera.pur3h"
+
+const float TAIL_SPACING = 2;
+const float HALFLIFE = 0.4;
+
+float timePass, time;
+CRandomShape shape;
+float bass, lastBass;
+CKicker kicker;
+CMedusa medusa;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+
+export void init() {
+    background.create();
+
+    int MyTails;
+    int MyTailLength;
+    
+    shape.create(); // and old shape
+    MyTails = randintsqr(3, 20);
+    MyTailLength = getTrisPerFrame() / (MyTails * shape.buffer.used);
+    if (MyTailLength*MyTails > getObjectsPerFrame())
+      MyTailLength = getObjectsPerFrame() / MyTails;
+    if (MyTailLength>5)
+      MyTailLength = randintsqr(5,MyTailLength);
+    else
+      MyTailLength = 5;
+
+    int t;
+    t = xmlInt("Tails", 0); if (t>0) MyTails = t;
+    /*<Option id="Tails" area="fg" type="int" min="0" max="20" default="0" name="Tails" zeroMeansRandom="1" />*/
+    t = xmlInt("TailLength", 0); if (t>0) { if (t<3) t=3; MyTailLength = t; }
+    /*<Option id="TailLength" area="fg" type="int" min="0" max="20" default="0" name="Tail Length" zeroMeansRandom="1" />*/
+
+    medusa.create(MyTails, MyTailLength, TAIL_SPACING, HALFLIFE);
+
+    solidRender.create();
+    kicker.create();
+
+    float d = TAIL_SPACING*medusa.tailElements*2;
+    float e = d/4;
+    camera.create(Vector3(-d,-d,-d), Vector3(d,d,-d/2),
+                  Vector3(-e,-e,-e), Vector3(e,e,e),
+                  Vector3(0,1,0));
+
+    int type = randint(0,2);
+    t = xmlInt("BigfootTailType", 0); if (t>0) type = t-1;
+    /*<Enum id="BigfootTailType" name="Random" value="" />*/
+    /*<Enum id="BigfootTailType" name="Normal" value="1" />*/
+    /*<Enum id="BigfootTailType" name="Linear" value="2" />*/
+    /*<Enum id="BigfootTailType" name="Power" value="3" />*/
+    /*<Option id="BigfootTailType" area="fg" type="enum" name="Bigfoot Tail Type" />*/
+
+    if (type==0) {
+    } else if (type==1) {
+      for (int i=0;i<medusa.tailElements;i++)
+          medusa.sizes[i] = 0.5 + i * 2.0 / medusa.tailElements;
+    } else if (type==2) {
+      for (int i=0;i<medusa.tailElements;i++)
+          medusa.sizes[i] = 0.5 + 4.0 * pow(i / (float)medusa.tailElements, 2);
+    } else assert(0);
+
+    time = 0;
+}
+
+export void kill() {
+  camera.destroy();
+  medusa.destroy();
+  kicker.destroy();
+  shape.destroy();
+  background.destroy();
+  solidRender.destroy();
+}
+
+export void step() {
+    timePass = visGetFloat(VIS_TIME_DIFF);
+    time += timePass;
+    float bass = visGetFloat(VIS_SOUND_BASS);
+
+    kicker.step(timePass, bass);
+    medusa.step(&kicker.matrix, timePass);
+
+    background.step();
+    camera.step();
+}
+
+
+export void render() {
+    setPerspective(90, visGetFloat(VIS_ASPECT), 2,
+                   TAIL_SPACING*medusa.tailElements*4);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    float size = getSizeMultiplier();
+
+    // draw dots for feedback
+    if (background.feedbackStart(medusa.tails*medusa.tailElements)) {
+      for (int i=0;i<medusa.tails;i++) {
+          for (int j=1;j<medusa.tailElements;j++) {
+              background.feedbackPoint(medusa.getPosition(i,j), 1 + 2 * medusa.sizes[j] * size);
+          }
+      }
+      background.feedbackEnd();
+    }
+
+    // ---------------------------------------------- 3D
+    if (background.maskStart()) {
+      setMatrix(MAT_MODEL, &camera.matrix);
+      medusa.renderModel(&shape.buffer, size);
+      background.maskEnd();
+    }
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+    background.mainStart();
+    solidRender.renderStart(background.getBackgroundTexture());
+    medusa.renderModel(&shape.buffer, size);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

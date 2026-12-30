@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Tile 2x2">
+    <Filename>bin/overlay_tile.pur3s</Filename>
+    <Data>
+      <Name>Tile 2x2</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_tile_2x2</SceneId>
+      <TilesX>2</TilesX>
+      <TilesY>2</TilesY>
+      <Mirror>0</Mirror>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>     
+  <Scene id="Tile 2x1">
+    <Filename>bin/overlay_tile.pur3s</Filename>
+    <Data>
+      <Name>Tile 2x1</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_tile_2x1</SceneId>
+      <TilesX>2</TilesX>
+      <TilesY>1</TilesY>
+      <Mirror>0</Mirror>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>  
+  <Scene id="Tile 1x2">
+    <Filename>bin/overlay_tile.pur3s</Filename>
+    <Data>
+      <Name>Tile 1x2</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_tile_1x2</SceneId>
+      <SchemeId>1x2</SchemeId>
+      <TilesX>1</TilesX>
+      <TilesY>2</TilesY>
+      <Mirror>0</Mirror>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>  
+  <Scene id="Tile 4x4">
+    <Filename>bin/overlay_tile.pur3s</Filename>
+    <Data>
+      <Name>Tile 4x4</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_tile_4x4</SceneId>
+      <SchemeId>4x4</SchemeId>
+      <TilesX>4</TilesX>
+      <TilesY>4</TilesY>
+      <Mirror>0</Mirror>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>  
+
+  <Scene id="Mirror 2x2">
+    <Filename>bin/overlay_tile.pur3s</Filename>
+    <Data>
+      <Name>Mirror 2x2</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_mirror_2x2</SceneId>
+      <TilesX>2</TilesX>
+      <TilesY>2</TilesY>
+      <Mirror>1</Mirror>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>     
+  <Scene id="Mirror 2x1">
+    <Filename>bin/overlay_tile.pur3s</Filename>
+    <Data>
+      <Name>Mirror 2x1</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_mirror_2x1</SceneId>
+      <TilesX>2</TilesX>
+      <TilesY>1</TilesY>
+      <Mirror>1</Mirror>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>  
+  <Scene id="Mirror 1x2">
+    <Filename>bin/overlay_tile.pur3s</Filename>
+    <Data>
+      <Name>Mirror 1x2</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_mirror_1x2</SceneId>
+      <SchemeId>1x2</SchemeId>
+      <TilesX>1</TilesX>
+      <TilesY>2</TilesY>
+      <Mirror>1</Mirror>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>  
+  <Scene id="Mirror 4x4">
+    <Filename>bin/overlay_tile.pur3s</Filename>
+    <Data>
+      <Name>Mirror 4x4</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_mirror_4x4</SceneId>
+      <SchemeId>4x4</SchemeId>
+      <TilesX>4</TilesX>
+      <TilesY>4</TilesY>
+      <Mirror>1</Mirror>
+      <HasFadeOut>1</HasFadeOut>
+    </Data>
+  </Scene>  
+</SceneList>

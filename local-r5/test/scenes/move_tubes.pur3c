@@ -1,0 +1,204 @@
+#include "mathutils.pur3h"
+#include "Tunnel.pur3h"
+#include "Mover.pur3h"
+#include "Background.pur3h"
+#include "TrailTexture.pur3h"
+#include "JumpCamera.pur3h"
+
+const int TUNNEL_SECTIONS = 6;
+const int SECTION_LENGTH = 4;
+const int SECTION_DIVISION = 12;
+
+const int TUBES = 32;
+
+float movAmount;
+int shader;
+
+class CSection {
+    CMover[TUBES] tubes;
+    Vector3[TUBES] tubePos; // pos calculated from 'move' on 'tubes', and translated into tunnel coordinates
+};
+CTunnel tunnel;
+CSection[TUNNEL_SECTIONS] sections;
+CVertexBuffer buffer;
+CBackground background;
+CTrailTexture texture;
+CJumpCamera camera;
+
+export void init() {
+     int i,j;
+
+     background.create();
+     camera.create(Vector3(-0.7,-0.7,-2), Vector3(0.7,0.7,-2),
+                   Vector3(-3,-3,-5), Vector3(3,3,-5),
+                   Vector3(0,1,0));
+
+     tunnel.create(TUNNEL_SECTIONS, SECTION_LENGTH);
+     buffer.create(VB_T2_V3, 0);
+     for (i=0;i<TUNNEL_SECTIONS;i++) {
+         for (j=0;j<TUBES;j++) {
+             Vector3 tMin = {j*2*PI/TUBES, 1, 0};
+             Vector3 tMax = {tMin.x+PI, 1.5, 0};
+
+             sections[i].tubes[j].create(tMin, tMax);
+         }
+     }
+     shader = shaderLoad("vSimple.glsl", "fTexture.glsl");
+     texture.create();
+     movAmount = TUNNEL_SECTIONS; // so we re-make what we need
+
+    // set the texture coords initially
+    T2V3 *vp = buffer.lockT2V3(8*TUBES*SECTION_DIVISION*(TUNNEL_SECTIONS-3));
+    int sec,x;
+    for (sec=3;sec<TUNNEL_SECTIONS;sec++) {
+         for (x=0;x<SECTION_DIVISION;x++) {
+             float xa = ((x/(float)SECTION_DIVISION) + sec-3) / (TUNNEL_SECTIONS-3);
+             float xb = (((x+1)/(float)SECTION_DIVISION) + sec-3) / (TUNNEL_SECTIONS-3);
+
+             for (j=0;j<TUBES*2;j++) {
+                 vp->tex.x = xa;
+                 vp->tex.y = 0;
+                 vp++;
+                 vp->tex.x = xa;
+                 vp->tex.y = 1;
+                 vp++;
+                 vp->tex.x = xb;
+                 vp->tex.y = 1;
+                 vp++;
+                 vp->tex.x = xb;
+                 vp->tex.y = 0;
+                 vp++;
+             }
+         }
+     }
+     buffer.unlock();
+}
+
+export void kill() {
+    int i,j;
+
+    tunnel.destroy();
+    buffer.destroy();
+    for (i=0;i<TUNNEL_SECTIONS;i++)
+         for (j=0;j<TUBES;j++)
+             sections[i].tubes[j].destroy();
+    shaderDestroy(shader);
+    texture.destroy();
+    background.destroy();
+    camera.destroy();
+}
+
+export void step() {
+  camera.step();
+
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+
+  movAmount = soundSync(movAmount);
+  if (movAmount<0) movAmount=0;
+
+  while (movAmount>=1) {
+     movAmount -= 1;
+     tunnel.nextSection();
+  }
+
+  // work out positions for stuff
+  for (int i=0;i<TUNNEL_SECTIONS;++i) {
+     CTunnelSection *tsec = &tunnel.sections[i];
+     for (int j=0;j<TUBES;j++) {
+        Vector3 ps = sections[i].tubes[j].move(timePass*(visGetFloat(VIS_SOUND_BASS)+1));
+        sections[i].tubePos[j] = ps;
+     }
+  }
+
+  bool first = true;
+  float xa;
+  Vector3 sidea,upa,posa,tubesidea,tubeupa; // caches for last iteration of loop
+  Vector3[TUBES] tubeVa;
+
+  float size = getSizeMultiplier();
+
+  int xmax = (TUNNEL_SECTIONS-3)*SECTION_DIVISION;
+  T2V3 *vptr = buffer.lockT2V3(8*TUBES*(xmax-1));
+  T2V3 *vp = vptr-1; // -1 because we use preincremenrt
+  for (int x=0;x<xmax;x++) {
+     float xb = (x/(float)SECTION_DIVISION) + movAmount;
+     int sec = (int)xb+3;
+     xb = xb - (int)xb;
+     CTunnelSection *tseca = tunnel.getSection(sec-3);
+     CTunnelSection *tsecb = tunnel.getSection(sec-2);
+     CTunnelSection *tsecc = tunnel.getSection(sec-1);
+     CTunnelSection *tsecd = tunnel.getSection(sec);
+     CSection *seca = &sections[(tunnel.backSection+sec-3) % TUNNEL_SECTIONS];
+     CSection *secb = &sections[(tunnel.backSection+sec-2) % TUNNEL_SECTIONS];
+     CSection *secc = &sections[(tunnel.backSection+sec-1) % TUNNEL_SECTIONS];
+     CSection *secd = &sections[(tunnel.backSection+sec) % TUNNEL_SECTIONS];
+
+     Vector3 sideb = vInterp(tseca->side, tsecb->side, tsecc->side, tsecd->side, xb);
+     Vector3 upb =   vInterp(tseca->up, tsecb->up, tsecc->up, tsecd->up, xb);
+     Vector3 posb =   vInterp(tseca->pos, tsecb->pos, tsecc->pos, tsecd->pos, xb);
+     Vector3 tubesideb = vMul(sideb, 0.2*size);
+     Vector3 tubeupb = vMul(upb, 0.2*size);
+
+     for (int j=0;j<TUBES;++j) {
+         Vector3 tb = vInterp(seca->tubePos[j], secb->tubePos[j], secc->tubePos[j], secd->tubePos[j], xb);
+         Vector3 va = tubeVa[j];
+         Vector3 vb = vAdd(posb, vAdd(vMul(sideb, sin(tb.x)*tb.y), vMul(upb, cos(tb.x)*tb.y)));
+         if (!first) {
+             (++vp)->pos = vAdd(va, tubesidea);
+             (++vp)->pos = vSub(va, tubesidea);
+             (++vp)->pos = vSub(vb, tubesideb);
+             (++vp)->pos = vAdd(vb, tubesideb);
+
+             (++vp)->pos = vAdd(va, tubeupa);
+             (++vp)->pos = vSub(va, tubeupa);
+             (++vp)->pos = vSub(vb, tubeupb);
+             (++vp)->pos = vAdd(vb, tubeupb);
+         }
+         tubeVa[j] = vb;
+     }
+     first = false;
+     xa = xb;
+     sidea = sideb;
+     upa = upb;
+     posa = posb;
+     tubesidea = tubesideb;
+     tubeupa = tubeupb;
+  }
+  buffer.unlock();
+
+  texture.step();
+  background.step();
+}
+
+export void render() {
+   Matrix ma,mb,mc;
+
+   Vector3 cEye = tunnel.getPos(movAmount);
+   Vector3 cObj = tunnel.getPos(movAmount+1);
+   Vector3 cUp = tunnel.getUp(movAmount);
+   matIdentity(&mb);
+   matLookAt(&mc, &mb, &cEye, &cObj, &cUp);
+   matMul(&ma, &camera.matrix, &mc);
+
+   setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 40);
+   setMatrix(MAT_MODEL, &ma);
+
+   if (background.maskStart()) {
+     shaderBind(shader);
+     glSetInt(GL_DEPTH_MASK, 0);
+     glBlendFunc(GL_ONE, GL_ONE);
+     texBind(0, texture.texture);
+     buffer.render(VB_QUADS);
+     background.maskEnd();
+   }
+
+   background.mainStart();
+   shaderBind(shader);
+   glSetInt(GL_DEPTH_MASK, 0);
+   glBlendFunc(GL_ONE, GL_ONE);
+   texBind(0, texture.texture);
+   buffer.render(VB_QUADS);
+   texUnBind(0);
+   background.mainEnd();
+}
+

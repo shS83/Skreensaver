@@ -1,0 +1,59 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+CVertexBuffer vbSquare;
+int shader;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+  shader = shaderLoad("vSimple.glsl", "fTexMinorDesaturate.glsl");
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shader);
+}
+
+export void render() {
+ int i,j;
+
+ Matrix identity;
+ matIdentity(&identity);
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ float stereoSep = visGetFloat(VIS_TWEAK_STEREO_SEP);
+  
+ visSetFloat(VIS_TWEAK_CAMSHIFTX, stereoSep);
+ visRenderChildToTexture(0, timePass, -1, -1);
+ int sceneATex = visGetRenderedTexture();
+  
+ visSetFloat(VIS_TWEAK_CAMSHIFTX, -stereoSep);
+ visRenderChildToTexture(0, 0, -1, -1);
+ int sceneBTex = visGetRenderedTexture();
+
+ visSetFloat(VIS_TWEAK_CAMSHIFTX, 0);
+
+ // render actual visible stuff
+ glClear(0,0,0,1,GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+ shaderBind(shader);
+
+ glBlendFunc(GL_ONE, GL_ONE);
+
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, &identity);
+
+ texBind(0, sceneATex);
+ glSetInt(GL_COLOR, rgba(0,0.86,0.86,1)); // 0,1,1
+ vbSquare.render(VB_QUADS);
+
+ texBind(0, sceneBTex);
+ glSetInt(GL_COLOR, rgba(1,0.2,0.2,1)); //0.8,0,0
+ vbSquare.render(VB_QUADS);
+
+ // we're done with these two textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+}

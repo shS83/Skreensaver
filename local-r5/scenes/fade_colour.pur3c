@@ -1,0 +1,66 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+float time;
+float totalTime;
+CVertexBuffer vbSquare;
+int shader;
+Colour4 colour;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shader = shaderLoad("vSimple.glsl", "fSimple.glsl");
+
+  time = 0;
+  totalTime = xmlFloat("Time",1);
+  colour = toColour4(xmlInt("Colour", 0xFF000000));
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shader);
+}
+
+export void step() {
+  float timepass = visGetFloat(VIS_TIME_DIFF);
+  if (timepass<0) timepass = 0;
+  time += timepass / totalTime;
+  if (time>=1) time=1;
+}
+
+export void render() {
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ // render one scene, then the other
+ if (time < 0.5)
+   visRenderChildToScreen(0, timePass);
+ else
+   visRenderChildToScreen(1, timePass);
+
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ glSetInt(GL_DEPTH_MASK, 0);
+
+ Matrix identity;
+ matIdentity(&identity);
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, &identity);
+
+ float alpha = (1+cos(time * PI * 2)) * 0.5;
+
+ // render colour over the top
+ glBlendFunc(GL_ONE_MINUS_SRC_ALPHA, GL_SRC_ALPHA);
+ shaderBind(shader);
+ 
+ glSetInt(GL_COLOR, rgba(colour.r, colour.g, colour.b, alpha));
+ vbSquare.render(VB_QUADS);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+ glSetInt(GL_DEPTH_MASK, 1);
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="background_morphyrefullscreen">
+  <Filename>bin/background.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>background</SceneId>
+   <SchemeId>morphyrefullscreen</SchemeId>
+   <Weight>0.0</Weight>
+   <Styles/>
+   <BgType>BG_FLAT</BgType>
+   <BgTexture>morphyrefullscreen.png</BgTexture>
+   <MidType>MD_WARP</MidType>
+   <MidTexture/>
+   <FgType>FG_ENVMAP_BG_SOLID</FgType>
+   <FgTexture/>
+   <BgColour>0xFFFFFFFF</BgColour>
+   <MaskColour>0xFF000000</MaskColour>
+  </Data>
+ </Scene>
+</SceneList>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Hue">
+    <Filename>bin/overlay_hue.pur3s</Filename>
+    <Data>
+      <Name>Hue</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_hue</SceneId>
+    </Data>
+  </Scene>     
+</SceneList>

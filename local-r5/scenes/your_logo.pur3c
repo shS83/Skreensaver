@@ -1,0 +1,109 @@
+#include "mathutils.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "VertexBuffer.pur3h"
+#include "JumpCamera.pur3h"
+#include "Background.pur3h"
+#include "Kicker.pur3h"
+#include "medusa.pur3h"
+
+CVertexBuffer shape;
+CRandomRenderSolid shapeRender;
+CJumpCamera camera;
+CKicker kicker;
+CBackground background;
+CMedusa twist;
+
+export void init() {
+  background.create();
+
+  int filename[256];
+  xmlString(&filename, 256, "Model", "");
+  /*<Option id="Model" area="fg" type="model" name="Model" />*/
+  if (filename[0]) {
+    shape.createFromFile(&filename);
+  } else {
+    int r = randint(0,1);
+    if (r==0)
+      shape.createT2N3V3File("yourlogo.t2n3v3");
+    if (r==1)
+      shape.createT2N3V3File("morphyre.t2n3v3");
+  }
+  shapeRender.create();
+  kicker.create();
+  camera.create(Vector3(-5,-4,3), Vector3(5,4,7),
+                Vector3(-1.5,-1.5,-0.5), Vector3(1.5,1.5,0.5),
+                Vector3(0,1,0));
+  camera.upRotation = 0.5;
+  twist.create(3, 10, 0.3, 0.5);
+}
+
+export void kill() {
+    shape.destroy();
+    shapeRender.destroy();
+    kicker.destroy();
+    camera.destroy();
+    twist.destroy();
+    background.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  kicker.step(timePass, visGetFloat(VIS_SOUND_BASS)*0.25);
+  kicker.pullback(timePass, 0.1);
+  // now set up the elements for the twister
+  twist.getTail(0)[1] = vTransform(Vector3(1,0,0), &kicker.matrix);
+  twist.getTail(1)[1] = vTransform(Vector3(0,1,0), &kicker.matrix);
+  twist.getTail(2)[1] = vTransform(Vector3(0,0,1), &kicker.matrix);
+  twist.step((Matrix*)NULL, visGetFloat(VIS_TIME_DIFF));
+
+  camera.step();
+  background.step();
+}
+
+void renderMain(bool real) {
+  glSetInt(GL_DEPTH_MASK, false);
+
+  for (int i=twist.tailElements-1;i>=1;i--) {
+    // set the correct matrix
+    Vector3 vx = twist.getPosition(0,i);
+    Vector3 vy = twist.getPosition(1,i);
+    Vector3 vz = twist.getPosition(2,i);
+    Matrix mat = {
+        vx.x, vx.y, vx.z, 0,
+        vy.x, vy.y, vy.z, 0,
+        vz.x, vz.y, vz.z, 0,
+           0,    0,    0, 1 };
+    Matrix matT;
+    matMul(&matT, &camera.matrix, &mat);
+    setMatrix(MAT_MODEL, &matT);
+
+    if ((i==1) & real) {
+      glSetInt(GL_COLOR, rgba(1,1,1,1));
+      glSetInt(GL_DEPTH_MASK, true);
+    }
+
+    shape.renderDefault();
+  }
+
+
+}
+
+export void render() {
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 40);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    if (background.maskStart()) {
+      glSetInt(GL_COLOR, rgba(1,1,1,0.3 / twist.tailElements));
+      renderMain(false);
+      background.maskEnd();
+    }
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+    background.mainStart();
+    shapeRender.renderStart(background.getBackgroundTexture());
+    glSetInt(GL_COLOR, rgba(1,1,1,3.0 / twist.tailElements));
+    renderMain(true);
+    shapeRender.renderEnd();
+    background.mainEnd();
+}
+

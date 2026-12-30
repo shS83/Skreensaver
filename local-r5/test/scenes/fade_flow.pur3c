@@ -1,0 +1,103 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+#include "FlowMapFunctions.pur3h"
+
+float time;
+CVertexBuffer vbSquare;
+int shaderTex, shaderCombine, shaderFlow;
+int texFeedback, texFlow;
+
+export void init() {
+  int i,j;
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+  shaderTex = shaderLoad("vSimple.glsl", "fTexColorNoAlpha.glsl");
+  shaderCombine = shaderLoad("vSimple.glsl", "fCombine.glsl");
+  shaderFlow = shaderLoad("vSimple.glsl", "fFlowColor.glsl");
+  texFeedback = 0;
+  texFlow = createRandomFlowMapTexture();
+
+  time = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shaderTex);
+  shaderDestroy(shaderCombine);
+  shaderDestroy(shaderFlow);
+  if (texFeedback)
+    texRenderFinished(texFeedback);
+  texDestroy(texFlow);
+}
+
+export void step() {
+  float timepass = visGetFloat(VIS_TIME_DIFF);
+  if (timepass<0) timepass = 0;
+  time += timepass*0.5;
+  if (time>=1) time=1;
+}
+
+export void render() {
+ Matrix identity;
+ matIdentity(&identity);
+ setOrtho(-1,1,-1,1);
+ setMatrix(MAT_MODEL, &identity);
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+ visRenderChildToTexture(1, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneBTex = visGetRenderedTexture();
+ 
+ float flow_alpha  = clip(time*2  ,0,1);
+ float scene_alpha = clip(time*3-2,0,1);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ glSetInt(GL_DEPTH_MASK, 0);
+
+ // ### render flowmap ###
+ texRenderBegin(-1,-1);
+
+ // feedback
+ if (texFeedback) {
+   glBlendFunc(GL_ONE, GL_ZERO);
+   shaderBind(shaderFlow);
+   glSetInt(GL_COLOR, 0xFFFFFFFF);
+   texBind(0, texFeedback);
+   texBind(1, texFlow);
+   vbSquare.render(VB_QUADS);
+ }
+
+ // actual scene over it
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ shaderBind(shaderTex);
+ texBind(0, sceneATex);
+ glSetInt(GL_COLOR, rgba(1,1,1,1-flow_alpha));
+ vbSquare.render(VB_QUADS);
+ glBlendFunc(GL_ONE, GL_ZERO);
+
+ if (texFeedback)
+   texRenderFinished(texFeedback);
+ texFeedback = texRenderEnd();
+
+ // ### combine with next scene ###
+
+ glBlendFunc(GL_ONE, GL_ZERO);
+  shaderBind(shaderCombine);
+  texBind(0, texFeedback);
+  texBind(1, sceneBTex);
+  glSetInt(GL_COLOR, rgba(1,1,1,scene_alpha));
+  vbSquare.render(VB_QUADS);
+
+ // we're done with these two textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+
+ // set all back to normal
+ glSetInt(GL_DEPTH_TEST, 1);
+ glSetInt(GL_DEPTH_MASK, 1);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

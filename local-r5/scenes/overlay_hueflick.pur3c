@@ -1,0 +1,138 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+
+const float BEAT_THRESH = 0.2;
+
+CSquare square;
+int shaderHue;
+float alpha;
+
+class CTile {
+  float hue;
+  bool beatBelow;
+  float amtBass,amtMid,amtTreb;
+
+  void create() {
+   beatBelow = false;
+   hue = (2*rand()) - 1;
+   amtBass = rand();
+   amtMid = rand();
+   amtTreb = rand();
+  }
+
+  void step() {
+   float beat = visGetFloat(VIS_SOUND_BASS)*amtBass + visGetFloat(VIS_SOUND_MID)*amtMid + visGetFloat(VIS_SOUND_TREBLE)*amtTreb;
+   if (beat<-BEAT_THRESH)
+     beatBelow = true;
+   if (beat>BEAT_THRESH && beatBelow) {
+     hue = (rand()*2)-1;
+     beatBelow = false;
+   }
+  }
+};
+
+int tilesx, tilesy, tiles;
+CTile *tile;
+bool mirror;
+
+
+
+export void init() {
+  square.create();
+
+  shaderHue = shaderLoad("vSimple.glsl", "fHue.glsl");
+  mirror = xmlInt("Mirror", 0)!=0;  
+  tilesx = xmlInt("TilesX", 2);
+  tilesy = xmlInt("TilesY", 2);
+  if (tilesx<1) tilesx=1;
+  if (tilesy<1) tilesy=1;
+  tiles = tilesx*tilesy;
+  tile = new CTile[tiles];
+  for (int i=0;i<tiles;i++)
+    tile[i].create();
+  alpha = 0;
+}
+
+export void kill() {
+  delete tile;
+  square.destroy();
+  shaderDestroy(shaderHue);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+
+  if (xmlInt("FadeOut", 0)) {
+    alpha -= timePass;
+    if (alpha<=0) {
+      alpha=0;
+      visSetInt(VIS_FINISHED,1); // this will force the overlay to be removed
+    }  
+  } else {
+    alpha += timePass;
+    if (alpha>1) alpha=1;
+  }
+  
+  for (int i=0;i<tiles;i++)
+    tile[i].step();
+}
+
+export void render() {
+ Matrix identity;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ int sceneTex; 
+
+ visRenderChildToTexture(0, timePass, -1, -1);
+ sceneTex = visGetRenderedTexture();
+
+ shaderBind(shaderHue);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setIdentity(MAT_MODEL);
+
+
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ texBind(0, sceneTex);
+
+ setOrtho(0,1+(tilesx-1)*alpha,0,1+(tilesy-1)*alpha);
+ int i=0;
+ for(int y=0;y<tilesy;y++) {
+   float ty = mirror ? (y&1) : 0; // flip odd rows
+   for(int x=0;x<tilesx;x++) {
+     // work out the hue values    
+     float hueVal = tile[i].hue;
+     float brightVal = visGetFloat(VIS_TWEAK_BRIGHTNESS)+1;
+     float satVal = visGetFloat(VIS_TWEAK_SATURATION)+1;
+     float hue[3] = {0,0,0};
+     if (hueVal>0) {
+       hue[0] = 1-hueVal;
+       hue[1] = hueVal;
+     } else {
+       hue[0] = 1+hueVal;
+       hue[2] = -hueVal;
+     } 
+     hue[0] = (1-alpha) + (hue[0]*satVal + 0.333*(1-satVal))*brightVal*alpha;
+     hue[1] = (hue[1]*satVal + 0.333*(1-satVal))*brightVal*alpha;
+     hue[2] = (hue[2]*satVal + 0.333*(1-satVal))*brightVal*alpha; 
+     shaderUniform4("hsb",hue[0],hue[1],hue[2],0);
+
+     float tx = mirror ? (x&1) : 0; // flip off columns
+
+     square.renderAt(x,y,x+1,y+1,
+                     tx,ty,1-tx,1-ty);
+     i++;
+   }
+ }
+
+ texUnBind(0);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+
+ // we're done with this texture
+ texRenderFinished(sceneTex);
+
+}

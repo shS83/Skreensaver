@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Soundgraph">
+    <Filename>bin/overlay_soundgraph.pur3s</Filename>
+    <Data>
+      <Name>Sound Graph</Name>
+      <Type>overlay</Type>
+      <SceneId>overlay_soundgraph</SceneId>
+    </Data>
+  </Scene>        
+</SceneList>

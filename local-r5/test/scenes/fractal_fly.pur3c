@@ -1,0 +1,200 @@
+#include "mathutils.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "ColourParticles.pur3h"
+
+class CFractalPoint {
+    Vector3 pos;
+    Vector3 dir;
+    Vector3 up;
+
+    void iterate(CFractalPoint *pa, CFractalPoint *pb) {
+        Vector3 side = vNorm(vCross(dir, up));
+        pa->up = side;
+        pb->up = vMul(side,-1);
+        pa->dir = vNorm(vAdd(dir,vMul(up, 0.5)));
+        pb->dir = vNorm(vSub(dir,vMul(up, 0.5)));
+
+        Vector3 newPos = vAdd(pos, vMul(dir, 4));
+
+
+
+        pa->pos = vAdd(newPos,up)
+        pb->pos = vSub(newPos,up)
+    }
+};
+
+float amt;
+CBackground background;
+int shader;
+int texFractal;
+Colour4 fractalColour;
+bool addTexture;
+
+CColourParticles fractalBuffer;
+CFractalPoint[4] cameraPos;
+Vector3[4] cameraOffset;
+int[4] cameraChoice;
+CFractalPoint fractMain, fractSub;
+
+bool renderingMask;
+
+
+
+export void init() {
+  background.create();
+  fractalBuffer.create();
+
+  shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+  texFractal = texLoad("xml://Image");
+  /*<Option id="Image" area="fg" type="texture" name="Image"/>*/
+  addTexture = xmlInt("Add", 1);
+  /*<Option id="Add" area="fg" type="bool" name="Additive"/>*/
+
+  int c = xmlInt("Colour", 0xFFFFFFFF);
+  /*<Option id="Colour" area="fg" type="colour" name="Colour"/>*/
+  fractalColour = toColour4(c);
+
+  cameraPos[3].pos = Vector3(0,0,0);
+  cameraPos[3].dir = Vector3(0,0,1);
+  cameraPos[3].up = Vector3(0,1,0);
+
+  amt = 5;
+}
+
+export void kill() {
+  fractalBuffer.destroy();
+  background.destroy();
+
+  shaderDestroy(shader);
+  texDestroy(texFractal);
+}
+
+void recursiveAdd(int depth, CFractalPoint point, float amount, float size) {
+    depth--;
+
+    Colour4 col = {1,1,1,amount*0.75};
+    if (!renderingMask) {
+      col.r = fractalColour.r;
+      col.g = fractalColour.g;
+      col.b = fractalColour.b;
+      col.a *= fractalColour.a;
+    } else
+      col.a *= 0.25;
+    if (depth==0)
+        col.a *= amt;
+
+    fractalBuffer.yAxis = vMul(point.up,-1);
+    fractalBuffer.xAxis = vCross(point.dir, point.up);
+    fractalBuffer.add(point.pos, point.dir, size, col);
+
+    if (depth!=0) {
+        CFractalPoint pa, pb;
+        point.iterate(&pa, &pb);
+
+        recursiveAdd(depth, pa, amount, size);
+        recursiveAdd(depth, pb, amount, size);
+    }
+}
+
+export void step() {
+  amt = soundSync(amt*2)/2;
+  if (amt<0) amt=0;
+
+  while (amt>=1) {
+     CFractalPoint pa,pb;
+
+     amt -= 1;
+
+     cameraPos[0].iterate(&pa,&pb);
+     if (cameraChoice[0]==0) {
+         fractMain = pa;
+         fractSub = pb;
+     } else {
+         fractMain = pb;
+         fractSub = pa;
+     }
+
+     cameraPos[0] = cameraPos[1];
+     cameraPos[1] = cameraPos[2];
+     cameraPos[2] = cameraPos[3];
+     cameraChoice[0] = cameraChoice[1];
+     cameraChoice[1] = cameraChoice[2];
+     cameraChoice[2] = cameraChoice[3];
+
+
+     cameraPos[2].iterate(&pa,&pb);
+     cameraChoice[2] = randint(0,1);
+     if (cameraChoice[2]==0)
+         cameraPos[3] = pa;
+     else
+         cameraPos[3] = pb;
+
+     cameraOffset[0] = cameraOffset[1];
+     cameraOffset[1] = cameraOffset[2];
+     cameraOffset[2] = cameraOffset[3];
+     cameraOffset[3] = vAdd(cameraPos[3].pos, vRandom());
+  }
+
+  background.step();
+}
+
+void renderMain() {
+  glSetInt(GL_DEPTH_MASK, 0);
+  glSetInt(GL_DEPTH_TEST, 0);
+  if (addTexture)
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+  else
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glSetInt(GL_COLOR, 0xFFFFFFFF);
+
+  shaderBind(shader);
+  texBind(0, texFractal);
+  fractalBuffer.render();
+  glSetInt(GL_DEPTH_MASK, 1);
+  glSetInt(GL_DEPTH_TEST, 1);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+}
+
+export void render() {
+  int i,j;
+  Matrix mold,ma,mb,mc;
+
+  //float timePass = visGetFloat(VIS_TIME_DIFF);
+  //amt += timePass*(visGetFloat(VIS_SOUND_BASS)+1);
+
+  getMatrix(MAT_MODEL, &mold);
+
+  Vector3 fPos = vInterp(cameraOffset[0], cameraOffset[1], cameraOffset[2], cameraOffset[3], amt);
+  Vector3 fDir = vInterp(cameraPos[0].dir, cameraPos[1].dir, cameraPos[2].dir, cameraPos[3].dir, amt);
+  Vector3 cEye = vSub(fPos, vMul(fDir,4));
+  Vector3 cObj = fPos;
+  Vector3 cUp = vInterp(cameraPos[0].up, cameraPos[1].up, cameraPos[2].up, cameraPos[3].up, amt);
+
+   matIdentity(&mb);
+   matLookAt(&ma, &mb, &cEye, &cObj, &cUp);
+
+   setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 20);
+   setMatrix(MAT_MODEL, &ma);
+
+   float size = getSizeMultiplier();
+
+   fractalBuffer.start(fDir, 2*64);
+   recursiveAdd(6, fractMain, 1, 3*size);
+   recursiveAdd(6, fractSub, 1-amt, 3*size);
+   fractalBuffer.end();
+
+   if (background.maskStart()) {
+     renderingMask = true;
+     renderMain();
+     background.maskEnd();
+   }
+
+   background.mainStart();
+   renderingMask = false;
+   renderMain();
+   background.mainEnd();
+}
+
+

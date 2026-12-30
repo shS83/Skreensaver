@@ -1,0 +1,59 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+CVertexBuffer vbSquare;
+int shaderAvr;
+
+export void init() {
+  int i,j;
+
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shaderAvr = shaderLoad("vSimple.glsl", "fAverage4.glsl");
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shaderAvr);
+}
+
+export void step() {
+}
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ 
+ int sceneTex[4]; 
+
+ for (int i=0;i<4;i++) {
+   visRenderChildToTexture(0, timePass/4, OFFSCREEN_RES, OFFSCREEN_RES);
+   sceneTex[i] = visGetRenderedTexture();
+ }
+ shaderBind(shaderAvr);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ for (int i=0;i<4;i++)
+   texBind(i, sceneTex[i]);
+ vbSquare.render(VB_QUADS);
+ for (int i=0;i<4;i++)
+    texUnBind(i);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+
+ // we're done with this texture
+ 
+ for (int i=0;i<4;i++)
+   if (sceneTex[i])
+     texRenderFinished(sceneTex[i]);
+
+}

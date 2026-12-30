@@ -1,0 +1,251 @@
+#include "mathutils.pur3h"
+#include "VertexBuffer.pur3h"
+
+T2N3V3[16] CUBE_SIDE = {
+{{0,1},{0,1,0},{-1,1,1}},
+{{1,1},{0,1,0},{1,1,1}},
+{{1,0},{0,1,0},{1,1,-1}},
+{{0,0},{0,1,0},{-1,1,-1}},
+
+{{0,0},{0,-1,0},{-1,-1,-1}},
+{{1,0},{0,-1,0},{1,-1,-1}},
+{{1,1},{0,-1,0},{1,-1,1}},
+{{0,1},{0,-1,0},{-1,-1,1}},
+
+{{0,1},{1,0,0},{1,1,-1}},
+{{1,1},{1,0,0},{1,1,1}},
+{{1,0},{1,0,0},{1,-1,1}},
+{{0,0},{1,0,0},{1,-1,-1}},
+
+{{0,0},{-1,0,0},{-1,-1,-1}},
+{{1,0},{-1,0,0},{-1,-1,1}},
+{{1,1},{-1,0,0},{-1,1,1}},
+{{0,1},{-1,0,0},{-1,1,-1}},
+};
+
+T2N3V3[4] CUBE_BACK = {
+{{1,1},{0,0,1},{-1,-1,1}},
+{{0,1},{0,0,1},{1,-1,1}},
+{{0,0},{0,0,1},{1,1,1}},
+{{1,0},{0,0,1},{-1,1,1}},
+};
+
+T2N3V3[4] CUBE_FRONT = {
+{{0,0},{0,0,-1},{-1,-1,-1}},
+{{1,0},{0,0,-1},{1,-1,-1}},
+{{1,1},{0,0,-1},{1,1,-1}},
+{{0,1},{0,0,-1},{-1,1,-1}},
+};
+
+/*T2N3V3[4] SURFACE = {
+{{0,1},{0,1,0},{-5,1,5}},
+{{1,1},{0,1,0},{5,1,5}},
+{{1,0},{0,1,0},{5,1,-5}},
+{{0,0},{0,1,0},{-5,1,-5}},
+};*/
+
+const float SURFACE_ALPHA = 0.2;
+const float SURFACE_DEPTH = 3;
+const float SURFACE_FLATDEPTH = 1;
+T2C4N3V3[12] SURFACE = {
+{{0,1},{1,1,1,0},{0,1,0},{-20,1,SURFACE_DEPTH}},
+{{1,1},{1,1,1,0},{0,1,0},{20,1,SURFACE_DEPTH}},
+{{1,0},{1,1,1,SURFACE_ALPHA},{0,1,0},{20,1,SURFACE_FLATDEPTH}},
+{{0,0},{1,1,1,SURFACE_ALPHA},{0,1,0},{-20,1,SURFACE_FLATDEPTH}},
+
+{{0,1},{1,1,1,SURFACE_ALPHA},{0,1,0},{-20,1,SURFACE_FLATDEPTH}},
+{{1,1},{1,1,1,SURFACE_ALPHA},{0,1,0},{20,1,SURFACE_FLATDEPTH}},
+{{1,0},{1,1,1,SURFACE_ALPHA},{0,1,0},{20,1,-SURFACE_FLATDEPTH}},
+{{0,0},{1,1,1,SURFACE_ALPHA},{0,1,0},{-20,1,-SURFACE_FLATDEPTH}},
+
+{{0,1},{1,1,1,SURFACE_ALPHA},{0,1,0},{-20,1,-SURFACE_FLATDEPTH}},
+{{1,1},{1,1,1,SURFACE_ALPHA},{0,1,0},{20,1,-SURFACE_FLATDEPTH}},
+{{1,0},{1,1,1,0},{0,1,0},{20,1,-SURFACE_DEPTH}},
+{{0,0},{1,1,1,0},{0,1,0},{-20,1,-SURFACE_DEPTH}},
+};
+
+
+const int DIV_X = 8;
+const int DIV_Y = 8;
+
+float time, timepass;
+CVertexBuffer vbFront, vbBack, vbSide, vbSurface;
+int shaderTexPixel, shaderLitPixel, shaderColPixel;
+Vector3 rotateAxis;
+Vector3 zoomOutDir;
+
+export void init() {
+  int i,j;
+  timepass = 0.2;
+
+  vbFront.createFrom(&CUBE_FRONT, sizeof(CUBE_FRONT));
+  vbFront.setDefaultRenderType(VB_QUADS);
+  vbBack.createFrom(&CUBE_BACK, sizeof(CUBE_BACK));
+  vbBack.setDefaultRenderType(VB_QUADS);
+  vbSide.createFrom(&CUBE_SIDE, sizeof(CUBE_SIDE));
+  vbSide.setDefaultRenderType(VB_QUADS);
+  vbSurface.createFromT2C4N3V3(&SURFACE, sizeof(SURFACE));
+  vbSurface.setDefaultRenderType(VB_QUADS);
+
+  shaderLitPixel = shaderLoad("vLit.glsl", "fSimple.glsl");
+  shaderTexPixel = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+  shaderColPixel = shaderLoad("vSimple.glsl", "fSimple.glsl");
+
+  if (rand()>0.5)
+      rotateAxis = Vector3(1,0,0);
+  else
+      rotateAxis = Vector3(0,1,0);
+  zoomOutDir = Vector3((rand()-0.5)*4, rand()*2, 1);
+
+  time = 0;
+}
+
+export void kill() {
+  vbFront.destroy();
+  vbBack.destroy();
+  vbSide.destroy();
+  vbSurface.destroy();
+  shaderDestroy(shaderLitPixel);
+  shaderDestroy(shaderTexPixel);
+  shaderDestroy(shaderColPixel);
+}
+
+void setTexMatrix(Matrix *mTex, int x, int y, int flip) {
+    Matrix tTrans;
+/*    if (flip)
+        matTranslate(&tTrans, mTex, (DIV_X-1)-x, (DIV_Y-1)-y, 0)
+    else*/
+        matTranslate(&tTrans, mTex, x, y, 0);
+    setMatrix(MAT_TEXTURE, &tTrans);
+}
+
+void setModMatrix(Matrix *mModel, int x, int y) {
+    float ang = clip(((x+y-(DIV_X+DIV_Y))/(float)(DIV_X+DIV_Y)) + time*2, 0, 1);
+    float s = (3+cos(time*2*PI)) * 0.25;
+    Matrix mTrans, mRotateX, mRotateY, mScale, tTrans;
+    matTranslate(&mTrans, mModel, (x*2)+1, (y*2)+1, 0);
+    matRotate(&mRotateX, &mTrans, ang*PI, 1, 0, 0);
+    matRotate(&mRotateY, &mRotateX, ang*PI, 0, 1, 0);
+    matScale(&mScale, &mRotateY, s, s, s);
+    setMatrix(MAT_MODEL, &mScale);
+}
+
+void renderBlocks(Matrix mScale, int sceneATex, int sceneBTex) {
+     Matrix mIdentity;
+     matIdentity(&mIdentity);
+     Matrix tScale; // fiddle with texture matrix to allow us to shrink it all down
+     matScale(&tScale, &mIdentity, 1.0 / DIV_X, 1.0 / DIV_Y, 1);
+
+
+     setMatrix(MAT_TEXTURE, &mIdentity);
+     setMatrix(MAT_MODEL, &mIdentity);
+     int x,y;
+     // render the sides
+     texUnBind(0);
+     shaderBind(shaderLitPixel);
+     glSetInt(GL_COLOR, 0xFF7F7F7F);
+     for (y=0;y<DIV_Y;y++)
+         for (x=0;x<DIV_X;x++) {
+            setModMatrix(&mScale, x, y);
+            vbSide.renderDefault();
+         }
+     // render the old scene first
+     shaderBind(shaderTexPixel);
+     glSetInt(GL_COLOR, 0xFFFFFFFF);
+     // TODO: Huge hack - WHY isn't depth buffering working here????
+     if (time < 0.5) {
+         texBind(0, sceneATex);
+         for (y=0;y<DIV_Y;y++)
+             for (x=0;x<DIV_X;x++) {
+                setModMatrix(&mScale, x, y);
+                setTexMatrix(&tScale, x, y, 0);
+                vbFront.renderDefault();
+             }
+    }
+     // then the new scene over it...
+     if (time > 0.5) {
+         texBind(0, sceneBTex);
+         for (y=0;y<DIV_Y;y++)
+             for (x=0;x<DIV_X;x++) {
+                setModMatrix(&mScale, x, y);
+                setTexMatrix(&tScale, x, y, 1);
+                vbBack.renderDefault();
+             }
+     }
+}
+
+export void step() {
+ timepass = visGetFloat(VIS_TIME_DIFF)*0.5;
+ if (timepass<0) timepass = 0;
+ time += timepass;
+ if (time>=1) time=1;
+}
+
+export void render() {
+ int i,j;
+
+ float zoomOut = (1-cos(time*2*PI)) * 0.5;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ visRenderChildToTexture(0, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneATex = visGetRenderedTexture();
+ visRenderChildToTexture(1, timePass, OFFSCREEN_RES,OFFSCREEN_RES);
+ int sceneBTex = visGetRenderedTexture();
+ float alpha = (1-cos(time * PI)) * 0.5;
+
+
+
+ // render actual visible stuff
+ glClear(0,0,0,1,GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);//GL_ONE, GL_ZERO);
+ // setup initial matrices
+ Matrix mIdentity, mEye;
+ matIdentity(&mIdentity);
+ Vector3 vEye = vAdd(Vector3(0,0,2.4), vMul(zoomOutDir, zoomOut*3));
+ Vector3 vObj = Vector3(0,0,0);
+ Vector3 vUp = Vector3(0,1,0);
+ Matrix mTrans, mScale;
+
+ setPerspective(90, 1, 0.1, 40); // intentional aspect of 1
+
+ // reflection
+ glBlendFunc(GL_ONE, GL_ZERO);
+ glSetInt(GL_CULL_FACE, GL_CULL_FRONT);
+ matLookAt(&mEye, &mIdentity, &vEye, &vObj, &vUp);
+ matTranslate(&mTrans, &mEye, -1, -1, 0);
+ matScale(&mScale, &mTrans, 1.0 / DIV_X, -1.0 / DIV_Y, 0);
+ renderBlocks(mScale, sceneATex, sceneBTex);
+
+ glSetInt(GL_CULL_FACE, GL_CULL_BACK);
+
+ // render disc
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+ glSetInt(GL_COLOR, 0x80FFFFFF);
+ shaderBind(shaderColPixel);
+
+ matTranslate(&mTrans, &mEye, 0, -2, 0);
+ setMatrix(MAT_MODEL, &mTrans);
+ setMatrix(MAT_TEXTURE, &mIdentity);
+ vbSurface.renderDefault();
+
+
+ // normal
+ glBlendFunc(GL_ONE, GL_ZERO);
+ matLookAt(&mEye, &mIdentity, &vEye, &vObj, &vUp);
+ matTranslate(&mTrans, &mEye, -1, -1, 0);
+ matScale(&mScale, &mTrans, 1.0 / DIV_X, 1.0 / DIV_Y, 0);
+ renderBlocks(mScale, sceneATex, sceneBTex);
+
+
+ // reset stuff
+ setMatrix(MAT_TEXTURE, &mIdentity);
+ setMatrix(MAT_MODEL, &mIdentity);
+ glSetInt(GL_CULL_FACE, GL_CULL_NONE);
+
+ // we're done with these two textures
+ texRenderFinished(sceneATex);
+ texRenderFinished(sceneBTex);
+
+ visSetInt(VIS_FINISHED, time>=0.99);
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="pan_and_zoom_test">
+  <Filename>bin/pan_and_zoom.pur3s</Filename>
+  <Data>
+        <Type>scene</Type>
+        <SceneId>pan_and_zoom</SceneId>
+        <SchemeId>test</SchemeId>
+        <Texture>morphyrefullscreen.png</Texture>
+        <Time>10</Time>
+        <AutoRestart>1</AutoRestart>
+        <Pan1X>0</Pan1X>
+        <Pan1Y>0</Pan1Y>
+        <Pan1Size>1</Pan1Size>
+        <Pan2X>-0.3</Pan2X>
+        <Pan2Y>0</Pan2Y>
+        <Pan2Size>0.3</Pan2Size>
+  </Data>
+ </Scene>
+</SceneList>

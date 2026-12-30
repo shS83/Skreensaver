@@ -1,0 +1,93 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "VertexBuffer.pur3h"
+
+CVertexBuffer vbSquare;
+int shaderAvr2,shaderAvr4,shaderTex;
+int texHistory[4];
+
+export void init() {
+  vbSquare.createFrom(&VB_SQUARE, sizeof(VB_SQUARE));
+
+  shaderAvr2 = shaderLoad("vSimple.glsl", "fCombine.glsl");
+  shaderAvr4 = shaderLoad("vSimple.glsl", "fAverage4.glsl");
+  shaderTex = shaderLoad("vSimple.glsl", "fTexture.glsl");
+
+  for (int i=0;i<4;i++)
+    texHistory[i] = 0;
+}
+
+export void kill() {
+  vbSquare.destroy();
+  shaderDestroy(shaderAvr2);
+  shaderDestroy(shaderAvr4);
+  shaderDestroy(shaderTex);
+
+  for (int i=0;i<4;i++)
+    if (texHistory[i])
+      texRenderFinished(texHistory[i]);
+}
+
+export void step() {
+}
+
+const int BUFSIZE=OFFSCREEN_RES;
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ 
+ // Render two frames to textures...
+ int sceneTex[2]; 
+ for (int i=0;i<2;i++) {
+   visRenderChildToTexture(0, timePass/2, BUFSIZE, BUFSIZE);
+   sceneTex[i] = visGetRenderedTexture();
+ }
+ 
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // Now blend these two textures together into another texture 
+ glBlendFunc(GL_ONE, GL_ZERO);
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+
+ texRenderBegin(BUFSIZE,BUFSIZE);
+ shaderBind(shaderAvr2);
+ glSetInt(GL_COLOR, rgba(1,1,1,0.5));
+ texBind(0, sceneTex[0]);
+ texBind(1, sceneTex[1]);
+ vbSquare.render(VB_QUADS);
+ texUnBind(0);
+ texUnBind(1);
+ glSetInt(GL_DEPTH_TEST, 1);
+ // we're done with these 2 textures
+ for (int i=0;i<2;i++)
+   if (sceneTex[i])
+     texRenderFinished(sceneTex[i]);
+ // move on our texture history...
+ if (texHistory[0])
+   texRenderFinished(texHistory[0]);
+ texHistory[0] = texHistory[1];
+ texHistory[1] = texHistory[2];
+ texHistory[2] = texHistory[3];
+ texHistory[3] = texRenderEnd();
+
+ // now blend our 4 'history' textures together onto a texture
+ if (BUFSIZE!=-1) texRenderBegin(BUFSIZE,BUFSIZE);
+ shaderBind(shaderAvr4);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ for (int i=0;i<4;i++)
+   texBind(i, texHistory[i]);
+ vbSquare.render(VB_QUADS);
+ for (int i=0;i<4;i++)
+    texUnBind(i);
+ // splat what we rendered onto the screen
+ if (BUFSIZE!=-1) {
+   int tmp = texRenderEnd();
+   shaderBind(shaderTex);
+   texBind(0, tmp);
+   vbSquare.render(VB_QUADS);
+   texRenderFinished(tmp);
+ }
+}

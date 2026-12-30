@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="simple_tunnel_greybricks">
+  <Filename>bin/simple_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>simple_tunnel</SceneId>
+   <SchemeId>greybricks</SchemeId>
+   <Weight>10.0</Weight> 
+			<Styles>chilled</Styles>
+			<Texture>parallax_tex.png</Texture>
+			<Bump>parallax_bump.png</Bump>
+		</Data>
+ </Scene>
+ <Scene id="simple_tunnel_greyrocks">
+  <Filename>bin/simple_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>simple_tunnel</SceneId>
+   <SchemeId>greyrocks</SchemeId>
+   <Weight>10.0</Weight> 
+			<Styles>chilled</Styles>
+			<Texture>parallax2_tex.png</Texture>
+			<Bump>parallax2_bump.png</Bump>
+		</Data>
+ </Scene>
+ <Scene id="simple_tunnel_purple">
+  <Filename>bin/simple_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>simple_tunnel</SceneId>
+   <SchemeId>purple</SchemeId>
+   <Weight>10.0</Weight> 
+			<Styles>romance,jazzy</Styles>
+			<Texture>parallax_tex2.png</Texture>
+			<Bump>parallax_bump.png</Bump>
+		</Data>
+ </Scene>
+ <Scene id="simple_tunnel_green">
+  <Filename>bin/simple_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>simple_tunnel</SceneId>
+   <SchemeId>green</SchemeId>
+   <Weight>10.0</Weight> 
+			<Styles>chilled</Styles>
+			<Texture>parallax_tex3.png</Texture>
+			<Bump>parallax_bump.png</Bump>
+		</Data>
+ </Scene>
+ <Scene id="simple_tunnel_yellow">
+  <Filename>bin/simple_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>simple_tunnel</SceneId>
+   <SchemeId>yellow</SchemeId>
+   <Weight>10.0</Weight> 
+			<Styles>heat</Styles>
+			<Texture>parallax2_tex2.png</Texture>
+			<Bump>parallax2_bump.png</Bump>
+		</Data>
+ </Scene>
+ <Scene id="simple_tunnel_pink">
+  <Filename>bin/simple_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>simple_tunnel</SceneId>
+   <SchemeId>pink</SchemeId>
+   <Weight>10.0</Weight> 
+			<Styles>romance,heat</Styles>
+			<Texture>parallax2_tex3.png</Texture>
+			<Bump>parallax2_bump.png</Bump>
+		</Data>
+ </Scene>
+ <Scene id="simple_tunnel_blackwhite">
+  <Filename>bin/simple_tunnel.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>simple_tunnel</SceneId>
+   <SchemeId>blackwhite</SchemeId>
+   <Weight>10.0</Weight> 
+			<Styles>blackwhite</Styles>
+			<Texture>parallax2_tex4.png</Texture>
+			<Bump>parallax2_bump.png</Bump>
+		</Data>
+ </Scene>
+</SceneList>

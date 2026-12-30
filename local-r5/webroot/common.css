@@ -1,0 +1,45 @@
+A { color: blue; text-decoration: none; }
+A:active { color: red; }
+BODY {
+  background: #202020;
+  color: white;
+  margin: 0px;
+}
+#header {
+	padding: 16px 10px 16px 100px;
+	background: #000000;
+        background-image: url(img/logo.png);
+        background-position: left center;
+	background-repeat: no-repeat;
+	color: #fff;
+}
+/* -------------------------------------------------------- */
+#contentDefault {
+}
+#contentCurrentNext {
+	text-align: center;
+	display: none;
+}
+#contentChooseScene {
+	display: none;
+}
+#contentChooseScheme {
+	display: none;
+}
+/* -------------------------------------------------------- */
+img#sceneThumbnail {
+}
+img#schemeThumbnail {
+}
+/* -------------------------------------------------------- */
+img#imgCurrent {
+	width:192;
+	height:192;
+}
+img#imgNext {
+	width:192;
+	height:192;
+}
+.sceneImageContainer {
+	display:inline-block;
+}

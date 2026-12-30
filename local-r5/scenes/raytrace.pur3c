@@ -1,0 +1,131 @@
+#include "mathutils.pur3h"
+#include "JumpCamera.pur3h"
+#include "VertexBuffer.pur3h"
+#include "Particles.pur3h"
+#include "Flooring.pur3h"
+
+CJumpCamera camera;
+CVertexBuffer model;
+CFlooring flooring;
+CParticles shadow;
+int shaderDP, shaderTex, shaderEnv;
+int texDP, texLightSphere, texLightFloor, texShadow;
+
+const int FLOOR_SIZE = 64;
+
+export void init() {
+    flooring.create(FLOOR_SIZE, 4, 0.75);
+    flooring.additive = true;
+
+
+    int filename[256];
+    xmlString(&filename, 256, "Model", "");
+    /*<Option id="Model" area="fg" type="model" name="Model" />*/
+    if (filename[0]) {
+      model.createFromFile(&filename);
+    } else 
+      model.createT2N3V3File("sphere.t2n3v3");
+    shadow.create();
+
+    camera.create(
+                Vector3(-32,3,-32), Vector3(32,16,32), // eye
+                Vector3(-16, 0, -16), Vector3(16, 2, 16),
+                Vector3(0,1,0));
+
+    texDP = texLoad("xml://Reflection"); //"dp_grid.png"
+    texLightSphere = texLoad("xml://Lighting"); //"envmap_red.png"
+    texLightFloor = texLoad("particle_simple.png");
+    texShadow = texLoad("shadowparticle.png");
+
+    shaderDP = shaderLoad("vDualParaboloid.glsl", "fDualParaboloid.glsl");
+    shaderTex = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+    shaderEnv = shaderLoad("vEnvMap.glsl", "fTexColor.glsl");
+}
+
+export void kill() {
+    model.destroy();
+    camera.destroy();
+    shadow.destroy();
+    texDestroy(texDP);
+    texDestroy(texLightSphere);
+    texDestroy(texLightFloor);
+    flooring.destroy();
+    texDestroy(texShadow);
+    shaderDestroy(shaderDP);
+    shaderDestroy(shaderTex);
+    shaderDestroy(shaderEnv);
+}
+
+export void step() {
+  camera.step();
+}
+
+export void render() {
+    int i,j;
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 1, 100);
+    setMatrix(MAT_MODEL, &camera.matrix);
+    Matrix mat;
+
+    glClear(0,0,0,0, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // draw reflection
+    shaderBind(shaderDP);
+    texBind(0, texDP);
+    texBind(1, texLightSphere);
+
+    glBlendFunc(GL_ONE, GL_ZERO);
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+    Matrix matReflect;
+    matScale(&matReflect, &camera.matrix, 1, -1, 1);
+    for (i=-4;i<5;i++) {
+        for (j=-4;j<5;j++) {
+            matTranslate(&mat, &matReflect, i*6, 2, j*6);
+            setMatrix(MAT_MODEL, &mat);
+            model.renderDefault();
+        }
+    }
+    texUnBind(1);
+
+    // draw floor
+    setMatrix(MAT_MODEL, &camera.matrix);
+    flooring.render(Vector3(0,0,0));
+    // shadow
+    shaderBind(shaderTex);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glSetInt(GL_COLOR, 0x7FFFFFFF);
+    texBind(0, texShadow);
+    setMatrix(MAT_MODEL, &camera.matrix);
+    float offx = -2*camera.matrix[0];
+    float offy = -2*camera.matrix[1];
+    // first just shadow under the model
+    shadow.start(Vector3(0,1,0), 9*9);
+    for (i=-4;i<5;i++)
+        for (j=-4;j<5;j++)
+            shadow.add(Vector3(i*6 + offx, 0.01, j*6 + offy), 2);
+    shadow.end();
+    shadow.render();
+    // then change blending and do a massive shadow to fade out the chequer at the edges
+    glBlendFunc(GL_ZERO, GL_SRC_ALPHA);
+    shadow.start(Vector3(0,1,0), 1);
+    shadow.add(Vector3(0, 0.02, 0), FLOOR_SIZE*1.5);
+    shadow.end();
+    shadow.render();
+
+
+    // draw real
+    shaderBind(shaderDP);
+    texBind(0, texDP);
+    texBind(1, texLightSphere);
+
+    glBlendFunc(GL_ONE, GL_ZERO);
+    glSetInt(GL_COLOR, 0xFFFFFFFF);
+    for (i=-4;i<5;i++) {
+        for (j=-4;j<5;j++) {
+            matTranslate(&mat, &camera.matrix, i*6, 2, j*6);
+            setMatrix(MAT_MODEL, &mat);
+            model.renderDefault();
+        }
+    }
+    texUnBind(1);
+}

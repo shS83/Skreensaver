@@ -1,0 +1,77 @@
+#include "mathutils.pur3h"
+#include "Background.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "JumpCamera.pur3h"
+#include "Engine.pur3h"
+
+
+float pos;
+CBackground background;
+CRandomRenderSolid solidRender;
+CJumpCamera camera;
+CEngine engine;
+
+
+export void init() {
+    pos = 0;
+    background.create();
+
+    solidRender.create(); // not transparent!
+    engine.create();
+    float xCam = PISTON_SPACING*engine.crankCount;
+    camera.create(Vector3(-10,-5,10),Vector3(10+xCam,20,15),
+                  Vector3(0,-1,-1),Vector3(xCam,6,1),
+                  Vector3(0,1,0));
+    camera.upRotation = 0.5;
+}
+
+export void kill() {
+    engine.destroy();
+
+    solidRender.destroy();
+    background.destroy();
+
+    camera.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float sound = visGetFloat(VIS_SOUND_BASS);
+
+  pos = soundSync(pos);
+  while (pos>1)
+      pos-=1;
+  float posAngle = pos*2*PI;
+
+  camera.step();
+
+  engine.step(posAngle);
+  background.step();
+}
+
+export void render() {
+    Matrix mat;
+    matRotate(&mat, &camera.matrix, PI/2, 1, 0, 0);
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 100);
+    setMatrix(MAT_MODEL, &mat);
+
+    // background
+    if (background.feedbackStart(engine.getFeedbackPoints())) {
+      engine.feedback(&background);
+      background.feedbackEnd();
+    }
+
+    // draw shadow behind
+    if (background.maskStart()) {
+      engine.render(&mat);
+      background.maskEnd();
+    }
+    // render engine components
+    setMatrix(MAT_MODEL, &camera.matrix);
+    background.mainStart();
+    setMatrix(MAT_MODEL, &mat);
+    solidRender.renderStart(background.getBackgroundTexture());
+    engine.render(&mat);
+    solidRender.renderEnd();
+    background.mainEnd();
+}

@@ -1,0 +1,60 @@
+#include "mathutils.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "RandomShape.pur3h"
+#include "JumpCamera.pur3h"
+#include "Background.pur3h"
+
+
+CRandomShape shape;
+CRandomRenderSolid shapeRender;
+CJumpCamera camera;
+CBackground background;
+
+export void init() {
+  background.create();
+
+  shape.create();
+  shapeRender.create();
+  camera.create(Vector3(-5,-2,-3), Vector3(5,2,-7),
+                Vector3(-1.5,-1.5,-0.5), Vector3(1.5,1.5,0.5),
+                Vector3(0,1,0));
+  camera.upRotation = 0.5;
+}
+
+export void kill() {
+    shape.destroy();
+    shapeRender.destroy();
+    camera.destroy();
+    background.destroy();
+}
+
+export void step() {
+  camera.step();
+  background.step();
+}
+
+
+export void render() {
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 40);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    Matrix mR;
+    matRotate(mR, camera.matrix, PI, 0,1,0);
+
+    if (background.maskStart()) {
+      glSetInt(GL_COLOR, rgba(1,1,1,1));
+      setMatrix(MAT_MODEL, mR);
+      shape.render();
+      background.maskEnd();
+    }
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+    background.mainStart();
+    setMatrix(MAT_MODEL, mR);
+    shapeRender.renderStart(background.getBackgroundTexture());
+    glSetInt(GL_COLOR, rgba(1,1,1,1));
+    shape.render();
+    shapeRender.renderEnd();
+    background.mainEnd();
+}
+

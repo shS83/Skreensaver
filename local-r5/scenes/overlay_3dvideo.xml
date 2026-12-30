@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="3D Video">
+    <Filename>bin/overlay_3dvideo.pur3s</Filename>
+    <Data>
+      <Name>3D Video</Name>
+      <SceneId>overlay_3dvideo</SceneId>
+      <SchemeId>__TEXTURETEMPLATE</SchemeId>
+      <Texture>morphyreBg.png</Texture>
+      <Type>overlay</Type>
+    </Data>
+  </Scene>        
+</SceneList>

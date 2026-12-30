@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="reflected_logo_redb">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>redb</SchemeId>
+   <Weight>56.0</Weight>
+   <Weight>4</Weight>
+   <Styles>jazzy</Styles>
+   <FloorTexture>checker.png</FloorTexture>
+   <Coloured>1</Coloured>
+   <BgType>BG_NONE</BgType>
+   <BgColour>0xFF000000</BgColour>
+   <MidType>MD_NONE</MidType>
+   <MaskColour>0x00000000</MaskColour>
+   <FgType>FG_ENVMAP_SOLID</FgType>
+   <FgTexture>envmap_red.png</FgTexture>
+   <Model/>
+  </Data>
+  <Condition>!isRegistered()</Condition>
+ </Scene>
+ <Scene id="reflected_logo_sky">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>sky</SchemeId>
+   <Weight>56.0</Weight>
+   <Weight>4</Weight>
+   <Styles>jazzy</Styles>
+   <FloorTexture>checker.png</FloorTexture>
+   <Coloured>1</Coloured>
+   <BgType>BG_NONE</BgType>
+   <BgColour>0xFF000000</BgColour>
+   <MidType>MD_NONE</MidType>
+   <MaskColour>0x00000000</MaskColour>
+   <FgType>FG_ENVMAP_SOLID</FgType>
+   <FgTexture>envmap_sky.jpg</FgTexture>
+   <Model/>
+  </Data>
+  <Condition>!isRegistered()</Condition>
+ </Scene>
+ <Scene id="reflected_logo_yellow">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>yellow</SchemeId>
+   <Weight>56.0</Weight>
+   <Weight>4</Weight>
+   <Styles>jazzy</Styles>
+   <FloorTexture>checker.png</FloorTexture>
+   <Coloured>1</Coloured>
+   <BgType>BG_NONE</BgType>
+   <BgColour>0xFF000000</BgColour>
+   <MidType>MD_NONE</MidType>
+   <MaskColour>0x00000000</MaskColour>
+   <FgType>FG_ENVMAP_SOLID</FgType>
+   <FgTexture>envmap_yellow2.jpg</FgTexture>
+   <Model/>
+  </Data>
+  <Condition>!isRegistered()</Condition>
+ </Scene>
+ <Scene id="reflected_logo_hue">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>hue</SchemeId>
+   <Weight>56.0</Weight>
+   <Weight>4</Weight>
+   <Styles>jazzy</Styles>
+   <FloorTexture>checker.png</FloorTexture>
+   <Coloured>1</Coloured>
+   <BgType>BG_NONE</BgType>
+   <BgColour>0xFF000000</BgColour>
+   <MidType>MD_NONE</MidType>
+   <MaskColour>0x00000000</MaskColour>
+   <FgType>FG_ENVMAP_SOLID</FgType>
+   <FgTexture>huemap.png</FgTexture>
+   <Model/>
+  </Data>
+  <Condition>!isRegistered()</Condition>
+ </Scene>
+</SceneList>

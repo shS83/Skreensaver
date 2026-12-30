@@ -1,0 +1,4 @@
+<Customizer sourcefile="raytrace.pur3c">
+<Option id="FloorTexture" area="bg" type="texture" name="Floor Texture" />
+<Option id="Model" area="fg" type="model" name="Model" />
+</Customizer>

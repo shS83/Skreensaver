@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="spiders_whitebg">
+  <Filename>bin/spiders.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>spiders</SceneId>
+   <SchemeId>whitebg</SchemeId>
+   <Weight>20.0</Weight>
+   <Styles>chilled</Styles>
+   <BgType>BG_NONE</BgType>
+   <BgTexture/>
+   <MidType>MD_NONE</MidType>
+   <MidTexture/>
+   <FgType>FG_ENVMAP_SOLID</FgType>
+   <FgTexture>envmap_white.png</FgTexture>
+   <BgColour>0xFFFFFFFF</BgColour>
+   <MaskColour>0x00000000</MaskColour>
+  </Data>
+ </Scene>
+</SceneList>

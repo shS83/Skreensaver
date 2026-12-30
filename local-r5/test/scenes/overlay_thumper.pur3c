@@ -1,0 +1,113 @@
+#include "mathutils.pur3h"
+#include "modelSquare.pur3h"
+#include "textureUtils.pur3h"
+#include "Grid.pur3h"
+
+
+CGrid grid;
+int shaderNormal;
+int tex;
+float alpha, lastAlpha;
+
+const int MAPX = 32;
+const int MAPY = 24;
+
+float dx,dy,d,t; // temp stuff
+float px,py,pdx,pdy; // point 
+
+export void init() {
+  grid.create(MAPX,MAPY);
+
+  shaderNormal = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+
+  tex = texLoad("xml://Texture");
+  
+  px = 16;
+  py = 12;  
+  pdx = 1;
+  pdy = 1.23;
+  alpha = 0;
+  lastAlpha = 1;
+}
+
+export void kill() {
+  grid.destroy();
+  shaderDestroy(shaderNormal);
+  texDestroy(tex);
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+
+  if (xmlInt("FadeOut", 0)) {
+    alpha -= timePass;
+    if (alpha<=0) {
+      alpha=0;
+      visSetInt(VIS_FINISHED,1); // this will force the overlay to be removed
+    }  
+  } else {
+    alpha += timePass;
+    if (alpha>1) alpha=1;
+  }
+
+   t = timePass*(visGetFloat(VIS_SOUND_BASS)+0.5)*40;
+   px = px + (pdx*t);
+   if (px>28) pdx = -abs(pdx);
+   if (px<4) pdx = abs(pdx);
+   py = py + (pdy*t);
+   if (py>20) pdy = -abs(pdy);
+   if (py<4) pdy = abs(pdy);
+   
+   Vector2 map[MAPX*MAPY];
+   Vector2 *pMap = &map;  
+   // work out grid of points
+   float amt = -0.1*(visGetFloat(VIS_SOUND_BASS)+0.5);
+   for (int y=0;y<MAPY;y++)
+      for (int x=0;x<MAPX;x++) {
+         dx = x-px;
+         dy = y-py;
+         d = vMag(Vector3(dx,dy,0));
+         if (d>0.01) {
+            dx = dx/d;
+            dy = dy/d;
+         }
+         d = sin(d/5);
+         *pMap = Vector2(
+             clip((x/(float)MAPX) + dx*d*amt,0,1),
+             clip((y/(float)MAPY) + dy*d*amt,0,1));
+         pMap++;
+      }
+   // setup our grid
+   grid.setTex(&map);
+   
+   if (lastAlpha!=alpha) {
+     grid.setColSingle(Colour4(1,1,1,alpha));
+     lastAlpha = alpha;
+   }
+     
+}
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ visRenderChildToScreen(0, timePass);
+ 
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ // render actual visible stuff
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ setOrtho(-1,1,1,-1);
+ setIdentity(MAT_MODEL);
+
+ glSetInt(GL_COLOR, rgba(1,1,1,alpha));
+
+ shaderBind(shaderNormal); 
+ texBind(0, tex);
+
+ grid.render();
+
+ texUnBind(0);
+
+ glSetInt(GL_DEPTH_TEST, 1);
+}

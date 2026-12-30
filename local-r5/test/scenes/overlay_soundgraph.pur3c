@@ -1,0 +1,27 @@
+#include "mathutils.pur3h"
+#include "Oscilloscope.pur3h"
+#include "Grapher.pur3h"
+
+CGrapher grapher;
+export void init() {
+    grapher.create();
+}
+
+export void kill() {
+    grapher.destroy();
+}
+
+export void step() {
+    grapher.step(
+	visGetFloat(VIS_SOUND_ENERGY)*0.25+0.5,
+        visGetFloat(VIS_SOUND_BASS)*0.25+0.5,
+        visGetFloat(VIS_SOUND_MID)*0.25+0.5,
+        visGetFloat(VIS_SOUND_TREBLE)*0.25+0.5);
+}
+
+export void render() {
+    float timePass = visGetFloat(VIS_TIME_DIFF);
+    visRenderChildToScreen(0, timePass);
+
+    grapher.render();
+}

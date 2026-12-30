@@ -1,0 +1,99 @@
+#include "mathutils.pur3h"
+#include "Square.pur3h"
+#include "textureUtils.pur3h"
+
+CSquare square;
+int shaderNormal, shaderDiff;
+int tex, texLast;
+bool isOverlay;
+float time;
+
+export void init() {
+  int i,j;
+
+  square.create();
+
+  shaderNormal = shaderLoad("vSimple.glsl", "fTexture.glsl");
+  shaderDiff = shaderLoad("vSimple.glsl", "fSharpenMul.glsl");
+
+  tex = texLoad("xml://Texture");
+  texLast = 0;
+   // are we an overlay
+  int xml[32];
+  xmlString(&xml, 32, "Type", "");
+  isOverlay = strequal(&xml, "overlay");
+  time = 0;
+}
+
+export void kill() {
+  square.destroy();
+  shaderDestroy(shaderNormal);
+  shaderDestroy(shaderDiff);
+  texDestroy(tex);
+  if (texLast) texRenderFinished(texLast);
+}
+
+export void step() {
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+ time += timePass;
+
+ // Sum up what we have...
+ texRenderBegin(320,240);
+ setOrtho(-1,1,-1,1);
+ setIdentity(MAT_MODEL);
+ // draw last frame's data
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ if (texLast) {
+   shaderBind(shaderNormal); 
+   texBind(0, texLast);
+   square.render();
+ }
+ // add the diff
+ if (time>3) {
+     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+     shaderBind(shaderDiff); 
+     shaderUniform1("offset", -0.75);
+     shaderUniform1("multiplier", 4);
+     float step = 1/128.0;
+     shaderUniform2("step", step, step);
+     texBind(0, tex);
+     square.render();
+ }
+ if (texLast) texRenderFinished(texLast);
+     texLast = texRenderEnd();
+}
+
+export void render() {
+ int i,j;
+
+ float timePass = visGetFloat(VIS_TIME_DIFF);
+
+ glSetInt(GL_DEPTH_TEST, 0);
+
+ 
+
+
+ // render actual visible stuff
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+ setOrtho(-1,1,1,-1);
+ setIdentity(MAT_MODEL);
+ glSetInt(GL_COLOR, 0xFFFFFFFF);
+ if (isOverlay) {
+    visRenderChildToScreen(0, timePass);
+ } else {
+     shaderBind(shaderNormal); 
+     // Render the webcam image
+     texBind(0, tex);
+     square.render();
+     texUnBind(0);
+ }
+ // Render the sum
+ glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+ texBind(0, texLast);
+ square.render();
+ texUnBind(0);
+
+
+ glSetInt(GL_DEPTH_TEST, 1);
+}

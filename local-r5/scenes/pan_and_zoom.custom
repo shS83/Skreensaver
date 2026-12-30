@@ -1,0 +1,46 @@
+<Customizer sourcefile="pan_and_zoom.pur3c">
+<Enum id="Layer1Type" value="" name="None" />
+<Enum id="Layer1Type" value="1" name="Texture" />
+<Enum id="Layer1Animate" value="0" name="None" />
+<Enum id="Layer1Animate" value="1" name="Wobble" />
+<Enum id="Layer1Animate" value="2" name="Rotate Anticlockwise" />
+<Enum id="Layer1Animate" value="3" name="Rotate Clockwise" />
+<Enum id="Layer2Type" value="" name="None" />
+<Enum id="Layer2Type" value="1" name="Texture" />
+<Enum id="Layer2Animate" value="0" name="None" />
+<Enum id="Layer2Animate" value="1" name="Wobble" />
+<Enum id="Layer2Animate" value="2" name="Rotate Anticlockwise" />
+<Enum id="Layer2Animate" value="3" name="Rotate Clockwise" />
+<Enum id="Layer3Type" value="" name="None" />
+<Enum id="Layer3Type" value="1" name="Texture" />
+<Enum id="Layer3Animate" value="0" name="None" />
+<Enum id="Layer3Animate" value="1" name="Wobble" />
+<Enum id="Layer3Animate" value="2" name="Rotate Anticlockwise" />
+<Enum id="Layer3Animate" value="3" name="Rotate Clockwise" />
+<Option id="Layer1Type" area="fg" sortorder="2000" type="enum" default="" name="Layer 1 Type"/>
+<Option id="Layer1Animate" area="fg" sortorder="2001" type="enum" default="0" name="Layer 1 Animation" if="Layer1Type!=''"/>
+<Option id="Layer1Texture" area="fg" sortorder="2010" type="texture" name="Layer 1 Texture" if="Layer1Type!=''"/>
+<Option id="Layer1X" area="fg" sortorder="2023" type="float" min="-1" max="1" default="0" name="Layer 1 X" if="Layer1Type!=''"/>
+<Option id="Layer1Y" area="fg" sortorder="2024" type="float" min="-1" max="1" default="0" name="Layer 1 Y" if="Layer1Type!=''"/>
+<Option id="Layer1Size" area="fg" sortorder="2025" type="float" min="0.01" max="2" default="0.5" name="Layer 1 Size" if="Layer1Type!=''"/>
+<Option id="Layer2Type" area="fg" sortorder="2100" type="enum" default="" name="Layer 2 Type" if="Layer1Type!=''"/>
+<Option id="Layer2Animate" area="fg" sortorder="2101" type="enum" default="0" name="Layer 2 Animation" if="Layer2Type!=''"/>
+<Option id="Layer2Texture" area="fg" sortorder="2110" type="texture" name="Layer 2 Texture" if="Layer2Type!=''"/>
+<Option id="Layer2X" area="fg" sortorder="2123" type="float" min="-1" max="1" default="0" name="Layer 2 X" if="Layer2Type!=''"/>
+<Option id="Layer2Y" area="fg" sortorder="2124" type="float" min="-1" max="1" default="0" name="Layer 2 Y" if="Layer2Type!=''"/>
+<Option id="Layer2Size" area="fg" sortorder="2125" type="float" min="0.01" max="2" default="0.5" name="Layer 2 Size" if="Layer2Type!=''"/>
+<Option id="Layer3Type" area="fg" sortorder="2200" type="enum" default="" name="Layer 3 Type" if="Layer2Type!=''"/>
+<Option id="Layer3Animate" area="fg" sortorder="2201" type="enum" default="0" name="Layer 3 Animation" if="Layer3Type!=''"/>
+<Option id="Layer3Texture" area="fg" sortorder="2210" type="texture" name="Layer 3 Texture" if="Layer3Type!=''"/>
+<Option id="Layer3X" area="fg" sortorder="2223" type="float" min="-1" max="1" default="0" name="Layer 3 X" if="Layer3Type!=''"/>
+<Option id="Layer3Y" area="fg" sortorder="2224" type="float" min="-1" max="1" default="0" name="Layer 3 Y" if="Layer3Type!=''"/>
+<Option id="Layer3Size" area="fg" sortorder="2225" type="float" min="0.01" max="2" default="0.5" name="Layer 3 Size" if="Layer3Type!=''"/>
+<Option id="Texture" area="bg" sortorder="1" type="texture" name="Texture" />
+<Option id="Time" area="bg" sortorder="0" type="float" min="1" max="120" default="10" name="Time"/>
+<Option id="Pan1X" area="bg" sortorder="11" type="float" min="-1" max="1" default="0" name="Pan From X"/>
+<Option id="Pan1Y" area="bg" sortorder="12" type="float" min="-1" max="1" default="0" name="Pan From Y"/>
+<Option id="Pan1Size" area="bg" sortorder="13" type="float" min="0.01" max="2" default="0.5" name="Pan From Size"/>
+<Option id="Pan2X" area="bg" sortorder="21" type="float" min="-1" max="1" default="0" name="Pan To X"/>
+<Option id="Pan2Y" area="bg" sortorder="22" type="float" min="-1" max="1" default="0" name="Pan To Y"/>
+<Option id="Pan2Size" area="bg" sortorder="23" type="float" min="0.01" max="2" default="0.5" name="Pan To Size"/>
+</Customizer>

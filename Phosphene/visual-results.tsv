@@ -1,0 +1,39 @@
+liquid_genesis		VISIBLE	native GLSL
+background	background_morphyrefullscreen	VISIBLE	20.46
+bigfoot	bigfoot_scheme0	VISIBLE	48.05
+cube_field	cube_field_scheme0	VISIBLE	54.45
+cube_spectrum	cube_spectrum_scheme0	PARKED	39.64
+cubic_tunnel	cubic_tunnel_scheme1	VISIBLE	40.33
+cubic_water	cubic_water_scheme0	VISIBLE	56.47
+engine	engine_scheme0	VISIBLE	24.89
+fire_tubes	fire_tubes_scheme0	VISIBLE	43.32
+fractal_fly	fractal_fly_warning1	PARKED	12-frame readback
+knot_trail	knot_trail_scheme0	VISIBLE	49.64
+medusa	medusa_scheme0	VISIBLE	41.97
+modelviewer		PARKED	43.79
+oscilloscope	oscilloscope_scheme0	VISIBLE	43.43
+overlay_3dvideo	3D Video	PARKED	68.68
+overlay_filmvideo	Film Video	PARKED	122.62
+reflected_boid	reflected_boid_scheme0	VISIBLE	72.77
+shadowed_logo	simple_logo_white	PARKED	62.61
+simple_logo	simple_logo_scheme13	PARKED	12-frame readback
+sketch	sketch_blackwhite	PARKED	122.49
+trees	trees_scheme0	PARKED	46.25
+twin_stream	twin_stream_scheme0	VISIBLE	45.38
+twister	twister_scheme0	VISIBLE	30.04
+your_logo		VISIBLE	30.37
+simple_tunnel	simple_tunnel_greybricks	VISIBLE	readback-pass
+metamorph	metamorph_scheme37	VISIBLE	32-frame demo readback
+metamedusa	metamedusa_scheme7	VISIBLE	32-frame demo readback
+metaboid	metaboid_scheme10	PARKED	32-frame demo readback
+metaball	metaball_scheme31	VISIBLE	32-frame demo readback
+metaflow	metaflow_scheme7	PARKED	32-frame demo readback
+biology	biology_scheme37	VISIBLE	32-frame demo readback
+biotunnel2	biotunnel2_scheme7	VISIBLE	32-frame demo readback
+biotunnel3	biotunnel3_scheme7	VISIBLE	32-frame demo readback
+biotunnelmix	biotunnelmix_scheme7	VISIBLE	32-frame demo readback
+chained	chained_scheme7	VISIBLE	32-frame demo readback
+infectious	infectious_scheme7	PARKED	32-frame demo readback
+tex_tunnel	tex_tunnel_purplebricks	VISIBLE	32-frame demo readback
+raytrace	raytrace_purpleballs	VISIBLE	7 XML variants
+true_raytrace	true_raytrace_violet	VISIBLE	native GLSL

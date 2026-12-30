@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SceneList>  
+  <Scene id="Stereo FilterGlass">
+    <Filename>bin/overlay_filterglass.pur3s</Filename>
+    <Data>
+      <Type>overlay</Type>      
+      <SceneId>overlay_filterglass</SceneId>
+    </Data>
+  </Scene>     
+</SceneList>

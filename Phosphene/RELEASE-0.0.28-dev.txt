@@ -1,0 +1,5 @@
+Experimental development checkpoint, not a working Metamorph release.
+Based on v0.0.27. Added provisional opcode 80 scalar interpolation and mbClear using observed volume dimensions and heap pointer. PUR3_META_PROBE=1 explicitly bypasses mbLookupCreate for diagnosis only. Default behavior still rejects unsupported lookup creation. No metaball surface generation yet.
+Build: bash build-any.sh
+Probe: PUR3_META_PROBE=1 ./any-scene /path/to/local-r5 metamorph --demo --frames 1
+Tested with SDL_VIDEODRIVER=offscreen, llvmpipe: build succeeds; probe reaches unsupported external 3230 mbLookupBall. Original shader rendering not reached. Opcode 80 semantics and volume layout remain provisional. No claim of visual parity.

@@ -1,0 +1,7 @@
+<Customizer sourcefile="tex_tunnel.pur3c">
+<Enum id="RenderStyle" value="0" name="Texture"/>
+<Enum id="RenderStyle" value="1" name="Texture and Bump Map"/>
+<Option id="RenderStyle" area="fg" sortorder="-1" type="enum" name="Rendering Style" default="1"/>
+<Option id="Texture" area="fg" type="texture" name="Texture"/>
+<Option id="Bump" area="fg" type="texture" name="Bump Map"/>
+</Customizer>

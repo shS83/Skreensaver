@@ -1,0 +1,207 @@
+#include "mathutils.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "Grid.pur3h"
+#include "JumpCamera.pur3h"
+#include "Background.pur3h"
+#include "Kicker.pur3h"
+#include "medusa.pur3h"
+
+CRandomRenderSolid shapeRender;
+CJumpCamera camera;
+CBackground background;
+CKicker kicker;
+
+CGrid shape;
+float amt, time;
+bool isBlocks;
+int preFrom;
+int preTo;
+
+const int W = 40;
+const int H = 20;
+const int SHAPES = 3;
+
+export void init() {
+  background.create();
+
+  isBlocks = true;
+
+  if (isBlocks)
+    shape.create(W*2,H*2);
+  else
+    shape.create(W,H);
+  shape.setTexLinear();
+  shapeRender.create();
+  camera.create(Vector3(-5,-2,3), Vector3(5,2,7),
+                Vector3(-1.5,-1.5,-0.5), Vector3(1.5,1.5,0.5),
+                Vector3(0,1,0));
+  camera.upRotation = 0.5;
+  kicker.create();
+
+  time = 0;
+  amt = 0;
+  preFrom = randint(0, SHAPES-1);
+  preTo = randint(0, SHAPES-1);
+}
+
+export void kill() {
+    shape.destroy();
+    shapeRender.destroy();
+    camera.destroy();
+    kicker.destroy();
+    background.destroy();
+}
+
+void calculateParametricShape(Vector3 *positions, int n) {
+  Vector3 *p = positions;
+  if (n==0) {
+    for (int y=0;y<H;y++) {
+      float v = PI*y / (float)H;
+      for (int x=0;x<W;x++) {
+        float u = 2*PI*x / (float)(W-1);
+        *(p++) = Vector3(
+               sin(u)*sin(v),
+               cos(u)*sin(v),
+               cos(v)
+        );
+      }  
+    }    
+  } else if (n==1) {
+    for (int y=0;y<H;y++) {
+      float v = 2*PI*y / (float)(H-1);
+      for (int x=0;x<W;x++) {
+        float u = 2*PI*x / (float)(W-1);
+        *(p++) = Vector3(
+               (1+ 0.5*cos(u))*cos(v),
+               0.5*sin(u),
+               (1+ 0.5*cos(u))*sin(v)
+        );
+      }  
+    }    
+  } else {
+    for (int y=0;y<H;y++) {
+      float v = y / (float)H;
+      for (int x=0;x<W;x++) {
+        float u = 2*PI*x / (float)(W-1);
+        *(p++) = Vector3(
+               sin(u),
+               cos(u),
+               v-0.5
+        );
+      }  
+    }    
+  }
+}
+
+void calculateParametric() {
+  Vector3 positions[W*H];
+  Vector3 positionsFrom[W*H];
+  Vector3 positionsTo[W*H];
+  float offsets[W*H];
+  float *o = offsets;
+
+  calculateParametricShape(positionsFrom, preFrom);
+  calculateParametricShape(positionsTo, preTo);
+  for (int i=0;i<W*H;i++)
+    positions[i] = vInterp(positionsFrom[i], positionsTo[i], amt);
+
+  float sounda = max(visGetFloat(VIS_SOUND_BASS), 0);
+  float soundb = max(visGetFloat(VIS_SOUND_TREBLE), 0);
+
+  for (int y=0;y<H;y++) {
+    float v = PI*y / (float)H;
+    for (int x=0;x<W;x++) {
+      float u = 2*PI*x / (float)(W-1);
+      *o = sin(u*10)*sin(v*10)*0.2*soundb + sin(u*3)*sin(v*3)*0.2*sounda;
+      o++;
+    }  
+  }
+
+  Vector3 dx[W*H];
+  Vector3 dy[W*H];
+  calculate_dx_dy(dx, dy, positions, W, H);
+  
+  if (isBlocks) {
+    Vector3 positionsx2[W*H*4];
+    Vector3 n[W];
+
+    Vector3 *p = positions;
+    o = offsets;
+    Vector3 *dxt = dx;
+    Vector3 *dyt = dy;
+    Vector3 *p2 = positionsx2;
+    for (int y=0;y<H;y++) {
+      for (int x=0;x<W;x++) {
+        n[x] = vMul(vNorm(vCross(dxt[x], dyt[x])), o[x]);
+        *(p2++) = vAdd(vAdd(vAdd(p[x], vMul(dxt[x], -0.25)), vMul(dyt[x], -0.25)), n[x]);
+        *(p2++) = vAdd(vAdd(vAdd(p[x], vMul(dxt[x], 0.25)), vMul(dyt[x], -0.25)), n[x]);
+      }
+      for (int x=0;x<W;x++) {
+        *(p2++) = vAdd(vAdd(vAdd(p[x], vMul(dxt[x], -0.25)), vMul(dyt[x], 0.25)), n[x]);
+        *(p2++) = vAdd(vAdd(vAdd(p[x], vMul(dxt[x], 0.25)), vMul(dyt[x], 0.25)), n[x]);
+      }
+      dxt+=W;
+      dyt+=W;
+      p+=W;
+      o+=W;
+    }
+    shape.setV3WithFlatNormals(positionsx2);
+  } else {
+    // offset positions by 'offset'
+    Vector3 *p = positions;
+    o = offsets;
+    Vector3 *dxt = dx;
+    Vector3 *dyt = dy;
+    for (int x=0;x<W*H;x++) {
+      *p = vAdd(*p, vMul(vNorm(vCross(*dxt, *dyt)), *o));
+      p++;
+      o++;
+      dxt++;
+      dyt++;
+    }
+    shape.setV3WithFlatNormals(positions);
+  }
+}
+
+export void step() {
+  camera.step();
+  background.step();
+
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  time += timePass;
+  kicker.step(timePass, visGetFloat(VIS_SOUND_BASS)*0.2);
+  amt = soundSync(amt*2)/2;
+
+  while (amt>=1) {
+    amt--;
+    if (preFrom == preTo) {
+      while (preFrom == preTo)
+        preTo = randint(0,SHAPES-1);
+    } else
+      preFrom = preTo;
+  }
+
+  calculateParametric();
+}
+
+
+export void render() {
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 40);
+    Matrix mat;
+    matMul(&mat, &camera.matrix, &kicker.matrix);
+    setMatrix(MAT_MODEL, &mat);
+
+    if (background.maskStart()) {
+      glSetInt(GL_COLOR, rgba(1,1,1,1));
+      shape.render();
+      background.maskEnd();
+    }
+
+    background.mainStart();
+    shapeRender.renderStart(background.getBackgroundTexture());
+    glSetInt(GL_COLOR, rgba(1,1,1,1));
+    shape.render();
+    shapeRender.renderEnd();
+    background.mainEnd();
+}
+

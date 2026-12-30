@@ -1,0 +1,116 @@
+#include "mathutils.pur3h"
+#include "Tunnel.pur3h"
+#include "JumpCamera.pur3h"
+
+const int TUNNEL_SECTIONS = 6;
+const int SECTION_LENGTH = 8;
+const int SECTION_DIVISIONX = 32; // radially
+const int SECTION_DIVISIONY = 16;
+
+float movAmount;
+int shader;
+int texTunnel, bumpTunnel;
+CVertexBuffer[TUNNEL_SECTIONS] buffers;
+CVertexBuffer temp_buffer;
+CJumpCamera camera;
+CTunnel tunnel;
+
+float tm;
+
+export void init() {
+     int i,j;
+     tm = 0;
+
+     tunnel.create(TUNNEL_SECTIONS, SECTION_LENGTH);
+     for (i=0;i<TUNNEL_SECTIONS;i++) {
+         buffers[i].create(VB_T3_T3_T3_N3_V3, 0);
+         buffers[i].setDefaultRenderType(VB_QUADS);
+     }
+     temp_buffer.create(VB_T2_N3_V3, 1);
+     temp_buffer.setDefaultRenderType(VB_QUADS);
+
+    /*<Option id="Texture" area="fg" type="texture" name="Texture"/>*/
+    /*<Option id="Bump" area="fg" type="texture" name="Bump Map"/>*/
+
+     int renderStyle = xmlInt("RenderStyle", 1);
+/*<Enum id="RenderStyle" value="0" name="Texture"/>*/
+/*<Enum id="RenderStyle" value="1" name="Texture and Bump Map"/>*/
+/*<Option id="RenderStyle" area="fg" sortorder="-1" type="enum" name="Rendering Style" default="1"/>*/
+
+     if (xmlExists("Bump") && renderStyle==1) {
+       shader = shaderLoad("vParallax.glsl", "fParallax.glsl");
+       texTunnel = texLoad("xml://Texture");
+       bumpTunnel = texLoad("xml://Bump");
+     } else {
+       shader = shaderLoad("vSimple.glsl", "fTexColor.glsl");
+       texTunnel = texLoad("xml://Texture");
+       bumpTunnel = 0;
+     }
+
+     float s = 0.5;
+     float t = 1;
+     camera.create(Vector3(-s,-s,-0.5), Vector3(s,s,0.5),
+                Vector3(-t,-t,-2), Vector3(t,t,-2),
+                Vector3(0,1,0));
+
+
+
+     movAmount = TUNNEL_SECTIONS; // so we recalculate all our sections
+}
+
+export void kill() {
+    int i;
+    tunnel.destroy();
+    for (i=0;i<TUNNEL_SECTIONS;i++)
+         buffers[i].destroy();
+    temp_buffer.destroy();
+    texDestroy(texTunnel);
+    if (bumpTunnel)
+      texDestroy(bumpTunnel);
+    shaderDestroy(shader);
+    camera.destroy();
+}
+
+export void step() {
+  float timePass = visGetFloat(VIS_TIME_DIFF);
+  float speed = 0.5;
+  movAmount = soundSyncInc(movAmount/speed)*speed;
+  if (movAmount<0) movAmount=0;
+
+  while (movAmount>=1) {
+     movAmount -= 1;
+     tunnel.nextSection();
+     tunnel.calculateSection(&temp_buffer, 1, SECTION_DIVISIONX, SECTION_DIVISIONY, 0);
+     buffers[tunnel.frontSection].calculateTangentT2N3V3(&temp_buffer);
+  }
+
+  camera.step();
+
+  tm += timePass;
+}
+
+export void render() {
+  int x,y,sec;
+  Matrix ma,mId,mc;
+
+  glClear(0,0,0,1, GL_DEPTH_BUFFER_BIT);
+  
+  Vector3 cEye = tunnel.getPos(movAmount);
+  Vector3 cObj = tunnel.getPos(movAmount+0.5);
+  Vector3 cUp = tunnel.getUp(movAmount);
+  matIdentity(&mId);
+  matLookAt(&mc, &mId, &cEye, &cObj, &cUp);
+  matMul(&ma, &camera.matrix, &mc);
+
+  setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 40);
+
+  shaderBind(shader);
+  texBind(0, texTunnel);
+  texBind(1, bumpTunnel);
+  setMatrix(MAT_MODEL, &ma);
+  for (int sec=0;sec<TUNNEL_SECTIONS;sec++) {
+    buffers[sec].renderDefault();
+  }
+  texUnBind(0);
+}
+

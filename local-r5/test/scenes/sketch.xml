@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="sketch_blackwhite">
+  <Filename>bin/sketch.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>sketch</SceneId>
+   <SchemeId>blackwhite</SchemeId>
+   <Weight>45.0</Weight> 
+			<Styles>blackwhite</Styles>
+                        <Texture>sketch.png</Texture>
+		</Data>
+ </Scene>
+</SceneList>

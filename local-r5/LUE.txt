@@ -1,0 +1,21 @@
+Pura R5Browser.exe samaan hakemistoon kuin R5.exe. Aja siellä Wine-käyttäjänä.
+
+wine ./R5Browser.exe --demo
+wine ./R5Browser.exe --demo --auto
+wine ./R5Browser.exe raytrace_purpleballs
+wine ./R5Browser.exe --list
+
+N / oikea ja B / vasen vaihtavat presettiä. M / alas ja V / ylös vaihtavat XML-ryhmää.
+Q tai Esc lopettaa. Vapauta näppäin vaihtojen välissä.
+--demo rajaa kolmeen presettiin. --auto etenee 12 sekunnin välein R5:n ollessa aktiivinen.
+Ilman --demo-valintaa käytössä on 5003 nimeä toimitetusta local-r5-paketista.
+Kaikkien renderöitymistä ei ole varmistettu. R5:n sulkeminen lopettaa myös selaimen.
+
+Selain avaa jokaiselle presetille oman R5-prosessin ja pyytää edellistä sulkeutumaan.
+Se tarkistaa ohjausnäppäinten tilan vain oman R5-prosessin ikkunan ollessa aktiivinen.
+Tarkista päätteestä [R5Browser] R5 focused. Jos sulkeminen viivästyy, paina Q.
+R5:n alkuperäisiin tiedostoihin ei tarvitse tehdä muutoksia.
+
+Valinnainen uudelleenkäännös lähdekoodista (Zig 0.13)
+python3 catalog.py /polku/local-r5
+zig cc -target x86-windows-gnu -Os -s R5Browser.c -luser32 -o R5Browser.exe

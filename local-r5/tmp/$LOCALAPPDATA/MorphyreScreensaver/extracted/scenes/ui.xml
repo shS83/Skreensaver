@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+	<Scene id="UI">
+	<Filename>bin/ui.pur3s</Filename>
+		<Data>
+			<Type>overlay</Type>
+		</Data>
+	</Scene>
+</SceneList>

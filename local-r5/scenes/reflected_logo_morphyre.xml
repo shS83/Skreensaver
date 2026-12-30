@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>
+<SceneList>
+ <Scene id="reflected_logo_white">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>white</SchemeId>
+   <Weight>14.0</Weight>
+   <FloorTexture>checker.png</FloorTexture>
+   <BgColour>0xFF000000</BgColour>
+   <FgTexture>envmap_whiteblur.jpg</FgTexture>
+   <Model>morphyre.t2n3v3</Model>
+   <Styles/>
+  </Data>
+ </Scene>
+ <Scene id="reflected_logo_red">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>red</SchemeId>
+   <Weight>14.0</Weight>
+   <FloorTexture>checker.png</FloorTexture>
+   <BgColour>0xFF000000</BgColour>
+   <FgTexture>envmap_red.png</FgTexture>
+   <Model>morphyre.t2n3v3</Model>
+   <Styles/>
+  </Data>
+ </Scene>
+ <Scene id="reflected_logo_sky">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>sky</SchemeId>
+   <Weight>14.0</Weight> 
+   <FloorTexture>checker.png</FloorTexture>
+   <BgColour>0xFF000000</BgColour>
+   <FgTexture>envmap_sky.jpg</FgTexture>
+   <Model>morphyre.t2n3v3</Model>
+   <Styles/>
+  </Data>
+ </Scene>
+ <Scene id="reflected_logo_yellow">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>yellow</SchemeId>
+   <Weight>14.0</Weight> 
+   <FloorTexture>checker.png</FloorTexture>
+   <BgColour>0xFF000000</BgColour>
+   <FgTexture>envmap_yellow2.jpg</FgTexture>
+   <Model>morphyre.t2n3v3</Model>
+   <Styles/>
+  </Data>
+ </Scene>
+ <Scene id="reflected_logo_hue">
+  <Filename>bin/reflected_logo.pur3s</Filename>
+  <Data>
+   <Type>scene</Type>
+   <SceneId>reflected_logo</SceneId>
+   <SchemeId>hue</SchemeId>
+   <Weight>14.0</Weight> 
+   <FloorTexture>checker.png</FloorTexture>
+   <BgColour>0xFF000000</BgColour>
+   <FgTexture>huemap.png</FgTexture>
+   <Model>morphyre.t2n3v3</Model>
+   <Styles/>
+  </Data>
+ </Scene>
+</SceneList>

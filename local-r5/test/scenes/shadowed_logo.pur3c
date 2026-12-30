@@ -1,0 +1,138 @@
+#include "mathutils.pur3h"
+#include "RandomRenderSolid.pur3h"
+#include "RandomShape.pur3h"
+#include "JumpCamera.pur3h"
+#include "Background.pur3h"
+#include "Square.pur3h"
+
+CBackground background;
+CRandomShape shape;
+CRandomRenderSolid shapeRender;
+CJumpCamera camera;
+CVertexBuffer shapeNoColour;
+
+int texShadow;
+int shaderTex, shaderCastShadow;
+CSquare square;
+
+// as this counts up, we render more shadows.
+int shadowCounter;
+
+export void init() {
+  background.create();
+  shape.create();
+  shapeRender.create();
+  shapeNoColour.create(VB_N3_V3, 0);
+  shapeNoColour.setDefaultRenderType(shape.buffer.defaultRenderType);
+  Matrix mId;
+  matIdentity(mId);
+  shapeNoColour.append(&shape.buffer, mId);
+  camera.create(Vector3(-5,-2,-3), Vector3(5,2,-7),
+                Vector3(-1.5,-1.5,-0.5), Vector3(1.5,1.5,0.5),
+                Vector3(0,1,0));
+  camera.upRotation = 0.5;
+
+  texShadow = 0;
+  shaderTex = shaderLoad("vSimple.glsl", "fTexColorNoAlpha.glsl");
+  shaderCastShadow = shaderLoad("vSimple.glsl", "fSimple.glsl");
+  square.create();
+
+  shadowCounter=0;
+}
+
+export void kill() {
+    shape.destroy();
+    shapeRender.destroy();
+    shapeNoColour.destroy();
+    camera.destroy();
+    background.destroy();
+    if (texShadow) texRenderFinished(texShadow);
+    shaderDestroy(shaderTex);
+    shaderDestroy(shaderCastShadow);
+    square.destroy();
+}
+
+export void step() {
+  camera.step();
+  background.step();
+}
+
+
+export void render() {
+    // render shadow...
+    if (shadowCounter<128) {
+            shadowCounter++;
+            float shadowAmount = 1.0 / shadowCounter;
+            float ishadowAmount = 1-shadowAmount;
+            float existAlpha = 1;
+            float newAlpha = 1/256.0;
+
+            texRenderBegin(256,256);
+            glSetInt(GL_DEPTH_TEST, 0);
+            glClear(0,0,0,1, GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+            glBlendFunc(GL_ONE,GL_ONE);
+
+            pushOrtho();
+
+            if (texShadow) {
+              glSetInt(GL_COLOR, rgba(existAlpha,existAlpha,existAlpha,1));
+              shaderBind(shaderTex);
+              texBind(0, texShadow);
+              square.renderAt(-1,-1,1,1,0);
+            }
+
+            float s = 0.3;
+            Matrix mId, mS, mT, mR;
+            matIdentity(mId);
+            matScale(mS, mId, 0.5, 0.5, 0.1);
+            matRotate(mR, mS, (rand()-0.5)*s, 0,1,0);
+            matRotate(mS, mR, (rand()-0.5)*s, 1,0,0);
+            matTranslate(mT, mS, 0,0,2);//(rand()-0.5)*s, (rand()-0.5)*s, 0);
+            setMatrix(MAT_MODEL, mT);
+           
+            shaderBind(shaderCastShadow);
+            glSetInt(GL_COLOR, rgba(newAlpha,newAlpha,newAlpha,1));
+            shapeNoColour.renderDefault();
+
+            popOrtho();
+
+            glSetInt(GL_DEPTH_TEST, 1);
+            if (texShadow) texRenderFinished(texShadow);
+            texShadow = texRenderEnd();
+    }
+
+
+    setPerspective(90, visGetFloat(VIS_ASPECT), 0.1, 40);
+    setMatrix(MAT_MODEL, &camera.matrix);
+
+    Matrix mR;
+    matRotate(mR, camera.matrix, PI, 0,1,0);
+
+    if (background.maskStart()) {
+      glSetInt(GL_COLOR, rgba(1,1,1,1));
+      setMatrix(MAT_MODEL, mR);
+      shape.render();
+      background.maskEnd();
+    }
+
+    setMatrix(MAT_MODEL, &camera.matrix);
+    background.mainStart();
+    setMatrix(MAT_MODEL, mR);
+  
+    float shadowStrength = 0.6;
+    float shadowSize = 2.5;
+
+    glBlendFunc(GL_ZERO,GL_ONE_MINUS_SRC_COLOR);
+    glSetInt(GL_COLOR, rgba(shadowStrength,shadowStrength,shadowStrength,1));
+    texBind(0, texShadow);
+    shaderBind(shaderTex);
+    square.renderAt(-shadowSize,-shadowSize, shadowSize,shadowSize, -1);
+    glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+
+    shapeRender.renderStart(background.getBackgroundTexture());
+    glSetInt(GL_COLOR, rgba(1,1,1,1));
+    shape.render();
+    shapeRender.renderEnd();
+    background.mainEnd();
+}
+
