@@ -109,7 +109,7 @@ cat > "$pkgbuild_dir/PKGBUILD" <<PKGBUILD
 pkgname=skreensaver
 pkgver=${app_version}
 pkgrel=1
-pkgdesc='Audio-reactive visual screensaver for KDE Plasma 6'
+pkgdesc='Audio-reactive visual screensaver for Wayland and X11'
 arch=('${machine_arch}')
 license=('MIT' 'custom:ThirdPartyVisuals')
 options=('!debug' '!strip')

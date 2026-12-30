@@ -1,7 +1,30 @@
-# Skreensaver 1.3.5
-=======
+# Skreensaver 1.3.6
 
-Skreensaver brings 19 native visualizers to KDE Plasma 6 on Wayland + an option of using Milkdrop and our newest prodigy Phosphene (with 50+ presets). Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
+Skreensaver brings 19 native visualizers to Linux and Windows, with optional MilkDrop and Phosphene support. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
+
+## Linux desktop support in 1.3.6
+
+Run `skreensaver --version` without a display to identify the installed executable.
+On Pantheon the settings window reads the dark preference at startup. Use
+`skreensaver --dark` to request the dark palette on any Linux desktop.
+
+The usual launch reopens the running instance through the session bus.
+If that process is unresponsive, `skreensaver --standalone --dark` opens an
+independent instance. Close exits this instance. Desktop services can still
+use D-Bus for idle detection, appearance and lock state. Avoid running two
+automatic timers. Quit an older instance before testing an upgraded build.
+
+* KDE Plasma and other Wayland compositors can use ext-idle-notify.
+* GNOME and compatible Wayland sessions can use Mutter IdleMonitor.
+* Pantheon, Xfce and other X11 sessions use MIT-SCREEN-SAVER. Install
+  `libxcb-screensaver0-dev` on Debian or Ubuntu before configuring CMake.
+  Arch includes this extension in `libxcb`. XWayland input alone cannot
+  represent the whole desktop.
+* Automatic activation requires a working idle source and an unlocked
+  session reported by the desktop screensaver service or systemd-logind.
+  Preview works independently. Skreensaver does not lock the computer.
+* Settings includes a Quit button when there is no system tray.
+  After upgrading, click Apply once to refresh older KDE-only autostart entries.
 
 ## Install on Arch Linux
 
@@ -37,9 +60,9 @@ sudo pacman -S --needed libpulse
 1. Open **Skreensaver** from the application menu or run `~/.local/bin/skreensaver`.
 2. Pick a **Visualizer**, or select **Random** to choose one at each start. Enable **Switch visualizers automatically** and set the **Switch interval** (1–3600 seconds) to rotate through effects. All displays switch together.
 3. Choose **Preview** to try the current settings immediately. Press Esc to close the preview.
-4. Select **Enable automatic screensaver**, set the **Idle timeout**, and click **Apply**. The default is 300 seconds. Use 5 seconds for a quick test. Applying the settings updates the timer immediately and enables startup at subsequent Plasma logins.
+4. Select **Enable automatic screensaver**, set the **Idle timeout**, and click **Apply**. The default is 300 seconds. Use 5 seconds for a quick test. Applying the settings updates the timer immediately and enables startup at subsequent desktop logins.
 
-When KWin reports that the idle timeout has elapsed, Skreensaver opens on each display. Mouse movement or keyboard input dismisses it. Plasma controls screen locking and display power management. To see the animation before the screen locks or turns off, set a shorter idle timeout in Skreensaver. Locking the session closes the animation.
+When the desktop reports that the idle timeout has elapsed, Skreensaver opens on each display. Mouse movement or keyboard input dismisses it. Your desktop controls screen locking and display power management. To see the animation before the screen locks or turns off, set a shorter idle timeout in Skreensaver. Locking the session closes the animation.
 
 **React to system audio** listens to the default output during a preview or screensaver session. Music from a browser or player drives the animation, and Golden Torus responds to its frequency spectrum. Audio is analyzed in memory. During silence, the visuals use an internal pulse. Skreensaver selects the default output each time a session starts.
 

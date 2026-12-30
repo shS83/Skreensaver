@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Skreensaver
-Comment=Wayland screensaver with MusiK visualizers
+Comment=X11 and Wayland screensaver with MusiK visualizers
 Exec="@CMAKE_INSTALL_FULL_BINDIR@/skreensaver"
 Icon=preferences-desktop-screensaver
 Terminal=false
