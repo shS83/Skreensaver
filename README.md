@@ -26,24 +26,45 @@ automatic timers. Quit an older instance before testing an upgraded build.
 * Settings includes a Quit button when there is no system tray.
   After upgrading, click Apply once to refresh older KDE-only autostart entries.
 
-## Install on Arch Linux
+## Native Linux build
 
-From the extracted Skreensaver directory, build and install for your user account.
+Use CMake 3.21 or newer, a C++20 compiler and Qt 6.4 or newer. On elementary
+OS based on Ubuntu 24.04, install the build tools and desktop libraries first.
 
 ```bash
-sudo pacman -S --needed base-devel cmake qt6-base qt6-wayland wayland wayland-protocols libxcb libglvnd sdl3
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local"
-cmake --build build --parallel
-cmake --install build
+sudo apt update
+sudo apt install build-essential cmake git pkg-config qt6-base-dev libqt6opengl6-dev qt6-wayland libwayland-dev wayland-protocols libxcb1-dev libxcb-screensaver0-dev libglvnd-dev libsdl2-2.0-0 libgdk-pixbuf-2.0-0 pulseaudio-utils
 ```
-then copy build directory's skreensaver to where you want it.
-Alternatively you can just run
 
+On Arch Linux the distribution packages include SDL3 and projectM 4.
+
+```bash
+sudo pacman -S --needed base-devel cmake git qt6-base qt6-wayland wayland wayland-protocols libxcb libglvnd sdl3 sdl2-compat libprojectm gdk-pixbuf2
 ```
-chmod +x ./install.sh
-./install.sh
+
+Run `bash install.sh` from the source directory, or use these commands.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local"
+cmake --build build --parallel 2
+cmake --install build
+"$HOME/.local/bin/skreensaver" --version
 ```
-and it does all of the upper and installs it under ~/.local/bin.
+
+CMake checks the system and any supplied SDL3_DIR, CMAKE_PREFIX_PATH or
+PROJECTM_INCLUDE_DIR / PROJECTM_LIBRARY settings first. It can reuse
+`$XDG_DATA_HOME/linux-essentials/skreensaver` (default
+`~/.local/share/linux-essentials/skreensaver`). On native Linux the first
+configure downloads and builds missing SDL 3.2.28 and projectM 4.1.6 sources
+from pinned GitHub revisions in the build tree under `_skdeps/`. The SDL3
+fallback is static. A private projectM runtime is installed beside the application
+under the installation prefix. Keep the build directory to reuse compiled
+dependencies. No system libraries are replaced.
+
+* Use `-DSKREENSAVER_FETCH_DEPS=OFF` for offline builds with installed dependencies.
+* Use `-DSKREENSAVER_MILKDROP=OFF` to skip projectM unless packaging requires it.
+* Use `-DSKREENSAVER_DEPS_JOBS=1` for a low-memory VM. The default is two jobs.
+* Run `bash tests/linux-dependencies.sh` for offline dependency tests using small fixture libraries.
 
 ## Create Linux packages
 
@@ -85,7 +106,7 @@ Enabled by default, **Detect gamepad activity** prevents automatic activation un
 
 ## MilkDrop presets (optional)
 
-Install projectM 4 before configuring the build. On Arch Linux:
+Linux builds can fetch the library automatically. Arch users can also install it with pacman. The following commands include optional presets and textures.
 
 ```bash
 sudo pacman -S --needed libprojectm
