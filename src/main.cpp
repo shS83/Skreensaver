@@ -18,7 +18,10 @@
 #include <QComboBox>
 #include <QCursor>
 #include <QDBusConnection>
-#include <QDBusInterface>
+#include <QDBusConnectionInterface>
+#include <QDBusError>
+#include <cstdio>
+#include <cstring>
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QDBusServiceWatcher>
@@ -69,8 +72,13 @@
 namespace {
 constexpr auto service = "fi.musik.Skreensaver";
 constexpr auto settingsPath = "/Settings";
-constexpr auto lockService = "org.freedesktop.ScreenSaver";
-constexpr auto lockPath = "/ScreenSaver";
+struct LockEndpoint { const char *service; const char *path; };
+constexpr LockEndpoint lockers[] = {
+    {"org.freedesktop.ScreenSaver", "/ScreenSaver"},
+    {"org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver"},
+    {"org.gnome.ScreenSaver", "/org/gnome/ScreenSaver"},
+    {"org.xfce.ScreenSaver", "/org/xfce/ScreenSaver"}
+};
 
 constexpr int Random = -1;
 constexpr int legacyR4Preset = -2;
@@ -216,7 +224,7 @@ bool configureAutostart(bool enabled) {
     // The desktop entry's string escaping runs before its Exec quoting parser.
     exec.replace("\\", "\\\\").replace("%", "%%").replace("\n", "\\n").replace("\r", "\\r");
     const QByteArray entry = QString("[Desktop Entry]\nType=Application\n"
-        "Name=Skreensaver\nOnlyShowIn=KDE;\nTerminal=false\nExec=%1\n").arg(exec).toUtf8();
+        "Name=Skreensaver\nTerminal=false\nExec=%1\n").arg(exec).toUtf8();
     QSaveFile file(path);
     return file.open(QIODevice::WriteOnly) && file.write(entry) == entry.size() && file.commit();
 #endif
@@ -273,6 +281,9 @@ private:
 };
 }
 
+#ifdef Q_OS_LINUX
+static void useDarkPalette();
+#endif
 class Saver : public QObject {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "fi.musik.Skreensaver.Settings")
@@ -281,12 +292,24 @@ public:
     Saver() : idle_(this), gamepad_(this), audio_(this), preferences_(Preferences::load()) {
         #ifndef Q_OS_WIN
         auto bus = QDBusConnection::sessionBus();
-        bus.connect(lockService, lockPath, lockService, "ActiveChanged", this, SLOT(lockChanged(bool)));
-        auto *lockWatcher = new QDBusServiceWatcher(lockService, bus,
-            QDBusServiceWatcher::WatchForOwnerChange, this);
+        auto *lockWatcher = new QDBusServiceWatcher(this);
+        lockWatcher->setConnection(bus);
+        lockWatcher->setWatchMode(QDBusServiceWatcher::WatchForOwnerChange);
+        for (const auto &locker : lockers) {
+            bus.connect(locker.service, locker.path, locker.service, "ActiveChanged",
+                        this, SLOT(lockChanged(bool)));
+            if (!lockWatcher->watchedServices().contains(locker.service))
+                lockWatcher->addWatchedService(locker.service);
+        }
         connect(lockWatcher, &QDBusServiceWatcher::serviceOwnerChanged, this, [this] {
             stop();
             restartIdleTimer();
+        });
+        // Some desktops expose only logind's LockedHint, without ActiveChanged.
+        lockCheck_.setInterval(2000);
+        connect(&lockCheck_, &QTimer::timeout, this, [this] {
+            if (!preview_ && running() && !sessionUnlocked())
+                stop();
         });
         #endif
         idleRetry_.setSingleShot(true);
@@ -407,11 +430,23 @@ public:
     }
 
 public slots:
+    Q_SCRIPTABLE void Present(bool dark) {
+#ifdef Q_OS_LINUX
+        if (dark)
+            useDarkPalette();
+#else
+        Q_UNUSED(dark);
+#endif
+        // Acknowledge the caller before scanning large preset directories.
+        QTimer::singleShot(0, this, &Saver::Show);
+    }
     Q_SCRIPTABLE void Show() {
         if (!settings_) {
             settingsOwner_ = std::make_unique<QDialog>();
             settings_ = settingsOwner_.get();
             settings_->setWindowTitle("Skreensaver");
+            if (qApp->property("standalone").toBool())
+                connect(settings_, &QDialog::finished, qApp, &QCoreApplication::quit);
             auto *layout = new QVBoxLayout(settings_);
             auto *logo = new QLabel(settings_);
             const QPixmap original(":/assets/skreensaver.png");
@@ -511,6 +546,10 @@ public slots:
             layout->addWidget(controlsHint);
             layout->addWidget(status_);
             auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Close);
+            if (!QSystemTrayIcon::isSystemTrayAvailable() && !qApp->property("standalone").toBool()) {
+                auto *quit = buttons->addButton("Quit", QDialogButtonBox::ActionRole);
+                connect(quit, &QPushButton::clicked, qApp, &QCoreApplication::quit);
+            }
             auto *apply = buttons->button(QDialogButtonBox::Apply);
             auto *close = buttons->button(QDialogButtonBox::Close);
             apply->setText("Apply");
@@ -556,7 +595,7 @@ private slots:
     }
 
 private:
-    bool plasmaUnlocked() const {
+    bool sessionUnlocked() const {
 #ifdef Q_OS_WIN
         HDESK desktop = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
         if (!desktop)
@@ -566,9 +605,22 @@ private:
         CloseDesktop(desktop);
         return ok && QString::fromWCharArray(name).compare("Default", Qt::CaseInsensitive) == 0;
 #else
-        auto call = QDBusMessage::createMethodCall(lockService, lockPath, lockService, "GetActive");
-        QDBusReply<bool> reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 500);
-        return reply.isValid() && !reply.value();
+        const auto bus = QDBusConnection::sessionBus();
+        for (const auto &locker : lockers) {
+            auto call = QDBusMessage::createMethodCall(locker.service, locker.path,
+                                                        locker.service, "GetActive");
+            call.setAutoStartService(false);
+            const QDBusReply<bool> reply = bus.call(call, QDBus::Block, 250);
+            if (reply.isValid())
+                return !reply.value();
+        }
+        auto query = QDBusMessage::createMethodCall("org.freedesktop.login1",
+            "/org/freedesktop/login1/session/auto", "org.freedesktop.DBus.Properties", "Get");
+        query << QStringLiteral("org.freedesktop.login1.Session") << QStringLiteral("LockedHint");
+        const QDBusReply<QDBusVariant> state =
+            QDBusConnection::systemBus().call(query, QDBus::Block, 300);
+        return state.isValid() && state.value().variant().metaType().id() == QMetaType::Bool
+               && !state.value().variant().toBool();
 #endif
     }
 
@@ -672,13 +724,21 @@ private:
                 return;
             }
         }
-        if (running() || !plasmaUnlocked())
+        if (running())
             return;
+        if (!sessionUnlocked()) {
+            idleRetry_.start(5000);
+            return;
+        }
         if (idle_.activationInhibited()) {
             idleRetry_.start(1000);
             return;
         }
         start(preferences_, false);
+#ifndef Q_OS_WIN
+        if (running())
+            lockCheck_.start();
+#endif
     }
 
     void updateStatus() {
@@ -686,7 +746,7 @@ private:
             return;
         QStringList notices;
         if (!idle_.available())
-            notices << "Automatic activation requires a Plasma Wayland session.";
+            notices << "Automatic activation unavailable: no desktop idle monitor detected.";
         if (preferences_.detectGamepad && !gamepad_.available())
             notices << "Gamepad detection could not be initialized.";
         if (renderProblem_)
@@ -979,6 +1039,9 @@ private:
     }
 
     void stop() {
+#ifndef Q_OS_WIN
+        lockCheck_.stop();
+#endif
         phospheneRunning_ = false;
         if (phospheneProcess_.state() != QProcess::NotRunning) {
             phospheneProcess_.terminate();
@@ -1010,6 +1073,9 @@ private:
     GamepadMonitor gamepad_;
     QElapsedTimer lastGamepadActivity_;
     QTimer idleRetry_;
+#ifndef Q_OS_WIN
+    QTimer lockCheck_;
+#endif
     bool desktopIdle_ = false;
     PlaybackAudio audio_;
     Preferences preferences_;
@@ -1100,6 +1166,12 @@ static void useDarkPalette()
 #endif
 
 int main(int argc, char **argv) {
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--version") == 0) {
+            std::puts("Skreensaver " SKREENSAVER_VERSION);
+            return 0;
+        }
+    }
     QSurfaceFormat format;
     format.setRenderableType(QSurfaceFormat::OpenGL);
     format.setVersion(3, 3);
@@ -1118,27 +1190,51 @@ int main(int argc, char **argv) {
     app.setQuitOnLastWindowClosed(false);
     const bool background = app.arguments().contains("--background");
     #ifndef Q_OS_WIN
-    if (background && !QGuiApplication::platformName().startsWith("wayland"))
-        return 0;
-
+    const bool standalone = app.arguments().contains("--standalone");
+    if (standalone && background) {
+        qCritical() << "Use --standalone without --background.";
+        return 2;
+    }
+    app.setProperty("standalone", standalone);
     auto bus = QDBusConnection::sessionBus();
-    if (!bus.registerService(service)) {
-        if (background)
-            return 0;
-        QDBusInterface instance(service, settingsPath, "fi.musik.Skreensaver.Settings", bus);
-        instance.setTimeout(1500);
-        const QDBusMessage result = instance.call("Show");
-        if (result.type() == QDBusMessage::ReplyMessage)
-            return 0;
-        qCritical().noquote() << result.errorMessage();
-        return 1;
+    if (!standalone) {
+        if (!bus.isConnected() || !bus.interface()) {
+            qCritical() << "No session bus:" << bus.lastError() << "Try skreensaver --standalone";
+            return 1;
+        }
+        const auto registration = bus.interface()->registerService(service);
+        if (!registration.isValid()) {
+            qCritical() << "Cannot register Skreensaver:" << registration.error()
+                        << "Try skreensaver --standalone";
+            return 1;
+        }
+        if (registration.value() != QDBusConnectionInterface::ServiceRegistered) {
+            if (background)
+                return 0;
+            auto call = QDBusMessage::createMethodCall(service, settingsPath,
+                "fi.musik.Skreensaver.Settings", "Present");
+            call.setAutoStartService(false);
+            call << app.arguments().contains("--dark");
+            auto result = bus.call(call, QDBus::Block, 2000);
+            if (result.errorName() == "org.freedesktop.DBus.Error.UnknownMethod") {
+                call = QDBusMessage::createMethodCall(service, settingsPath,
+                    "fi.musik.Skreensaver.Settings", "Show");
+                result = bus.call(call, QDBus::Block, 5000);
+            }
+            if (result.type() == QDBusMessage::ReplyMessage)
+                return 0;
+            qCritical().noquote() << "Existing Skreensaver did not open settings:"
+                << result.errorName() << result.errorMessage()
+                << "Try skreensaver --standalone or quit the running copy.";
+            return 1;
+        }
     }
 #ifdef Q_OS_LINUX
     if (app.arguments().contains("--dark") || pantheonPrefersDark())
         useDarkPalette();
 #endif
     Saver saver;
-    if (!bus.registerObject(settingsPath, &saver, QDBusConnection::ExportScriptableSlots)) {
+    if (!standalone && !bus.registerObject(settingsPath, &saver, QDBusConnection::ExportScriptableSlots)) {
         qCritical("Could not register the Skreensaver settings object on the session bus.");
         return 1;
     }
@@ -1151,8 +1247,13 @@ int main(int argc, char **argv) {
     }
     Saver saver;
     #endif
+#ifndef Q_OS_WIN
+    if (!background)
+        QTimer::singleShot(0, &saver, &Saver::Show);
+#else
     if (!background)
         saver.Show();
+#endif
     return app.exec();
 }
 
