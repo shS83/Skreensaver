@@ -13,9 +13,15 @@ cmake_minimum_required(VERSION 3.21)
 project(SDL3 C CXX)
 add_library(SDL3-static STATIC sdl.c)
 install(TARGETS SDL3-static EXPORT SDL3Config ARCHIVE DESTINATION lib)
-install(EXPORT SDL3Config NAMESPACE SDL3:: DESTINATION lib/cmake/SDL3)
+install(EXPORT SDL3Config FILE SDL3staticTargets.cmake NAMESPACE SDL3:: DESTINATION lib/cmake/SDL3)
+install(FILES SDL3Config.cmake SDL3headersTargets.cmake DESTINATION lib/cmake/SDL3)
 set_target_properties(SDL3-static PROPERTIES EXPORT_NAME SDL3)
 EOF
+cat > sdl/SDL3Config.cmake <<'EOF'
+include("${CMAKE_CURRENT_LIST_DIR}/SDL3headersTargets.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/SDL3staticTargets.cmake")
+EOF
+echo 'add_library(SDL3::Headers INTERFACE IMPORTED)' > sdl/SDL3headersTargets.cmake
 echo 'int sdl(void){ return 3; }' > sdl/sdl.c
 cat > pm/CMakeLists.txt <<'EOF'
 cmake_minimum_required(VERSION 3.21)
@@ -64,8 +70,11 @@ configure() {
 }
 if configure missing -DSKREENSAVER_FETCH_DEPS=OFF >missing.log 2>&1; then exit 1; fi
 grep -q 'Install SDL3' missing.log
-configure fresh
-configure fresh -DSKREENSAVER_FETCH_DEPS=OFF
+# A stray copy without targets must never shadow the installed config, including on retry.
+cp sdl/SDL3Config.cmake app/
+configure fresh "-DSDL3_DIR=$tmp/app" "-DCMAKE_PREFIX_PATH=$tmp/app"
+configure fresh -DSKREENSAVER_FETCH_DEPS=OFF "-DSDL3_DIR=$tmp/app"
+grep -Fq "SDL3_DIR:PATH=$tmp/fresh/_skdeps/sdl3-3.2.28/prefix/lib/cmake/SDL3" fresh/CMakeCache.txt
 cmake --build fresh
 cmake --install fresh
 le="$XDG_DATA_HOME/linux-essentials/skreensaver"
@@ -79,7 +88,7 @@ mv "$le/projectM-4.1.6" hidden-pm
 if configure no_pm -DSKREENSAVER_FETCH_DEPS=OFF >no_pm.log 2>&1; then exit 1; fi
 grep -q 'Install projectM 4' no_pm.log
 mv hidden-pm "$le/projectM-4.1.6"
-configure reuse -DSKREENSAVER_FETCH_DEPS=OFF
+configure reuse -DSKREENSAVER_FETCH_DEPS=OFF "-DCMAKE_PREFIX_PATH=$tmp/app"
 cmake --build reuse
 cmake --install reuse
 mv "$le" away
