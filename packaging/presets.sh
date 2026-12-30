@@ -77,9 +77,15 @@ stage_windows_visuals() {
     mkdir -p "$resources"
     cp -R "$work_dir/MilkDrop" "$work_dir/local-r5" "$dest/"
     cp -R "$src"/{*.frag,*.vert,*.tsv,*.t2n3v3,R4-assets} "$resources/"
-    if [[ -f "$build_dir/phosphene/player/phosphene-player.exe" ]]; then
-        cp "$build_dir/phosphene/player/phosphene-player.exe" "$resources/"
-    else
-        printf 'Phosphene data included. This build has no native Windows renderer.\n' >&2
-    fi
+    local player="$build_dir/phosphene/player/phosphene-player.exe"
+    [[ -s "$player" ]] || die "Missing Windows Phosphene player: $player"
+    cp "$player" "$resources/"
+    # A child process looks beside its own EXE for runtime libraries.
+    local runtime="${MINGW_PREFIX:-/ucrt64}/bin"
+    [[ -s "$runtime/SDL2.dll" ]] || die "Install the UCRT64 SDL2 runtime."
+    cp "$runtime/SDL2.dll" "$resources/"
+    local dll
+    for dll in SDL3.dll libgcc_s_seh-1.dll libstdc++-6.dll libwinpthread-1.dll; do
+        if [[ -f "$runtime/$dll" ]]; then cp "$runtime/$dll" "$resources/"; fi
+    done
 }

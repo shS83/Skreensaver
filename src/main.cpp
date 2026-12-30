@@ -76,10 +76,16 @@ enum VisualizerSource { BuiltInSource, MilkDropSource, PhospheneSource };
 constexpr auto noMilkFavorites =
     "Favorites only requires a favorite in this folder. Clear the checkbox and press F on a preset in Preview.";
 
+#ifdef Q_OS_WIN
+constexpr auto phosphenePlayer = "phosphene-player.exe";
+#else
+constexpr auto phosphenePlayer = "phosphene-player";
+#endif
+
 QDir phospheneDirectory() {
     const QDir app(QCoreApplication::applicationDirPath());
     const QDir installed(app.filePath("skreensaver-phosphene"));
-    if (installed.exists("phosphene-player"))
+    if (installed.exists(phosphenePlayer))
         return installed;
     return QDir(app.filePath("phosphene/player"));
 }
@@ -311,7 +317,15 @@ public:
         connect(qApp, &QGuiApplication::screenRemoved, this, [this] { stop(); });
         connect(qApp, &QGuiApplication::screenAdded, this, [this] { stop(); });
         connect(qApp, &QCoreApplication::aboutToQuit, this, &Saver::stop);
+#ifdef Q_OS_WIN
+        // The Windows GUI has no console. Keep a bounded diagnostic for Preview.
+        phospheneProcess_.setProcessChannelMode(QProcess::ForwardedOutputChannel);
+        connect(&phospheneProcess_, &QProcess::readyReadStandardError, this, [this] {
+            playerLog_ = (playerLog_ + phospheneProcess_.readAllStandardError()).right(1024);
+        });
+#else
         phospheneProcess_.setProcessChannelMode(QProcess::ForwardedChannels);
+#endif
         connect(&phospheneProcess_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
             if (phospheneRunning_ && error == QProcess::FailedToStart)
                 finishPhosphene(phospheneProcess_.errorString());
@@ -319,8 +333,15 @@ public:
         connect(&phospheneProcess_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
             if (!phospheneRunning_)
                 return;
-            finishPhosphene(status == QProcess::CrashExit || code != 0
-                ? QString("Phosphene stopped with exit code %1.").arg(code) : QString());
+            QString error;
+            if (status == QProcess::CrashExit || code != 0) {
+                error = QString("Phosphene stopped with exit code %1.").arg(code);
+#ifdef Q_OS_WIN
+                const auto log = (playerLog_ + phospheneProcess_.readAllStandardError()).right(1024);
+                if (!log.isEmpty()) error += "\n" + QString::fromLocal8Bit(log).trimmed();
+#endif
+            }
+            finishPhosphene(error);
         });
         connect(&rotation_, &QTimer::timeout, this, [this] {
 #ifdef SKREENSAVER_PROJECTM
@@ -582,9 +603,9 @@ private:
     }
 
     QString phospheneError(const Preferences &options) const {
-        const QFileInfo player(phospheneDirectory().filePath("phosphene-player"));
+        const QFileInfo player(phospheneDirectory().filePath(phosphenePlayer));
         if (!player.isFile() || !player.isExecutable())
-            return "Phosphene player is missing. Build and install the Linux renderer.";
+            return "Phosphene player is missing. Reinstall Skreensaver with Phosphene enabled.";
         if (!options.phospheneData.isEmpty() && !hasPhospheneData(options.phospheneData))
             return "Choose the local-r5 folder or clear the path for the native scenes.";
         if (!QFileInfo(phosphenePlaylist(options.phospheneData)).isReadable())
@@ -781,8 +802,14 @@ private:
         }
         if (!scene.isEmpty()) env.insert("START_SCENE", scene);
         phospheneProcess_.setWorkingDirectory(dir.absolutePath());
+#ifdef Q_OS_WIN
+        playerLog_.clear();
+        // Also make the app's shared runtime DLLs available to the child.
+        env.insert("PATH", QDir::toNativeSeparators(QCoreApplication::applicationDirPath())
+                           + ";" + env.value("PATH"));
+#endif
         phospheneProcess_.setProcessEnvironment(env);
-        phospheneProcess_.setProgram(dir.filePath("phosphene-player"));
+        phospheneProcess_.setProgram(dir.filePath(phosphenePlayer));
         phospheneProcess_.setArguments(args);
         phospheneRunning_ = true;
         phospheneProcess_.start();
@@ -990,6 +1017,9 @@ private:
     bool preview_ = false;
     bool renderProblem_ = false;
     QProcess phospheneProcess_;
+#ifdef Q_OS_WIN
+    QByteArray playerLog_;
+#endif
 
     bool phospheneRunning_ = false;
     Milk::Panel *milk_ = nullptr;

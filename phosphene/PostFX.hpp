@@ -10,7 +10,7 @@ struct PostFX {
  static float setting(const char* key,float def,float lo,float hi){const char* s=std::getenv(key);if(!s)return def;float v=std::stof(s);if(!std::isfinite(v)||v<lo||v>hi)throw std::runtime_error(std::string("Invalid ")+key);return v;}
  void init(){
   intensity=setting("BLOOM_INTENSITY",intensity,0,4);threshold=setting("BLOOM_THRESHOLD",threshold,0,4);radius=setting("BLOOM_RADIUS",radius,.1,4);exposure=setting("EXPOSURE",exposure,.1,4);audioStrength=setting("GLOW_AUDIO_STRENGTH",audioStrength,0,4);
-  auto dir=std::filesystem::canonical("/proc/self/exe").parent_path(); Programs p;
+  auto dir=playerResources(); Programs p;
   auto link=[&](const char* file){U v=p.compile(dir/"PostFX.vert",0x8b31),f=p.compile(dir/file,0x8b30),id=glCreateProgram();glAttachShader(id,v);glAttachShader(id,f);glLinkProgram(id);glDeleteShader(v);glDeleteShader(f);int ok=0;glGetProgramiv(id,0x8b82,&ok);if(!ok){char log[2048]={};glGetProgramInfoLog(id,sizeof log,nullptr,log);glDeleteProgram(id);throw std::runtime_error(log);}return id;};
   extract=link("BloomExtract.frag");blur=link("BloomBlur.frag");combine=link("HDRCombine.frag");
  }

@@ -10,7 +10,7 @@ struct TrueRay {
   if(scheme=="true_raytrace_aurora")theme=1;
   else if(scheme=="true_raytrace_solar")theme=2;
   else if(scheme!="true_raytrace_violet")throw std::runtime_error("unknown True Raytrace scheme");
-  const auto dir=std::filesystem::canonical("/proc/self/exe").parent_path();
+  const auto dir=playerResources();
   Programs loader;
   U vs=loader.compile(dir/"TrueRay.vert",0x8b31);
   U fs=loader.compile(dir/"TrueRay.frag",0x8b30);

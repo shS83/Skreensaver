@@ -101,7 +101,7 @@ if(SKREENSAVER_MILKDROP OR SKREENSAVER_REQUIRE_PROJECTM)
     endif()
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
     option(SKREENSAVER_PHOSPHENE "Build the Phosphene visualizer" ON)
     if(SKREENSAVER_PHOSPHENE)
         add_subdirectory(phosphene)

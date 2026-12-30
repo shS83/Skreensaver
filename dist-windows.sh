@@ -45,7 +45,7 @@ fi
 iscc_version_number="$(printf '%s\n' "$iscc_version" | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1 || true)"
 [[ "${iscc_version_number%%.*}" == 7 ]] || die "Inno Setup 7 is required; found: ${iscc_version:-unknown version}"
 
-cmake -S "$project_dir" -B "$build_dir" -DCMAKE_BUILD_TYPE=Release -DSKREENSAVER_PACKAGE_VERSION="$app_version" -DSKREENSAVER_MILKDROP=ON -DSKREENSAVER_REQUIRE_PROJECTM=ON
+cmake -S "$project_dir" -B "$build_dir" -DCMAKE_BUILD_TYPE=Release -DSKREENSAVER_PACKAGE_VERSION="$app_version" -DSKREENSAVER_MILKDROP=ON -DSKREENSAVER_REQUIRE_PROJECTM=ON -DSKREENSAVER_PHOSPHENE=ON
 cmake --build "$build_dir" --parallel
 binary="$build_dir/skreensaver.exe"
 [[ -f "$binary" ]] || die "CMake did not produce $binary."

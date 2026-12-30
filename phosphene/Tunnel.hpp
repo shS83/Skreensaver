@@ -1,5 +1,7 @@
 #pragma once
+#ifndef _WIN32
 #include <dlfcn.h>
+#endif
 namespace preview {
 extern "C" {
 void glActiveTexture(U);
@@ -22,6 +24,12 @@ struct TunnelMaterial {
  }
  enum class Filter { None, Grey, Hue };
  static U image(const std::string& path,bool flipY=true,bool alpha=false,Filter filter=Filter::None){
+#ifdef _WIN32
+  int w=0,h=0,n=4;
+  auto pixels=windowsImage(path,w,h);
+  int stride=w*4;
+  const auto* data=pixels.data();
+#else
   // Optional decoder. Copy rows so image stride and alpha are independent of GL.
   struct Lib{
    void* lib=dlopen("libgdk_pixbuf-2.0.so.0",RTLD_NOW);
@@ -42,6 +50,7 @@ struct TunnelMaterial {
   int stride=get("gdk_pixbuf_get_rowstride"),n=get("gdk_pixbuf_get_n_channels");
   check(w>0&&h>0&&w<=8192&&h<=8192&&(n==3||n==4),"unsupported tunnel texture");
   auto data=reinterpret_cast<unsigned char*(*)(void*)>(lib.get("gdk_pixbuf_get_pixels"))(p.get());
+  #endif
   int channels=alpha&&n==4?4:3;
   std::vector<unsigned char> rgb(size_t(w)*h*channels);
   // R5 hue(-1) is interpreted as one random hue rotation per texture load.

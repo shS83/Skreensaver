@@ -1,3 +1,6 @@
+#ifdef _WIN32
+#include "WindowsHost.hpp"
+#else
 #pragma once
 #include <unistd.h>
 #include <fcntl.h>
@@ -75,3 +78,5 @@ struct Monitor{
   std::rotate_copy(history.begin(),history.begin()+pos,history.end(),dst.begin());
  }
 };
+
+#endif

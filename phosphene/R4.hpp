@@ -39,7 +39,7 @@ struct R4 {
  }
  void init(int id){
   mode=id;
-  auto dir=std::filesystem::canonical("/proc/self/exe").parent_path();
+  auto dir=playerResources();
   auto assets=dir/"R4-assets";
   glActiveTexture(0x84c0);
   if(id==28){

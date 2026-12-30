@@ -11,7 +11,7 @@ struct Liquid {
   for(auto id:{warp,silk,resolve}) if(id)glDeleteProgram(id);
  }
  void init(){
-  auto dir=std::filesystem::canonical("/proc/self/exe").parent_path();
+  auto dir=playerResources();
   Programs loader;
   auto link=[&](const char* vs,const char* fs){
    U v=loader.compile(dir/vs,0x8b31), f=loader.compile(dir/fs,0x8b30);

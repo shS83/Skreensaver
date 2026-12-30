@@ -224,7 +224,7 @@ int playScene(int argc,char** argv,PlayerSession& session){try{
  }
  if(name=="your_logo"){
   vm.preset["Model"]="phosphene.t2n3v3";
-  vm.logoModel=std::filesystem::canonical("/proc/self/exe").parent_path()/"phosphene.t2n3v3";
+  vm.logoModel=playerResources()/"phosphene.t2n3v3";
  }
  // Keep the foreground and its coloured mask on black. A background-only
  // preset still needs its colour map to have anything to display.
@@ -317,6 +317,9 @@ int playScene(int argc,char** argv,PlayerSession& session){try{
 }catch(const std::exception& e){std::cerr<<"any-scene: "<<e.what()<<'\n';return 1;}}
 
 int main(int argc,char** argv){
+#ifdef _WIN32
+ WindowsApartment apartment;
+#endif
  PlayerSession session;
  if(argc<4||std::string(argv[2])!="--playlist")return playScene(argc,argv,session);
  struct Entry{std::string name;std::vector<std::string> schemes;};

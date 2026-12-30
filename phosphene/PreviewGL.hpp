@@ -3,6 +3,16 @@
 // Only the small subset used here is declared, so no SDK headers are needed.
 #include <algorithm>
 #include <cstdlib>
+#ifdef _WIN32
+#include "WindowsHost.hpp"
+#endif
+inline std::filesystem::path playerResources(){
+#ifdef _WIN32
+ return windowsPlayerDirectory();
+#else
+ return std::filesystem::canonical("/proc/self/exe").parent_path();
+#endif
+}
 namespace preview {
 using U=unsigned;
 extern "C" {
@@ -78,6 +88,9 @@ struct Renderer{
  bool trees=false;
  U active=0,cubeWall=0,presetWall=0;
  void init(){
+#ifdef _WIN32
+  throw std::runtime_error("Offscreen EGL preview is not available on Windows");
+#else
   setenv("EGL_PLATFORM","surfaceless",0);
   display=eglGetDisplay(nullptr);
   check(display&&eglInitialize(display,nullptr,nullptr)&&eglBindAPI(0x30a2),"EGL desktop initialization");
@@ -89,14 +102,17 @@ struct Renderer{
   surface=eglCreatePbufferSurface(display,config,pb);
   check(context&&surface&&eglMakeCurrent(display,surface,surface,context),"EGL context");
   std::cout<<"GL renderer "<<glGetString(0x1f01)<<"\n";
+#endif
  }
  ~Renderer(){
+#ifndef _WIN32
   if(display){
    eglMakeCurrent(display,nullptr,nullptr,nullptr);
    if(context)eglDestroyContext(display,context);
    if(surface)eglDestroySurface(display,surface);
    eglTerminate(display);
   }
+#endif
  }
  void select(U id){
   auto& t=targets.at(id);active=id;

@@ -29,6 +29,8 @@ void SDL_Delay(uint32_t);
 #endif
 extern "C" void glLoadIdentity();
 #if !__has_include(<SDL2/SDL.h>)
+extern "C" void SDL_SetMainReady();
+extern "C" void* SDL_GL_GetProcAddress(const char*);
 extern "C" void SDL_EnableScreenSaver();
 extern "C" int SDL_ShowCursor(int);
 #endif
@@ -60,6 +62,9 @@ struct Window{
   if(nameState)std::ifstream(nameState)>>showName;
   if(fullState){int saved; if(std::ifstream(fullState)>>saved)fullscreen=(saved!=0); }
   std::cerr<<"[video] SDL init\n";
+#ifdef _WIN32
+  SDL_SetMainReady();
+#endif
   if(SDL_Init(0x20))throw std::runtime_error(SDL_GetError());
   std::cerr<<"[video] driver "<<SDL_GetCurrentVideoDriver()<<", creating 1280x720 window\n";
   SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,24);
@@ -70,6 +75,10 @@ struct Window{
   std::cerr<<"[video] creating GL context\n";
   context=SDL_GL_CreateContext(win);
   if(!context)throw std::runtime_error(SDL_GetError());
+#ifdef _WIN32
+  if(!SDL_GL_GetProcAddress("glCreateShader") || !SDL_GL_GetProcAddress("glBindFramebuffer"))
+   throw std::runtime_error("Phosphene requires a hardware OpenGL compatibility context");
+#endif
   if(SDL_GL_SetSwapInterval(vsync?1:0))std::cerr<<"Swap interval: "<<SDL_GetError()<<'\n';
   preview::glClearColor(.02f,.01f,.06f,1.f);
   preview::glClear(0x4000);
