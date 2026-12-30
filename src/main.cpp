@@ -11,6 +11,9 @@
 #include "playback_audio.h"
 
 #include <QApplication>
+#include <QPalette>
+#include <QColor>
+#include <QDBusVariant>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCursor>
@@ -1049,6 +1052,53 @@ private:
     QLabel *status_ = nullptr;
 };
 
+#ifdef Q_OS_LINUX
+static bool pantheonPrefersDark()
+{
+    if (!qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(':').contains(
+            QStringLiteral("Pantheon"), Qt::CaseInsensitive))
+        return false;
+
+    auto request = QDBusMessage::createMethodCall(
+        "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.Settings", "ReadOne");
+    request << QStringLiteral("org.freedesktop.appearance") << QStringLiteral("color-scheme");
+    const QDBusReply<QDBusVariant> reply =
+        QDBusConnection::sessionBus().call(request, QDBus::Block, 400);
+    if (reply.isValid() && reply.value().variant().toUInt() != 0)
+        return reply.value().variant().toUInt() == 1;
+
+    // An isolated session bus may not have a settings portal.
+    QProcess reader;
+    reader.start(QStringLiteral("gsettings"), {QStringLiteral("get"),
+        QStringLiteral("org.gnome.desktop.interface"), QStringLiteral("color-scheme")});
+    return reader.waitForFinished(500) && reader.exitCode() == 0 &&
+           reader.readAllStandardOutput().trimmed() == "'prefer-dark'";
+}
+
+static void useDarkPalette()
+{
+    QApplication::setStyle(QStringLiteral("Fusion"));
+    QPalette p = QApplication::palette();
+    const QColor text(233, 236, 245);
+    p.setColor(QPalette::Window, QColor(33, 36, 46));
+    p.setColor(QPalette::Base, QColor(22, 25, 34));
+    p.setColor(QPalette::AlternateBase, QColor(41, 45, 59));
+    p.setColor(QPalette::Button, QColor(53, 58, 74));
+    p.setColor(QPalette::ToolTipBase, QColor(41, 45, 59));
+    for (auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText, QPalette::ToolTipText}) {
+        p.setColor(role, text);
+        p.setColor(QPalette::Disabled, role, QColor(148, 153, 170));
+    }
+    p.setColor(QPalette::PlaceholderText, QColor(166, 173, 195));
+    p.setColor(QPalette::Highlight, QColor(85, 67, 175));
+    p.setColor(QPalette::HighlightedText, Qt::white);
+    p.setColor(QPalette::Link, QColor(146, 183, 255));
+    p.setColor(QPalette::LinkVisited, QColor(195, 164, 255));
+    QApplication::setPalette(p);
+}
+#endif
+
 int main(int argc, char **argv) {
     QSurfaceFormat format;
     format.setRenderableType(QSurfaceFormat::OpenGL);
@@ -1083,6 +1133,10 @@ int main(int argc, char **argv) {
         qCritical().noquote() << result.errorMessage();
         return 1;
     }
+#ifdef Q_OS_LINUX
+    if (app.arguments().contains("--dark") || pantheonPrefersDark())
+        useDarkPalette();
+#endif
     Saver saver;
     if (!bus.registerObject(settingsPath, &saver, QDBusConnection::ExportScriptableSlots)) {
         qCritical("Could not register the Skreensaver settings object on the session bus.");
