@@ -1,1 +1,0 @@
-165 FPS software limiter enabled by default; V toggles it on key press. --uncapped starts without limiter. Vsync is off by default; --vsync enables it independently. HUD FPS measures paced frames, window title shows limiter state. Existing VM delta-time behavior unchanged. Compilation verified; interactive key and live audio not tested.

@@ -1,26 +1,70 @@
-# Skreensaver 1.3.5
-=======
+# Skreensaver 1.3.6
 
-Skreensaver brings 19 native visualizers to KDE Plasma 6 on Wayland + an option of using Milkdrop and our newest prodigy Phosphene (with 50+ presets). Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
+Skreensaver brings 20 native visualizers to Linux and Windows, with optional MilkDrop and Phosphene support. Choose a visualizer, rotate through effects, or let the animation respond to music playing on your system.
 
-## Install on Arch Linux
+## Linux desktop support in 1.3.6
 
-From the extracted Skreensaver directory, build and install for your user account.
+Run `skreensaver --version` without a display to identify the installed executable.
+On Pantheon the settings window reads the dark preference at startup. Use
+`skreensaver --dark` to request the dark palette on any Linux desktop.
+
+The usual launch reopens the running instance through the session bus.
+If that process is unresponsive, `skreensaver --standalone --dark` opens an
+independent instance. Close exits this instance. Desktop services can still
+use D-Bus for idle detection, appearance and lock state. Avoid running two
+automatic timers. Quit an older instance before testing an upgraded build.
+
+* KDE Plasma and other Wayland compositors can use ext-idle-notify.
+* GNOME and compatible Wayland sessions can use Mutter IdleMonitor.
+* Pantheon, Xfce and other X11 sessions use MIT-SCREEN-SAVER. Install
+  `libxcb-screensaver0-dev` on Debian or Ubuntu before configuring CMake.
+  Arch includes this extension in `libxcb`. XWayland input alone cannot
+  represent the whole desktop.
+* Automatic activation requires a working idle source and an unlocked
+  session reported by the desktop screensaver service or systemd-logind.
+  Preview works independently. Skreensaver does not lock the computer.
+* Settings includes a Quit button when there is no system tray.
+  After upgrading, click Apply once to refresh older KDE-only autostart entries.
+
+## Native Linux build
+
+Use CMake 3.21 or newer, a C++20 compiler and Qt 6.4 or newer. On elementary
+OS based on Ubuntu 24.04, install the build tools and desktop libraries first.
 
 ```bash
-sudo pacman -S --needed base-devel cmake qt6-base qt6-wayland wayland wayland-protocols libxcb libglvnd sdl3
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local"
-cmake --build build --parallel
-cmake --install build
+sudo apt update
+sudo apt install build-essential cmake git pkg-config qt6-base-dev libqt6opengl6-dev qt6-wayland libwayland-dev wayland-protocols libxcb1-dev libxcb-screensaver0-dev libglvnd-dev libsdl2-2.0-0 libgdk-pixbuf-2.0-0 pulseaudio-utils
 ```
-then copy build directory's skreensaver to where you want it.
-Alternatively you can just run
 
+On Arch Linux the distribution packages include SDL3 and projectM 4.
+
+```bash
+sudo pacman -S --needed base-devel cmake git qt6-base qt6-wayland wayland wayland-protocols libxcb libglvnd sdl3 sdl2-compat libprojectm gdk-pixbuf2
 ```
-chmod +x ./install.sh
-./install.sh
+
+Run `bash install.sh` from the source directory, or use these commands.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local"
+cmake --build build --parallel 2
+cmake --install build
+"$HOME/.local/bin/skreensaver" --version
 ```
-and it does all of the upper and installs it under ~/.local/bin.
+
+CMake checks the system and any supplied SDL3_DIR, CMAKE_PREFIX_PATH or
+PROJECTM_INCLUDE_DIR / PROJECTM_LIBRARY settings first. It can reuse
+`$XDG_DATA_HOME/linux-essentials/skreensaver` (default
+`~/.local/share/linux-essentials/skreensaver`). On native Linux the first
+configure downloads and builds missing SDL 3.2.28 and projectM 4.1.6 sources
+from pinned GitHub revisions in the build tree under `_skdeps/`. The SDL3
+fallback is static. A private projectM runtime is installed beside the application
+under the installation prefix. Keep the build directory to reuse compiled
+dependencies. No system libraries are replaced.
+
+* Use `-DSKREENSAVER_FETCH_DEPS=OFF` for offline builds with installed dependencies.
+* Use `-DSKREENSAVER_MILKDROP=OFF` to skip projectM unless packaging requires it.
+* Use `-DSKREENSAVER_DEPS_JOBS=1` for a low-memory VM. The default is two jobs.
+* Run `bash tests/linux-dependencies.sh` for offline dependency tests using small fixture libraries.
 
 ## Create Linux packages
 
@@ -37,13 +81,15 @@ sudo pacman -S --needed libpulse
 1. Open **Skreensaver** from the application menu or run `~/.local/bin/skreensaver`.
 2. Pick a **Visualizer**, or select **Random** to choose one at each start. Enable **Switch visualizers automatically** and set the **Switch interval** (1–3600 seconds) to rotate through effects. All displays switch together.
 3. Choose **Preview** to try the current settings immediately. Press Esc to close the preview.
-4. Select **Enable automatic screensaver**, set the **Idle timeout**, and click **Apply**. The default is 300 seconds. Use 5 seconds for a quick test. Applying the settings updates the timer immediately and enables startup at subsequent Plasma logins.
+4. Select **Enable automatic screensaver**, set the **Idle timeout**, and click **Apply**. The default is 300 seconds. Use 5 seconds for a quick test. Applying the settings updates the timer immediately and enables startup at subsequent desktop logins.
 
-When KWin reports that the idle timeout has elapsed, Skreensaver opens on each display. Mouse movement or keyboard input dismisses it. Plasma controls screen locking and display power management. To see the animation before the screen locks or turns off, set a shorter idle timeout in Skreensaver. Locking the session closes the animation.
+When the desktop reports that the idle timeout has elapsed, Skreensaver opens on each display. Mouse movement or keyboard input dismisses it. Your desktop controls screen locking and display power management. To see the animation before the screen locks or turns off, set a shorter idle timeout in Skreensaver. Locking the session closes the animation.
 
 **React to system audio** listens to the default output during a preview or screensaver session. Music from a browser or player drives the animation, and Golden Torus responds to its frequency spectrum. Audio is analyzed in memory. During silence, the visuals use an internal pulse. Skreensaver selects the default output each time a session starts.
 
 **Kaleidoscope** mirrors a flowing particle field into rotating sectors. System audio drives its color, zoom, bursts, and center spectrum ring. Press **S** or **Space** to change the sector count and **C** to change the palette.
+
+**Mindfields** flies through a forest of music-reactive explosions. Playback beats add bursts to the continuous 48-second flight. The scene includes bright flashes, lightning and a barrel roll. In Preview use **L** for background flashes, **R** for rolls, **N** to skip ahead, **Space** for a burst and **1–3** for volume quality. Set `MINDFIELDS_NO_FLASH=1` before launch to suppress background flashes in all modes. The scene uses the built-in audio capture and embedded assets.
 
 **Arcstorm** accelerates two counter-rotating particle beams from 5 to 1000 RPM in four seconds. At a crossing, a recent bass hit can trigger blue-white lightning in the centre. Higher bands flash lime, yellow, red or magenta at the collision point. Enable **React to system audio** for music response. In Preview, use **R** to restart, **Up/Down** for manual speed, **Space** to queue a bass flash and **1–4** to test the four colours at the next crossing.
 
@@ -62,7 +108,7 @@ Enabled by default, **Detect gamepad activity** prevents automatic activation un
 
 ## MilkDrop presets (optional)
 
-Install projectM 4 before configuring the build. On Arch Linux:
+Linux builds can fetch the library automatically. Arch users can also install it with pacman. The following commands include optional presets and textures.
 
 ```bash
 sudo pacman -S --needed libprojectm

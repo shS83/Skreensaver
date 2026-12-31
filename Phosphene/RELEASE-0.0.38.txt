@@ -1,5 +1,0 @@
-OpenMorphyre 0.0.38
-
-Default CAMERA_SPEED_MULTIPLIER is now 0.75 (previously 1.0).
-CAMERA_SPEED remains an absolute runtime override, clamped to 0.25–3.
-All scene routes, audio processing and simulation timing are unchanged.

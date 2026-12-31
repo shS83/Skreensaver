@@ -1,0 +1,105 @@
+# Native Linux only. Keep external projects out of Qt's AUTOMOC and install rules.
+include_guard(GLOBAL)
+option(SKREENSAVER_FETCH_DEPS "Build missing SDL3/projectM from pinned Git sources" ON)
+set(SKREENSAVER_DEPS_JOBS 2 CACHE STRING "Parallel jobs for missing dependencies")
+set(_sk_data "$ENV{XDG_DATA_HOME}")
+if(NOT IS_ABSOLUTE "${_sk_data}")
+    set(_sk_data "$ENV{HOME}/.local/share")
+endif()
+set(_sk_le "${_sk_data}/linux-essentials/skreensaver")
+set(_sk_deps "${CMAKE_CURRENT_BINARY_DIR}/_skdeps")
+
+function(sk_build_dependency name repository tag revision marker)
+    set(base "${_sk_deps}/${name}")
+    set(prefix "${base}/prefix")
+    if(EXISTS "${prefix}/${marker}" AND EXISTS "${base}/${revision}.complete")
+        return()
+    endif()
+    find_package(Git REQUIRED)
+    message(STATUS "Building ${name} from ${repository} (${tag})")
+    if(NOT EXISTS "${base}/src/.git")
+        file(MAKE_DIRECTORY "${base}")
+        execute_process(COMMAND "${GIT_EXECUTABLE}" clone --depth 1 --branch "${tag}"
+            "https://github.com/${repository}.git" "${base}/src" COMMAND_ERROR_IS_FATAL ANY)
+    endif()
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${base}/src" rev-parse HEAD
+        OUTPUT_VARIABLE head OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+    if(NOT head STREQUAL revision)
+        message(FATAL_ERROR "Unexpected ${name} revision ${head}, expected ${revision}")
+    endif()
+    if(name STREQUAL "projectM-4.1.6")
+        execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${base}/src"
+            submodule update --init --recursive COMMAND_ERROR_IS_FATAL ANY)
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -S "${base}/src" -B "${base}/build"
+        -G "${CMAKE_GENERATOR}" "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+        "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}" "-DCMAKE_INSTALL_PREFIX=${prefix}"
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+        -DBUILD_TESTING=OFF ${ARGN} COMMAND_ERROR_IS_FATAL ANY)
+    execute_process(COMMAND "${CMAKE_COMMAND}" --build "${base}/build" --config Release
+        --parallel "${SKREENSAVER_DEPS_JOBS}" COMMAND_ERROR_IS_FATAL ANY)
+    execute_process(COMMAND "${CMAKE_COMMAND}" --install "${base}/build" --config Release
+        COMMAND_ERROR_IS_FATAL ANY)
+    if(NOT EXISTS "${prefix}/${marker}")
+        message(FATAL_ERROR "${name} did not install ${marker} into ${prefix}")
+    endif()
+    file(TOUCH "${base}/${revision}.complete")
+endfunction()
+
+function(sk_find_sdl)
+    set(name sdl3-3.2.28)
+    find_package(SDL3 CONFIG QUIET PATHS "${_sk_le}/${name}" "${_sk_deps}/${name}/prefix")
+    if(NOT TARGET SDL3::SDL3 AND SKREENSAVER_FETCH_DEPS)
+        sk_build_dependency("${name}" libsdl-org/SDL release-3.2.28
+            7f3ae3d57459e59943a4ecfefc8f6277ec6bf540 lib/cmake/SDL3/SDL3Config.cmake
+            -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DSDL_TESTS=OFF
+            -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11=OFF -DSDL_WAYLAND=OFF)
+        find_package(SDL3 CONFIG REQUIRED PATHS "${_sk_deps}/${name}/prefix" NO_DEFAULT_PATH)
+    endif()
+    if(NOT TARGET SDL3::SDL3)
+        message(FATAL_ERROR "Install SDL3 development files, set SDL3_DIR or enable SKREENSAVER_FETCH_DEPS.")
+    endif()
+    message(STATUS "SDL3 config: ${SDL3_DIR}")
+endfunction()
+
+function(sk_find_projectm)
+    set(name projectM-4.1.6)
+    set(prefix "${_sk_deps}/${name}/prefix")
+    find_path(PROJECTM_INCLUDE_DIR NAMES projectM-4/projectM.h)
+    find_library(PROJECTM_LIBRARY NAMES projectM-4)
+    if(NOT (EXISTS "${PROJECTM_INCLUDE_DIR}/projectM-4/projectM.h" AND EXISTS "${PROJECTM_LIBRARY}"))
+        foreach(candidate IN ITEMS "${_sk_le}/${name}" "${prefix}")
+            if(EXISTS "${candidate}/include/projectM-4/projectM.h" AND EXISTS "${candidate}/lib/libprojectM-4.so")
+                set(PROJECTM_INCLUDE_DIR "${candidate}/include")
+                set(PROJECTM_LIBRARY "${candidate}/lib/libprojectM-4.so")
+                break()
+            endif()
+        endforeach()
+    endif()
+    if(NOT (EXISTS "${PROJECTM_INCLUDE_DIR}/projectM-4/projectM.h" AND EXISTS "${PROJECTM_LIBRARY}"))
+        if(NOT SKREENSAVER_FETCH_DEPS)
+            message(FATAL_ERROR "Install projectM 4 development files, enable SKREENSAVER_FETCH_DEPS or disable SKREENSAVER_MILKDROP.")
+        endif()
+        sk_build_dependency("${name}" projectM-visualizer/projectm v4.1.6
+            3158ee615eaafd93a8912b5f6dd84a9c47b2e00a lib/libprojectM-4.so
+            -DBUILD_SHARED_LIBS=ON -DENABLE_INSTALL=ON -DENABLE_SYSTEM_PROJECTM_EVAL=OFF
+            -DENABLE_PLAYLIST=OFF -DENABLE_SDL_UI=OFF)
+        set(PROJECTM_INCLUDE_DIR "${prefix}/include")
+        set(PROJECTM_LIBRARY "${prefix}/lib/libprojectM-4.so")
+    endif()
+    if(NOT EXISTS "${PROJECTM_INCLUDE_DIR}/projectM-4/projectM.h")
+        message(FATAL_ERROR "projectM 4 headers missing in ${PROJECTM_INCLUDE_DIR}")
+    endif()
+    get_filename_component(libdir "${PROJECTM_LIBRARY}" DIRECTORY)
+    if(libdir STREQUAL "${prefix}/lib" OR libdir STREQUAL "${_sk_le}/${name}/lib")
+        # Install the private SONAME and its symlinks. The build directory may be temporary.
+        set(dest "${CMAKE_INSTALL_LIBDIR}/skreensaver")
+        install(DIRECTORY "${libdir}/" DESTINATION "${dest}" FILES_MATCHING PATTERN "libprojectM-4.so*")
+        file(RELATIVE_PATH rel "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_LIBDIR}/skreensaver")
+        set_property(TARGET skreensaver APPEND PROPERTY INSTALL_RPATH "$ORIGIN/${rel}")
+    else()
+        set_property(TARGET skreensaver PROPERTY INSTALL_RPATH_USE_LINK_PATH TRUE)
+    endif()
+    set(PROJECTM_INCLUDE_DIR "${PROJECTM_INCLUDE_DIR}" PARENT_SCOPE)
+    set(PROJECTM_LIBRARY "${PROJECTM_LIBRARY}" PARENT_SCOPE)
+endfunction()

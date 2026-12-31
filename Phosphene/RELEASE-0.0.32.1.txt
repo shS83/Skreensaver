@@ -1,1 +1,0 @@
-Park five scenes from automatic rotation via PARKED status in visual-results.tsv. Restore VISIBLE to re-enable. No engine changes. Skybox orientation and missing faces remain unresolved.

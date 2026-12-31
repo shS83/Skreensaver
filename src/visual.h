@@ -9,6 +9,7 @@
 #include "kaleido2_scene.h"
 #include "morphogenesis_scene.h"
 #include "valot_scene.h"
+#include "mindfields_scene.h"
 #include "arcstorm_scene.h"
 #include <QToolTip>
 #include <QApplication>
@@ -377,13 +378,13 @@ public:
         releaseGlResources(true);
     }
     static int laserVariant(int value){return value==4?1:(value==5?3:4);}
-    void setEffect(int value) { cleanup(); if(effect!=value && value==9)circler.reset(); if(effect!=value && value==10)fog.reset(); if(effect!=value && value==11)crawler.reset(); if(effect!=value && value==12)attractorPack=AttractorPackScene(); if(effect!=value && value==13)goldenTorus.reset(); if(effect!=value && value==14)kaleidoscope.reset(); if(effect!=value && value==15)kaleidoscope2.reset(); if(effect!=value && value==16)morphogenesis.reset(); if(effect!=value && value==17)valot.reset(); if(effect!=value && value==18)arcstormScene.reset(); effect=value; if(effect>=4 && effect<=6){laser=std::make_unique<LaserScene>(laserVariant(effect));laser->setPartyMode(partyMode);laser->setPaletteBeats(paletteBeats);} setWindowTitle(QString("Skreensaver - %1").arg(names().value(effect))); if (!glFailureLatched) update(); }
-    static QStringList names(){return {"Chrome sphere","PsyTunnel","Hiss","Matrixia","Orbit Streams","Glyph Spin","Glyph Trails","Biolume","Fireworks","Circler Tetra","fog_shS","Crawler","AttractorPack","Golden Torus","Kaleidoscope","Kaleidoscope 2","Morphogenesis","Mystical Lights","Arcstorm"};}
+    void setEffect(int value) { cleanup(); if(effect!=value && value==9)circler.reset(); if(effect!=value && value==10)fog.reset(); if(effect!=value && value==11)crawler.reset(); if(effect!=value && value==12)attractorPack=AttractorPackScene(); if(effect!=value && value==13)goldenTorus.reset(); if(effect!=value && value==14)kaleidoscope.reset(); if(effect!=value && value==15)kaleidoscope2.reset(); if(effect!=value && value==16)morphogenesis.reset(); if(effect!=value && value==17)valot.reset(); if(effect!=value && value==18)arcstormScene.reset(); if(effect!=value && value==19)mindfields.reset(); effect=value; if(effect>=4 && effect<=6){laser=std::make_unique<LaserScene>(laserVariant(effect));laser->setPartyMode(partyMode);laser->setPaletteBeats(paletteBeats);} setWindowTitle(QString("Skreensaver - %1").arg(names().value(effect))); if (!glFailureLatched) update(); }
+    static QStringList names(){return {"Chrome sphere","PsyTunnel","Hiss","Matrixia","Orbit Streams","Glyph Spin","Glyph Trails","Biolume","Fireworks","Circler Tetra","fog_shS","Crawler","AttractorPack","Golden Torus","Kaleidoscope","Kaleidoscope 2","Morphogenesis","Mystical Lights","Arcstorm","Mindfields"};}
     void setSound(SoundState s){ sound=s; soundAt=clock.elapsed(); }
     void setWaveform(const QVector<float> &samples){fog.setWaveform(samples);morphogenesis.setWaveform(samples);}
     void setSpectrum(const QVector<float> &bins,int sampleRate){goldenTorus.setSpectrum(bins,sampleRate);kaleidoscope.setSpectrum(bins);if(effect==18)arcstormScene.spectrum(bins,sampleRate);}
     void changeLaserPhrase(){if(laser)laser->phrase();}
-    void beat(){if(laser)laser->onBeat();if(effect==9)circler.beat();if(effect==10)fog.beat();if(effect==11)crawler.beat();if(effect==12)attractorPack.beat();}
+    void beat(){if(effect==19)mindfields.beat();if(laser)laser->onBeat();if(effect==9)circler.beat();if(effect==10)fog.beat();if(effect==11)crawler.beat();if(effect==12)attractorPack.beat();}
     void setPartyMode(bool enabled){partyMode=enabled;if(laser)laser->setPartyMode(enabled);}
     void setPaletteBeats(int beats){paletteBeats=beats;if(laser)laser->setPaletteBeats(beats);}
 protected:
@@ -487,6 +488,7 @@ protected:
         activateWindow();
     }
     void keyPressEvent(QKeyEvent *e) override {
+        if(effect==19 && mindfields.key(e->key())){update();e->accept();return;}
         if(effect==18 && arcstormScene.key(e->key())){update();e->accept();return;}
         if(effect==17 && valot.key(e->key())){update();e->accept();return;}
         if(effect==16 && morphogenesis.key(e->key())){update();e->accept();return;}
@@ -577,6 +579,7 @@ protected:
         kaleidoscope2.release();
         morphogenesis.release();
         valot.release();
+        mindfields.release();
         if(laser)laser->release();
         program.reset();
         cube.reset();
@@ -1191,6 +1194,14 @@ protected:
         float target=.06f+4.8f*energy+1.2f*sound.mid+.6f*sound.treble+2*sound.pulse;
         speed+=(target-speed)*(1-std::exp(-dt/.25f));travel+=speed*dt;
         phase+=dt*(.025f+1.8f*energy+.5f*sound.mid+.35f*sound.treble);
+        if(effect==19){
+            const int w=std::max(1,qRound(width()*devicePixelRatioF()));
+            const int h=std::max(1,qRound(height()*devicePixelRatioF()));
+            const float fade=std::exp(-std::max(0.f,float(now-soundAt)*.001f-.12f)*6);
+            if(!mindfields.paint(dt,w,h,defaultFramebufferObject(),sound.bass*fade,sound.pulse*fade))
+                reportGlFailure(mindfields.error());
+            return;
+        }
         if(effect==18){
             const float fade=std::exp(-std::max(0.f,float(now-soundAt)*.001f-.12f)*6);
             QPainter painter(this);
@@ -1338,7 +1349,7 @@ private:
 #endif
     SoundState sound;int effect=0,color=1;float energy=0,speed=0,travel=0,phase=0,kickEnvelope=0;int frames=0;float fpsSeconds=0;bool partyMode=false;int paletteBeats=16;
     std::unique_ptr<QOpenGLShaderProgram> program,cube;GLuint texture=0,fbo=0,vao=0;int fw=0,fh=0;QString error;
-    AttractorPackScene attractorPack;GoldenTorusScene goldenTorus;KaleidoScene kaleidoscope; Kaleido2Scene kaleidoscope2; MorphogenesisScene morphogenesis; ValotScene valot; ArcstormScene arcstormScene; qint64 soundAt=-100000;
+    AttractorPackScene attractorPack;GoldenTorusScene goldenTorus;KaleidoScene kaleidoscope; Kaleido2Scene kaleidoscope2; MorphogenesisScene morphogenesis; ValotScene valot; MindfieldsScene mindfields; ArcstormScene arcstormScene; qint64 soundAt=-100000;
     CirclerScene circler;FogScene fog;CrawlerScene crawler;std::unique_ptr<LaserScene> laser;std::mt19937 rng;std::vector<Stream> streams;std::vector<std::vector<QPixmap>> glyphCache;double pixelRatio=0;
 };
 

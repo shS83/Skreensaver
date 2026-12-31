@@ -1,1 +1,0 @@
-Experimental skybox texture fix: preserve source row order for skybox images, clamp edges and use linear minification. Other textures retain previous loading behavior. All six face draw calls observed in cubic_tunnel_scheme1; 12-frame offscreen test passed. Face-specific orientation and full coverage not verified. Rotation unchanged (19 scenes).

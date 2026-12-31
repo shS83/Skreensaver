@@ -1,6 +1,0 @@
-OpenMorphyre 0.0.34.1
-Press N to show or hide the current XML preset ID at the top center.
-The white label uses a rounded black background with 75% opacity.
-Without an XML preset the scene name is shown. The label starts hidden.
-run-rotation.sh remembers the toggle across scenes and variants until exit.
-The same shortcut also works in First Light independently of the H display.
