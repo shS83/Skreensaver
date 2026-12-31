@@ -2,9 +2,8 @@
 #include <QObject>
 #include <cstdint>
 
-#ifdef Q_OS_WIN
 #include <QTimer>
-#endif
+struct xcb_connection_t;
 
 struct wl_display;
 struct wl_registry;
@@ -42,10 +41,16 @@ private:
     uint32_t notifierName_ = 0;
     bool connected_ = false;
 
-    int timeout_ = 0;    
-
-    #ifdef Q_OS_WIN
-    	QTimer *timer_ = nullptr;
-    	bool isIdle_ = false;
-    #endif
+    int timeout_ = 0;
+    QTimer *timer_ = nullptr;
+    bool isIdle_ = false;
+#ifndef Q_OS_WIN
+    bool nativeReady() const;
+    void pollIdle();
+    void acceptSample(bool valid, quint64 milliseconds);
+    xcb_connection_t *xcb_ = nullptr;
+    uint32_t root_ = 0;
+    bool fallbackReady_ = false;
+    bool pending_ = false;
+#endif
 };

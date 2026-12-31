@@ -162,6 +162,10 @@ public:
 #include <projectM-4/projectM.h>
 
 namespace Milk {
+#ifdef SKREENSAVER_MILK_GLEW
+const char *initializeGlew();
+#endif
+
 // projectM 4.1 renders to framebuffer zero. Give it a native window and
 // an independent GL context instead of a QOpenGLWidget's internal FBO.
 class Window final : public QOpenGLWindow {
@@ -222,6 +226,21 @@ signals:
     void problem(QString message);
 protected:
     void initializeGL() override {
+#ifdef SKREENSAVER_MILK_GLEW
+        // Qt resolves its own functions. Initialize projectM's loader separately
+        // with this window's WGL context current, before constructing the engine.
+        auto *ctx = context();
+        if (!ctx || ctx != QOpenGLContext::currentContext() || !ctx->isValid() ||
+            ctx->isOpenGLES() || ctx->format().version() < qMakePair(3, 3)) {
+            emit problem(QStringLiteral("MilkDrop requires desktop OpenGL 3.3 or newer."));
+            return;
+        }
+        if (const char *error = initializeGlew()) {
+            emit problem(QStringLiteral("MilkDrop GLEW initialization failed: %1")
+                         .arg(QString::fromLatin1(error)));
+            return;
+        }
+#endif
         auto *gl=context()->functions();
         qInfo() << "MilkDrop GL" << reinterpret_cast<const char*>(gl->glGetString(GL_VERSION))
                 << reinterpret_cast<const char*>(gl->glGetString(GL_RENDERER));
